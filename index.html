@@ -4,593 +4,379 @@
 <meta charset="UTF-8">
 <meta http-equiv="refresh" content="300">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WEATHERBOT &mdash; 3D AI Control Room</title>
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-  }
-}
-</script>
+<title>WEATHERBOT &mdash; Control Room</title>
 <style>
   :root {
-    --bg: #030712;
-    --glass: rgba(7, 17, 36, 0.68);
-    --glass-hi: rgba(12, 28, 58, 0.86);
+    --bg: #040914;
+    --wall: #091326;
+    --screen: #0c1b36;
+    --screen-hi: #12284e;
     --cyan: #38bdf8;
-    --blue: #2563eb;
-    --amber: #f59e0b;
+    --cyan-glow: rgba(56, 189, 248, 0.35);
+    --line: rgba(125, 211, 252, 0.28);
+    --line-hi: rgba(56, 189, 248, 0.8);
     --green: #22c55e;
     --red: #f43f5e;
-    --line: rgba(56, 189, 248, 0.28);
-    --line-hi: rgba(56, 189, 248, 0.78);
+    --gold: #f59e0b;
     --text: #f1f5f9;
     --muted: #93c5fd;
-    --dim: #7dd3fc;
+    --dim: #64748b;
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
     min-height: 100vh;
-    background: radial-gradient(circle at 50% 34%, #0b1d3d 0%, #050b1a 55%, #02050e 100%);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     color: var(--text);
-    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    overflow-x: hidden;
+    background:
+      radial-gradient(circle at 50% 42%, rgba(56, 189, 248, 0.22), transparent 34%),
+      linear-gradient(180deg, #030711 0%, #071124 55%, #040814 100%);
+    padding: 16px 20px 60px;
   }
-  #webgl-stage {
-    position: fixed;
-    inset: 0;
-    width: 100vw;
-    height: 100vh;
-    z-index: 0;
-    pointer-events: none;
-  }
-  .control-room {
-    position: relative;
-    z-index: 2;
-    max-width: 1440px;
-    margin: 0 auto;
-    padding: 14px 22px 64px;
-  }
+  .room { max-width: 1460px; margin: 0 auto; }
 
-  /* Top Command Header */
-  .cmd-bar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    padding: 9px 16px;
-    background: var(--glass);
+  .header-bar {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 10px 16px; border: 1px solid var(--line); border-radius: 10px;
+    background: var(--wall);
+  }
+  .bot-brand { font-size: 18px; font-weight: 900; letter-spacing: 0.18em; color: var(--cyan); }
+  .header-meta { font-size: 12px; color: var(--dim); }
+  .header-meta b { color: var(--text); }
+
+  /* Upper Curved-Style Wall of 3 Screens */
+  .upper-wall {
+    margin-top: 14px;
+    padding: 14px;
     border: 1px solid var(--line);
-    border-radius: 10px;
-    backdrop-filter: blur(10px);
-  }
-  .brand-lockup {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 17px;
-    font-weight: 800;
-    letter-spacing: 0.22em;
-    color: var(--cyan);
-    text-transform: uppercase;
-  }
-  .beacon {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--cyan);
-    box-shadow: 0 0 12px var(--cyan);
-    animation: pulseBeacon 2s infinite;
-  }
-  .cmd-status {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 11px;
-    color: var(--muted);
-    letter-spacing: 0.04em;
-  }
-  .cmd-status b { color: var(--text); }
-
-  /* Hero Band: Fits 1440x900 cleanly with 3D Brain Centerpiece + Curved Glass Panels */
-  .hero-bay {
-    display: grid;
-    grid-template-columns: 270px 1fr 270px;
-    gap: 16px;
-    align-items: center;
-    min-height: 650px;
-    margin-top: 12px;
-  }
-  .arc-col {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  .glass-panel {
-    background: var(--glass);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 12px 14px;
-    backdrop-filter: blur(10px);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), inset 0 0 18px rgba(56, 189, 248, 0.07);
-    cursor: pointer;
-    transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
-  }
-  .glass-panel:hover {
-    border-color: var(--line-hi);
-    background: var(--glass-hi);
-  }
-  .arc-left .glass-panel {
-    transform: perspective(900px) rotateY(11deg);
-    animation: floatLeft 5.2s ease-in-out infinite;
-  }
-  .arc-right .glass-panel {
-    transform: perspective(900px) rotateY(-11deg);
-    animation: floatRight 5.6s ease-in-out infinite;
-  }
-  .arc-left .glass-panel:hover { transform: perspective(900px) rotateY(5deg) translateY(-3px); }
-  .arc-right .glass-panel:hover { transform: perspective(900px) rotateY(-5deg) translateY(-3px); }
-
-  .panel-kicker {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--dim);
-  }
-  .panel-metric {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 22px;
-    font-weight: 800;
-    color: var(--text);
-    margin-top: 4px;
-  }
-  .panel-metric.amber { color: var(--amber); font-size: 14px; }
-  .panel-note {
-    font-size: 11px;
-    color: var(--muted);
-    margin-top: 3px;
-  }
-
-  /* Center Interactive Brain Zone */
-  .center-zone {
-    position: relative;
-    height: 630px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .top-telemetry-row {
-    width: 100%;
+    border-radius: 16px 16px 6px 6px;
+    background: linear-gradient(180deg, rgba(13, 25, 48, 0.92), rgba(7, 15, 30, 0.95));
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
+    gap: 14px;
   }
-  .top-telemetry-row .glass-panel {
-    transform: perspective(900px) rotateX(-7deg);
-    padding: 10px 12px;
-  }
-  .top-telemetry-row .glass-panel:hover {
-    transform: perspective(900px) rotateX(-2deg) translateY(-2px);
-  }
-  .brain-grab-zone {
-    flex: 1;
-    width: 100%;
-    max-width: 470px;
-    cursor: grab;
-    pointer-events: auto;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    padding-bottom: 6px;
-  }
-  .brain-grab-zone:active { cursor: grabbing; }
-  .ingest-ticker {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 11px;
-    letter-spacing: 0.1em;
-    color: var(--cyan);
-    background: rgba(5, 13, 28, 0.78);
-    border: 1px solid rgba(56, 189, 248, 0.35);
-    border-radius: 999px;
-    padding: 5px 14px;
-    backdrop-filter: blur(8px);
-  }
-
-  /* City Arc / Grid Strip Right Below Hero on 1440x900 */
-  .city-arc {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(175px, 1fr));
-    gap: 10px;
-    margin-top: 8px;
-  }
-  .city-panel {
-    background: var(--glass);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 11px 12px;
-    backdrop-filter: blur(10px);
+  .wall-screen {
+    background: var(--screen);
+    border: 2px solid rgba(148, 163, 184, 0.35);
+    border-radius: 8px;
+    padding: 12px 14px;
     cursor: pointer;
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
-    transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    box-shadow: 0 0 20px rgba(2, 6, 23, 0.8), inset 0 0 18px rgba(56, 189, 248, 0.08);
+    transition: border-color 0.2s ease, transform 0.2s ease;
   }
-  .city-panel:hover {
-    transform: translateY(-3px);
+  .wall-screen:hover {
     border-color: var(--line-hi);
-    background: var(--glass-hi);
+    transform: translateY(-2px);
   }
-  .panel-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 6px;
-    margin-bottom: 8px;
-  }
-  .city-panel h3 {
-    margin: 0;
-    font-size: 13px;
-    letter-spacing: 0.08em;
-    color: var(--text);
-    display: flex;
+  .scr-tag { font-size: 10px; letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; }
+  .scr-big { font-size: 24px; font-weight: 900; color: #ffffff; margin-top: 4px; }
+  .scr-sub { font-size: 11px; color: var(--dim); margin-top: 2px; }
+
+  /* Center Control Bay: Left Screens + WEATHERBOT Brain + Right Screens */
+  .center-bay {
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: 1fr 340px 1fr;
+    gap: 14px;
     align-items: center;
-    gap: 5px;
   }
-  .code-badge {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 9px;
-    padding: 1px 5px;
-    border-radius: 4px;
-    color: var(--amber);
-    border: 1px solid rgba(245, 158, 11, 0.45);
-    background: rgba(245, 158, 11, 0.1);
+  .side-screens {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
   }
-  .panel-sub {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 10px;
-    color: var(--muted);
-    margin-top: 2px;
+  .console-screen {
+    background: var(--screen);
+    border: 2px solid rgba(148, 163, 184, 0.35);
+    border-radius: 8px;
+    padding: 12px 14px;
+    cursor: pointer;
+    min-height: 116px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), inset 0 0 16px rgba(56, 189, 248, 0.08);
+    transition: border-color 0.2s ease, transform 0.2s ease;
   }
-  .forecast-readout { text-align: right; }
-  .forecast-temp {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 16px;
-    font-weight: 800;
-    color: var(--cyan);
-  }
-  .forecast-models {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 9px;
-    color: var(--muted);
+  .console-screen:hover {
+    border-color: var(--line-hi);
+    transform: translateY(-2px);
   }
 
-  /* Compact preview table on 6-column strip; full table inside expanded modal */
-  .table-wrap {
-    max-height: 112px;
-    overflow-y: auto;
-    scrollbar-width: thin;
+  /* Central WEATHERBOT Brain */
+  .brain-pedestal {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 8px;
   }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 11px;
+  .brain-frame {
+    position: relative; width: 320px; max-width: 100%; aspect-ratio: 1 / 1;
+    display: flex; align-items: center; justify-content: center;
   }
+  .brain-svg { width: 100%; height: 100%; overflow: visible; }
+  .ring-cw { transform-origin: 160px 160px; animation: spinCw 26s linear infinite; }
+  .ring-ccw { transform-origin: 160px 160px; animation: spinCcw 16s linear infinite; }
+  .brain-pulse { animation: pulseBrain 3s ease-in-out infinite; }
+  .pedestal-base {
+    width: 210px; height: 12px; border-radius: 999px; margin-top: -6px;
+    background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.75), rgba(56, 189, 248, 0.05) 75%);
+    box-shadow: 0 0 22px var(--cyan-glow);
+  }
+
+  /* Scrollable Lower Screens */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; margin-top: 24px; }
+  .card {
+    background: var(--screen);
+    border: 2px solid rgba(148, 163, 184, 0.32);
+    border-radius: 10px;
+    padding: 15px 16px;
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  .card:hover { border-color: var(--line-hi); transform: translateY(-2px); }
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+  .card-head h3 { margin: 0; font-size: 16px; color: #f8fafc; display: flex; align-items: center; gap: 8px; }
+  .code-tag {
+    font-size: 10px; padding: 2px 6px; border-radius: 4px; color: var(--cyan);
+    background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35);
+  }
+  .sub { color: var(--dim); font-size: 11px; margin-top: 3px; }
+  .temp-pill { text-align: right; }
+  .temp-main { font-size: 21px; font-weight: 800; color: var(--cyan); }
+  .temp-sub { font-size: 11px; color: var(--dim); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
   th {
-    text-align: left;
-    color: var(--dim);
-    font-size: 9px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    padding: 4px 4px;
-    border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+    text-align: left; color: var(--muted); font-weight: 700; font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.24); padding: 7px 6px;
   }
-  td {
-    padding: 4px 4px;
-    border-bottom: 1px solid rgba(56, 189, 248, 0.1);
-    white-space: nowrap;
-  }
-  .badge {
-    display: inline-block;
-    padding: 1px 6px;
-    border-radius: 999px;
-    font-size: 9px;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-  }
-  .buy-yes { background: rgba(34, 197, 94, 0.18); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.45); }
-  .buy-no { background: rgba(244, 63, 94, 0.18); color: var(--red); border: 1px solid rgba(244, 63, 94, 0.45); }
-  .pass { background: rgba(148, 163, 184, 0.12); color: #94a3b8; }
+  td { padding: 7px 6px; border-bottom: 1px solid rgba(30, 58, 95, 0.45); }
+  .badge { padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; }
+  .buy-yes { background: rgba(34, 197, 94, 0.16); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.4); }
+  .buy-no { background: rgba(244, 63, 94, 0.16); color: var(--red); border: 1px solid rgba(244, 63, 94, 0.4); }
+  .pass { background: rgba(100, 116, 139, 0.14); color: #94a3b8; border: 1px solid rgba(100, 116, 139, 0.25); }
   .pos { color: var(--green); font-weight: 700; }
-  .muted { color: var(--muted); }
+  .muted { color: var(--dim); }
 
-  /* Below-Fold Sections */
   .section {
     margin-top: 22px;
-    background: var(--glass);
-    border: 1px solid var(--line);
-    border-radius: 12px;
+    background: var(--screen);
+    border: 2px solid rgba(148, 163, 184, 0.32);
+    border-radius: 10px;
     padding: 16px 18px;
-    backdrop-filter: blur(10px);
     cursor: pointer;
     transition: border-color 0.2s ease;
   }
   .section:hover { border-color: var(--line-hi); }
-  .section h3 {
-    margin: 0 0 10px;
-    font-size: 13px;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--cyan);
-  }
-  .meta {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 12px;
-    color: var(--muted);
-  }
+  .section h3 { margin-top: 0; color: var(--cyan); letter-spacing: 0.08em; font-size: 14px; text-transform: uppercase; }
+  .meta { font-size: 12px; color: var(--dim); }
 
   /* Click-to-Expand Modal */
-  .expand-modal {
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    background: rgba(2, 6, 16, 0.84);
-    backdrop-filter: blur(8px);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(2, 6, 17, 0.86);
+    backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center;
+    padding: 24px; z-index: 999;
   }
-  .expand-modal.active { display: flex; }
-  .expand-dialog {
-    width: min(1020px, 100%);
-    max-height: 88vh;
-    overflow: auto;
-    background: rgba(8, 20, 44, 0.96);
-    border: 1px solid var(--line-hi);
-    border-radius: 14px;
-    padding: 20px 22px;
-    box-shadow: 0 0 50px rgba(56, 189, 248, 0.25);
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    width: min(980px, 100%); max-height: 88vh; overflow: auto;
+    background: var(--screen-hi); border: 2px solid var(--cyan); border-radius: 14px;
+    padding: 20px 22px; box-shadow: 0 0 50px rgba(56, 189, 248, 0.28);
   }
-  .expand-dialog .table-wrap { max-height: none; }
-  .expand-dialog .city-panel,
-  .expand-dialog .glass-panel,
-  .expand-dialog .section {
-    transform: none !important;
-    animation: none !important;
-    cursor: default;
-    background: transparent;
-    border: none;
-    box-shadow: none;
-    padding: 0;
+  .modal-top {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--line);
   }
-  .expand-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    padding-bottom: 12px;
-    margin-bottom: 14px;
-    border-bottom: 1px solid var(--line);
-  }
-  .expand-title {
-    font-size: 14px;
-    font-weight: 800;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--cyan);
-  }
-  .expand-close {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--text);
-    background: rgba(56, 189, 248, 0.14);
-    border: 1px solid var(--cyan);
-    border-radius: 6px;
-    padding: 6px 12px;
-    cursor: pointer;
+  .modal-title { font-size: 16px; font-weight: 800; color: var(--cyan); }
+  .close-btn {
+    background: rgba(56, 189, 248, 0.14); color: var(--text); border: 1px solid var(--cyan);
+    border-radius: 8px; padding: 6px 12px; font-family: inherit; font-weight: 700; cursor: pointer;
   }
 
-  @keyframes pulseBeacon {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.45; transform: scale(0.85); }
+  @keyframes spinCw { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes spinCcw { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+  @keyframes pulseBrain {
+    0%, 100% { filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.55)); }
+    50% { filter: drop-shadow(0 0 22px rgba(56, 189, 248, 0.95)); }
   }
-  @keyframes floatLeft {
-    0%, 100% { transform: perspective(900px) rotateY(11deg) translateY(0px); }
-    50% { transform: perspective(900px) rotateY(11deg) translateY(-5px); }
-  }
-  @keyframes floatRight {
-    0%, 100% { transform: perspective(900px) rotateY(-11deg) translateY(0px); }
-    50% { transform: perspective(900px) rotateY(-11deg) translateY(-5px); }
-  }
-  @media (max-width: 1220px) {
-    .city-arc { grid-template-columns: repeat(3, 1fr); }
-  }
-  @media (max-width: 980px) {
-    .hero-bay { grid-template-columns: 1fr; min-height: auto; }
-    .arc-left .glass-panel, .arc-right .glass-panel, .top-telemetry-row .glass-panel { transform: none; }
-    .center-zone { height: 480px; }
-    .city-arc { grid-template-columns: repeat(2, 1fr); }
+
+  @media (max-width: 1120px) {
+    .upper-wall { grid-template-columns: 1fr; }
+    .center-bay { grid-template-columns: 1fr; }
+    .side-screens { grid-template-columns: 1fr 1fr; }
   }
   @media (max-width: 600px) {
-    .city-arc, .top-telemetry-row { grid-template-columns: 1fr; }
+    .side-screens { grid-template-columns: 1fr; }
   }
 </style>
 </head>
 <body>
-  <canvas id="webgl-stage"></canvas>
-
-  <div class="control-room">
-    <header class="cmd-bar">
-      <div class="brand-lockup"><span class="beacon"></span>WEATHERBOT</div>
-      <div class="cmd-status">
-        SNAPSHOT <b>2026-12-10T15:11:45Z</b> &bull; ROWS <b>432</b> &bull; CLICK ANY PANEL TO EXPAND
+  <div class="room">
+    <header class="header-bar">
+      <div class="bot-brand">WEATHERBOT</div>
+      <div class="header-meta">
+        Snapshot: <b>2026-12-10T15:11:45Z</b> &bull; Rows: <b>432</b> &bull; Click any screen to expand
       </div>
     </header>
 
-    <section class="hero-bay">
-      <aside class="arc-col arc-left">
-        <div class="glass-panel expandable" onclick="expandPanel(this)" data-title="Model Dispersion (&sigma;)">
-          <div class="panel-kicker">Forecast Dispersion</div>
-          <div class="panel-metric">1.98&deg;F</div>
-          <div class="panel-note">GEM + ICON residual std dev</div>
-        </div>
-        <div class="glass-panel expandable" onclick="expandPanel(this)" data-title="Brier Delta (Model &minus; Kalshi)">
-          <div class="panel-kicker">Brier Delta</div>
-          <div class="panel-metric">+0.0809</div>
-          <div class="panel-note">Negative means model ahead</div>
-        </div>
-      </aside>
+    <!-- Upper Control Room Screens -->
+    <section class="upper-wall" aria-label="Upper telemetry screens">
+      <div class="wall-screen clickable-screen" onclick="openScreen(this)" data-title="Signals (&ge;6% Edge)">
+        <div class="scr-tag">Screen 01 &bull; Signals</div>
+        <div class="scr-big">24</div>
+        <div class="scr-sub">Active &ge;6% Edge Picks Across 6 Cities</div>
+      </div>
+      <div class="wall-screen clickable-screen" onclick="openScreen(this)" data-title="Live Settled Contracts">
+        <div class="scr-tag">Screen 02 &bull; Settlements</div>
+        <div class="scr-big">72</div>
+        <div class="scr-sub">Settled Contracts Matched to First Snapshot</div>
+      </div>
+      <div class="wall-screen clickable-screen" onclick="openScreen(this)" data-title="Brier Score Comparison">
+        <div class="scr-tag">Screen 03 &bull; Accuracy</div>
+        <div class="scr-big">0.1379 <span style="font-size:14px;color:var(--dim);">vs 0.0569</span></div>
+        <div class="scr-sub">Model Brier vs Kalshi Mid (Lower = Better)</div>
+      </div>
+    </section>
 
-      <div class="center-zone">
-        <div class="top-telemetry-row">
-          <div class="glass-panel expandable" onclick="expandPanel(this)" data-title="Active Edge Signals (&ge;6%)">
-            <div class="panel-kicker">Active Signals</div>
-            <div class="panel-metric">24</div>
-            <div class="panel-note">&ge;6% net edge contracts</div>
-          </div>
-          <div class="glass-panel expandable" onclick="expandPanel(this)" data-title="Live Settled Contracts">
-            <div class="panel-kicker">Settled Live</div>
-            <div class="panel-metric">72</div>
-            <div class="panel-note">Matched to first snapshot</div>
-          </div>
-          <div class="glass-panel expandable" onclick="expandPanel(this)" data-title="Brier Accuracy (Model vs Kalshi)">
-            <div class="panel-kicker">Brier Score</div>
-            <div class="panel-metric">0.1379 <span style="font-size:13px;color:var(--muted);">/ 0.0569</span></div>
-            <div class="panel-note">Model vs Kalshi mid (lower better)</div>
-          </div>
+    <!-- Center Control Bay: Side Screens Flanking WEATHERBOT Brain -->
+    <section class="center-bay" aria-label="Central WEATHERBOT bay">
+      <div class="side-screens">
+        <div class="console-screen clickable-screen" onclick="openScreen(this)" data-title="Forecast Dispersion (&sigma;)">
+          <div class="scr-tag">Left Console A</div>
+          <div class="scr-big">1.98&deg;F</div>
+          <div class="scr-sub">GEM + ICON Error Std Dev</div>
         </div>
-
-        <div class="brain-grab-zone" id="brain-drag-surface" title="Drag to rotate WEATHERBOT brain">
-          <div class="ingest-ticker" id="ingest-ticker">INGESTING TELEMETRY STREAM...</div>
+        <div class="console-screen clickable-screen" onclick="openScreen(this)" data-title="Brier Delta (Model &minus; Mkt)">
+          <div class="scr-tag">Left Console B</div>
+          <div class="scr-big">+0.0809</div>
+          <div class="scr-sub">Negative = Model Ahead</div>
         </div>
       </div>
 
-      <aside class="arc-col arc-right">
-        <div class="glass-panel expandable" onclick="expandPanel(this)" data-title="Latest Snapshot Timestamp">
-          <div class="panel-kicker">Latest Snapshot</div>
-          <div class="panel-metric amber">2026-12-10T15:11:45Z</div>
-          <div class="panel-note">UTC market + forecast capture</div>
+      <div class="brain-pedestal" aria-label="WEATHERBOT central brain">
+        <div class="brain-frame">
+          <svg class="brain-svg" viewBox="0 0 320 320">
+            <defs>
+              <radialGradient id="brainField" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.38"/>
+                <stop offset="65%" stop-color="#0284c7" stop-opacity="0.10"/>
+                <stop offset="100%" stop-color="#0284c7" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <circle cx="160" cy="160" r="152" fill="url(#brainField)"/>
+            <g class="ring-cw">
+              <circle cx="160" cy="160" r="142" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-dasharray="16 9 4 9" opacity="0.7"/>
+            </g>
+            <g class="ring-ccw">
+              <circle cx="160" cy="160" r="118" fill="none" stroke="#7dd3fc" stroke-width="1.2" stroke-dasharray="44 16" opacity="0.65"/>
+            </g>
+            <g class="brain-pulse">
+              <circle cx="160" cy="160" r="92" fill="#061228" stroke="#38bdf8" stroke-width="2"/>
+              <path d="M154 114 C132 108, 108 122, 106 142 C92 148, 90 168, 101 180 C96 198, 110 215, 130 213 C138 221, 149 221, 154 213 Z"
+                    fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="2.2"/>
+              <path d="M166 114 C188 108, 212 122, 214 142 C228 148, 230 168, 219 180 C224 198, 210 215, 190 213 C182 221, 171 221, 166 213 Z"
+                    fill="rgba(56,189,248,0.18)" stroke="#7dd3fc" stroke-width="2.2"/>
+              <line x1="160" y1="110" x2="160" y2="220" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3 3"/>
+              <circle cx="128" cy="152" r="3.5" fill="#f59e0b"/>
+              <circle cx="192" cy="152" r="3.5" fill="#22c55e"/>
+              <circle cx="134" cy="186" r="3.5" fill="#38bdf8"/>
+              <circle cx="186" cy="186" r="3.5" fill="#7dd3fc"/>
+              <text x="160" y="238" text-anchor="middle" fill="#e0f2fe" font-size="11" font-weight="800" letter-spacing="2.8">WEATHERBOT</text>
+            </g>
+          </svg>
         </div>
-        <div class="glass-panel expandable" onclick="expandPanel(this)" data-title="Total Logged Snapshot Rows">
-          <div class="panel-kicker">Snapshot Volume</div>
-          <div class="panel-metric">432</div>
-          <div class="panel-note">Logged contract rows</div>
+        <div class="pedestal-base"></div>
+      </div>
+
+      <div class="side-screens">
+        <div class="console-screen clickable-screen" onclick="openScreen(this)" data-title="Latest Snapshot">
+          <div class="scr-tag">Right Console A</div>
+          <div class="scr-big" style="font-size:15px;">2026-12-10T15:11:45Z</div>
+          <div class="scr-sub">Latest Logged Timestamp (UTC)</div>
         </div>
-      </aside>
+        <div class="console-screen clickable-screen" onclick="openScreen(this)" data-title="Logged Snapshot Rows">
+          <div class="scr-tag">Right Console B</div>
+          <div class="scr-big">432</div>
+          <div class="scr-sub">Total Contract Snapshots Logged</div>
+        </div>
+      </div>
     </section>
 
-    <section class="city-arc" aria-label="Six city forecast and signal screens">
-      <article class="city-panel expandable" onclick="expandPanel(this)" data-title="New York (NYC) &bull; KXHIGHNY">
-  <div class="panel-top">
-    <div>
-      <h3>New York <span class="code-badge">NYC</span></h3>
-      <div class="panel-sub">KXHIGHNY &bull; 2026-12-11 &bull; <b>4</b> signal(s)</div>
-    </div>
-    <div class="forecast-readout">
-      <div class="forecast-temp">48.2&deg;F</div>
-      <div class="forecast-models">GEM 49.1&deg; &bull; ICON 49.0&deg;</div>
-    </div>
+    <!-- Lower Scrollable Screens: Cities, Verification Log & Scorecard -->
+    <div class="grid">
+      <article class="card clickable-screen" onclick="openScreen(this)" data-title="New York (NYC) &bull; KXHIGHNY">
+  <div class="card-head">
+    <div><h3>New York <span class="code-tag">NYC</span></h3><div class="sub">KXHIGHNY &bull; 2026-12-11</div></div>
+    <div class="temp-pill"><div class="temp-main">48.2&deg;F</div><div class="temp-sub">GEM 49.1&deg; &bull; ICON 49.0&deg;</div></div>
   </div>
-  <div class="table-wrap">
+  <div class="screen-body">
     <table>
       <thead><tr><th>Contract</th><th>Bid/Ask</th><th>Model P</th><th>Signal</th><th>Edge</th></tr></thead>
       <tbody><tr><td>&le; 48&deg;F</td><td>0.00/0.01</td><td>50.7%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>51&ndash;52&deg;F</td><td>0.71/0.72</td><td>23.8%</td><td><span class="badge buy-no">BUY NO</span></td><td class="pos">+45.2%</td></tr><tr><td>&le; 46&deg;F</td><td>0.02/0.04</td><td>35.9%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>49&ndash;50&deg;F</td><td>0.52/0.59</td><td>31.8%</td><td><span class="badge buy-no">BUY NO</span></td><td class="pos">+18.2%</td></tr><tr><td>47&ndash;48&deg;F</td><td>0.21/0.22</td><td>36.3%</td><td><span class="badge buy-yes">BUY YES</span></td><td class="pos">+12.3%</td></tr><tr><td>49&ndash;50&deg;F</td><td>0.28/0.29</td><td>38.6%</td><td><span class="badge buy-yes">BUY YES</span></td><td class="pos">+7.6%</td></tr><tr><td>51&ndash;52&deg;F</td><td>0.14/0.22</td><td>10.9%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>53&ndash;54&deg;F</td><td>0.02/0.03</td><td>5.8%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>53&ndash;54&deg;F</td><td>0.02/0.04</td><td>1.5%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>&ge; 57&deg;F</td><td>0.00/0.01</td><td>1.0%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>55&ndash;56&deg;F</td><td>0.00/0.01</td><td>1.0%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>&ge; 55&deg;F</td><td>0.01/0.02</td><td>1.0%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr></tbody>
     </table>
   </div>
-</article><article class="city-panel expandable" onclick="expandPanel(this)" data-title="Chicago (CHI) &bull; KXHIGHCHI">
-  <div class="panel-top">
-    <div>
-      <h3>Chicago <span class="code-badge">CHI</span></h3>
-      <div class="panel-sub">KXHIGHCHI &bull; 2026-12-11 &bull; <b>3</b> signal(s)</div>
-    </div>
-    <div class="forecast-readout">
-      <div class="forecast-temp">41.0&deg;F</div>
-      <div class="forecast-models">GEM 40.6&deg; &bull; ICON 40.7&deg;</div>
-    </div>
+</article><article class="card clickable-screen" onclick="openScreen(this)" data-title="Chicago (CHI) &bull; KXHIGHCHI">
+  <div class="card-head">
+    <div><h3>Chicago <span class="code-tag">CHI</span></h3><div class="sub">KXHIGHCHI &bull; 2026-12-11</div></div>
+    <div class="temp-pill"><div class="temp-main">41.0&deg;F</div><div class="temp-sub">GEM 40.6&deg; &bull; ICON 40.7&deg;</div></div>
   </div>
-  <div class="table-wrap">
+  <div class="screen-body">
     <table>
       <thead><tr><th>Contract</th><th>Bid/Ask</th><th>Model P</th><th>Signal</th><th>Edge</th></tr></thead>
       <tbody><tr><td>&le; 40&deg;F</td><td>0.07/0.18</td><td>59.8%</td><td><span class="badge buy-yes">BUY YES</span></td><td class="pos">+39.8%</td></tr><tr><td>40&ndash;41&deg;F</td><td>0.06/0.07</td><td>28.0%</td><td><span class="badge buy-yes">BUY YES</span></td><td class="pos">+20.0%</td></tr><tr><td>&le; 39&deg;F</td><td>0.00/0.01</td><td>20.2%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>44&ndash;45&deg;F</td><td>0.40/0.43</td><td>20.4%</td><td><span class="badge buy-no">BUY NO</span></td><td class="pos">+17.6%</td></tr><tr><td>43&ndash;44&deg;F</td><td>0.25/0.36</td><td>18.7%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>42&ndash;43&deg;F</td><td>0.43/0.46</td><td>38.0%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>41&ndash;42&deg;F</td><td>0.41/0.54</td><td>37.5%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>45&ndash;46&deg;F</td><td>0.06/0.12</td><td>3.6%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>46&ndash;47&deg;F</td><td>0.06/0.07</td><td>4.3%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>&ge; 48&deg;F</td><td>0.00/0.01</td><td>1.4%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>&ge; 49&deg;F</td><td>0.00/0.01</td><td>1.0%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>47&ndash;48&deg;F</td><td>0.01/0.02</td><td>1.0%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr></tbody>
     </table>
   </div>
-</article><article class="city-panel expandable" onclick="expandPanel(this)" data-title="Miami (MIA) &bull; KXHIGHMIA">
-  <div class="panel-top">
-    <div>
-      <h3>Miami <span class="code-badge">MIA</span></h3>
-      <div class="panel-sub">KXHIGHMIA &bull; 2026-12-11 &bull; <b>4</b> signal(s)</div>
-    </div>
-    <div class="forecast-readout">
-      <div class="forecast-temp">71.2&deg;F</div>
-      <div class="forecast-models">GEM 68.5&deg; &bull; ICON 69.6&deg;</div>
-    </div>
+</article><article class="card clickable-screen" onclick="openScreen(this)" data-title="Miami (MIA) &bull; KXHIGHMIA">
+  <div class="card-head">
+    <div><h3>Miami <span class="code-tag">MIA</span></h3><div class="sub">KXHIGHMIA &bull; 2026-12-11</div></div>
+    <div class="temp-pill"><div class="temp-main">71.2&deg;F</div><div class="temp-sub">GEM 68.5&deg; &bull; ICON 69.6&deg;</div></div>
   </div>
-  <div class="table-wrap">
+  <div class="screen-body">
     <table>
       <thead><tr><th>Contract</th><th>Bid/Ask</th><th>Model P</th><th>Signal</th><th>Edge</th></tr></thead>
       <tbody><tr><td>87&ndash;88&deg;F</td><td>0.69/0.73</td><td>35.3%</td><td><span class="badge buy-no">BUY NO</span></td><td class="pos">+31.7%</td></tr><tr><td>&ge; 91&deg;F</td><td>0.00/0.01</td><td>28.5%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>89&ndash;90&deg;F</td><td>0.11/0.12</td><td>33.3%</td><td><span class="badge buy-yes">BUY YES</span></td><td class="pos">+20.3%</td></tr><tr><td>&ge; 75&deg;F</td><td>0.01/0.02</td><td>12.6%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>71&ndash;72&deg;F</td><td>0.48/0.64</td><td>38.2%</td><td><span class="badge buy-no">BUY NO</span></td><td class="pos">+7.8%</td></tr><tr><td>69&ndash;70&deg;F</td><td>0.13/0.19</td><td>27.3%</td><td><span class="badge buy-yes">BUY YES</span></td><td class="pos">+6.3%</td></tr><tr><td>67&ndash;68&deg;F</td><td>0.01/0.03</td><td>7.6%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>&le; 66&deg;F</td><td>0.00/0.01</td><td>3.0%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>83&ndash;84&deg;F</td><td>0.00/0.01</td><td>2.4%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>&le; 82&deg;F</td><td>0.00/0.01</td><td>1.0%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>85&ndash;86&deg;F</td><td>0.14/0.17</td><td>14.7%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>73&ndash;74&deg;F</td><td>0.16/0.25</td><td>21.1%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr></tbody>
     </table>
   </div>
-</article><article class="city-panel expandable" onclick="expandPanel(this)" data-title="Austin (AUS) &bull; KXHIGHAUS">
-  <div class="panel-top">
-    <div>
-      <h3>Austin <span class="code-badge">AUS</span></h3>
-      <div class="panel-sub">KXHIGHAUS &bull; 2026-12-11 &bull; <b>5</b> signal(s)</div>
-    </div>
-    <div class="forecast-readout">
-      <div class="forecast-temp">65.3&deg;F</div>
-      <div class="forecast-models">GEM 63.9&deg; &bull; ICON 64.0&deg;</div>
-    </div>
+</article><article class="card clickable-screen" onclick="openScreen(this)" data-title="Austin (AUS) &bull; KXHIGHAUS">
+  <div class="card-head">
+    <div><h3>Austin <span class="code-tag">AUS</span></h3><div class="sub">KXHIGHAUS &bull; 2026-12-11</div></div>
+    <div class="temp-pill"><div class="temp-main">65.3&deg;F</div><div class="temp-sub">GEM 63.9&deg; &bull; ICON 64.0&deg;</div></div>
   </div>
-  <div class="table-wrap">
+  <div class="screen-body">
     <table>
       <thead><tr><th>Contract</th><th>Bid/Ask</th><th>Model P</th><th>Signal</th><th>Edge</th></tr></thead>
       <tbody><tr><td>&le; 66&deg;F</td><td>0.09/0.16</td><td>87.1%</td><td><span class="badge buy-yes">BUY YES</span></td><td class="pos">+70.1%</td></tr><tr><td>&le; 65&deg;F</td><td>0.00/0.01</td><td>43.8%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>68&ndash;69&deg;F</td><td>0.64/0.67</td><td>27.6%</td><td><span class="badge buy-no">BUY NO</span></td><td class="pos">+34.4%</td></tr><tr><td>66&ndash;67&deg;F</td><td>0.05/0.06</td><td>38.1%</td><td><span class="badge buy-yes">BUY YES</span></td><td class="pos">+31.1%</td></tr><tr><td>70&ndash;71&deg;F</td><td>0.30/0.31</td><td>7.9%</td><td><span class="badge buy-no">BUY NO</span></td><td class="pos">+20.1%</td></tr><tr><td>67&ndash;68&deg;F</td><td>0.34/0.59</td><td>21.5%</td><td><span class="badge buy-no">BUY NO</span></td><td class="pos">+10.5%</td></tr><tr><td>69&ndash;70&deg;F</td><td>0.14/0.32</td><td>4.7%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>71&ndash;72&deg;F</td><td>0.05/0.12</td><td>1.0%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>&ge; 75&deg;F</td><td>0.00/0.01</td><td>1.0%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>&ge; 74&deg;F</td><td>0.00/0.01</td><td>1.0%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>73&ndash;74&deg;F</td><td>0.01/0.03</td><td>1.0%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>72&ndash;73&deg;F</td><td>0.01/0.02</td><td>1.0%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr></tbody>
     </table>
   </div>
-</article><article class="city-panel expandable" onclick="expandPanel(this)" data-title="Los Angeles (LAX) &bull; KXHIGHLAX">
-  <div class="panel-top">
-    <div>
-      <h3>Los Angeles <span class="code-badge">LAX</span></h3>
-      <div class="panel-sub">KXHIGHLAX &bull; 2026-12-11 &bull; <b>3</b> signal(s)</div>
-    </div>
-    <div class="forecast-readout">
-      <div class="forecast-temp">70.1&deg;F</div>
-      <div class="forecast-models">GEM 71.0&deg; &bull; ICON 70.2&deg;</div>
-    </div>
+</article><article class="card clickable-screen" onclick="openScreen(this)" data-title="Los Angeles (LAX) &bull; KXHIGHLAX">
+  <div class="card-head">
+    <div><h3>Los Angeles <span class="code-tag">LAX</span></h3><div class="sub">KXHIGHLAX &bull; 2026-12-11</div></div>
+    <div class="temp-pill"><div class="temp-main">70.1&deg;F</div><div class="temp-sub">GEM 71.0&deg; &bull; ICON 70.2&deg;</div></div>
   </div>
-  <div class="table-wrap">
+  <div class="screen-body">
     <table>
       <thead><tr><th>Contract</th><th>Bid/Ask</th><th>Model P</th><th>Signal</th><th>Edge</th></tr></thead>
       <tbody><tr><td>&ge; 81&deg;F</td><td>0.28/0.30</td><td>72.2%</td><td><span class="badge buy-yes">BUY YES</span></td><td class="pos">+40.2%</td></tr><tr><td>&le; 68&deg;F</td><td>0.08/0.19</td><td>38.7%</td><td><span class="badge buy-yes">BUY YES</span></td><td class="pos">+17.7%</td></tr><tr><td>79&ndash;80&deg;F</td><td>0.51/0.53</td><td>32.9%</td><td><span class="badge buy-no">BUY NO</span></td><td class="pos">+16.1%</td></tr><tr><td>77&ndash;78&deg;F</td><td>0.17/0.18</td><td>11.9%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>73&ndash;74&deg;F</td><td>0.06/0.07</td><td>9.8%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>75&ndash;76&deg;F</td><td>0.03/0.04</td><td>1.7%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>&ge; 77&deg;F</td><td>0.00/0.01</td><td>1.0%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>&le; 72&deg;F</td><td>0.00/0.01</td><td>1.0%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>73&ndash;74&deg;F</td><td>0.00/0.01</td><td>1.0%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>75&ndash;76&deg;F</td><td>0.01/0.03</td><td>1.2%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>69&ndash;70&deg;F</td><td>0.34/0.59</td><td>37.1%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>71&ndash;72&deg;F</td><td>0.25/0.35</td><td>30.4%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr></tbody>
     </table>
   </div>
-</article><article class="city-panel expandable" onclick="expandPanel(this)" data-title="Denver (DEN) &bull; KXHIGHDEN">
-  <div class="panel-top">
-    <div>
-      <h3>Denver <span class="code-badge">DEN</span></h3>
-      <div class="panel-sub">KXHIGHDEN &bull; 2026-12-11 &bull; <b>5</b> signal(s)</div>
-    </div>
-    <div class="forecast-readout">
-      <div class="forecast-temp">58.7&deg;F</div>
-      <div class="forecast-models">GEM 56.3&deg; &bull; ICON 58.9&deg;</div>
-    </div>
+</article><article class="card clickable-screen" onclick="openScreen(this)" data-title="Denver (DEN) &bull; KXHIGHDEN">
+  <div class="card-head">
+    <div><h3>Denver <span class="code-tag">DEN</span></h3><div class="sub">KXHIGHDEN &bull; 2026-12-11</div></div>
+    <div class="temp-pill"><div class="temp-main">58.7&deg;F</div><div class="temp-sub">GEM 56.3&deg; &bull; ICON 58.9&deg;</div></div>
   </div>
-  <div class="table-wrap">
+  <div class="screen-body">
     <table>
       <thead><tr><th>Contract</th><th>Bid/Ask</th><th>Model P</th><th>Signal</th><th>Edge</th></tr></thead>
       <tbody><tr><td>&ge; 63&deg;F</td><td>0.42/0.49</td><td>7.7%</td><td><span class="badge buy-no">BUY NO</span></td><td class="pos">+32.3%</td></tr><tr><td>57&ndash;58&deg;F</td><td>0.05/0.06</td><td>32.8%</td><td><span class="badge buy-yes">BUY YES</span></td><td class="pos">+25.8%</td></tr><tr><td>52&ndash;53&deg;F</td><td>0.04/0.05</td><td>26.7%</td><td><span class="badge buy-yes">BUY YES</span></td><td class="pos">+20.7%</td></tr><tr><td>&ge; 56&deg;F</td><td>0.56/0.63</td><td>45.5%</td><td><span class="badge buy-no">BUY NO</span></td><td class="pos">+8.5%</td></tr><tr><td>61&ndash;62&deg;F</td><td>0.25/0.31</td><td>15.2%</td><td><span class="badge buy-no">BUY NO</span></td><td class="pos">+7.8%</td></tr><tr><td>55&ndash;56&deg;F</td><td>0.02/0.04</td><td>11.9%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>59&ndash;60&deg;F</td><td>0.20/0.28</td><td>35.6%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>50&ndash;51&deg;F</td><td>0.00/0.01</td><td>7.3%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>&le; 54&deg;F</td><td>0.01/0.02</td><td>5.5%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>54&ndash;55&deg;F</td><td>0.35/0.37</td><td>38.3%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>&le; 47&deg;F</td><td>0.00/0.01</td><td>1.0%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>48&ndash;49&deg;F</td><td>0.00/0.01</td><td>1.0%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr></tbody>
     </table>
   </div>
 </article>
-    </section>
+    </div>
 
-    <div class="section expandable" onclick="expandPanel(this)" data-title="Live Verification Log (Unseen Data)">
+    <div class="section clickable-screen" onclick="openScreen(this)" data-title="Live Verification Log (Unseen Data)">
       <h3>Live Verification Log (Unseen Data)</h3>
-      <div class="table-wrap"><table><thead><tr><th>Target Date</th><th>City</th><th>Winning Ticker</th><th>Bracket</th><th>Actual High</th><th>Model P</th><th>Mkt Mid</th></tr></thead><tbody><tr><td>2026-12-09</td><td>Austin</td><td>KXHIGHAUS-26DEC09-B65.5</td><td>65&ndash;66&deg;F</td><td><b>66&deg;F</b></td><td>15.5%</td><td>21.5%</td></tr><tr><td>2026-12-09</td><td>Chicago</td><td>KXHIGHCHI-26DEC09-B47.5</td><td>47&ndash;48&deg;F</td><td><b>47&deg;F</b></td><td>1.0%</td><td>59.5%</td></tr><tr><td>2026-12-09</td><td>Denver</td><td>KXHIGHDEN-26DEC09-B47.5</td><td>47&ndash;48&deg;F</td><td><b>48&deg;F</b></td><td>36.9%</td><td>50.5%</td></tr><tr><td>2026-12-09</td><td>Los Angeles</td><td>KXHIGHLAX-26DEC09-B76.5</td><td>76&ndash;77&deg;F</td><td><b>76&deg;F</b></td><td>36.8%</td><td>57.0%</td></tr><tr><td>2026-12-09</td><td>Miami</td><td>KXHIGHMIA-26DEC09-B85.5</td><td>85&ndash;86&deg;F</td><td><b>85&deg;F</b></td><td>38.5%</td><td>62.5%</td></tr><tr><td>2026-12-09</td><td>New York</td><td>KXHIGHNY-26DEC09-B50.5</td><td>50&ndash;51&deg;F</td><td><b>51&deg;F</b></td><td>26.0%</td><td>49.5%</td></tr><tr><td>2026-12-08</td><td>Austin</td><td>KXHIGHAUS-26DEC08-T56</td><td>&le; 55&deg;F</td><td><b>54&deg;F</b></td><td>63.6%</td><td>80.5%</td></tr><tr><td>2026-12-08</td><td>Chicago</td><td>KXHIGHCHI-26DEC08-B45.5</td><td>45&ndash;46&deg;F</td><td><b>45&deg;F</b></td><td>33.1%</td><td>97.0%</td></tr><tr><td>2026-12-08</td><td>Denver</td><td>KXHIGHDEN-26DEC08-B38.5</td><td>38&ndash;39&deg;F</td><td><b>38&deg;F</b></td><td>35.6%</td><td>69.0%</td></tr><tr><td>2026-12-08</td><td>Los Angeles</td><td>KXHIGHLAX-26DEC08-B68.5</td><td>68&ndash;69&deg;F</td><td><b>69&deg;F</b></td><td>8.7%</td><td>12.0%</td></tr><tr><td>2026-12-08</td><td>Miami</td><td>KXHIGHMIA-26DEC08-B87.5</td><td>87&ndash;88&deg;F</td><td><b>87&deg;F</b></td><td>28.3%</td><td>99.5%</td></tr><tr><td>2026-12-08</td><td>New York</td><td>KXHIGHNY-26DEC08-B49.5</td><td>49&ndash;50&deg;F</td><td><b>49&deg;F</b></td><td>18.8%</td><td>97.0%</td></tr></tbody></table></div>
+      <div class="screen-body"><table><thead><tr><th>Target Date</th><th>City</th><th>Winning Ticker</th><th>Bracket</th><th>Actual High</th><th>Model P</th><th>Mkt Mid</th></tr></thead><tbody><tr><td>2026-12-09</td><td>Austin</td><td>KXHIGHAUS-26DEC09-B65.5</td><td>65&ndash;66&deg;F</td><td><b>66&deg;F</b></td><td>15.5%</td><td>21.5%</td></tr><tr><td>2026-12-09</td><td>Chicago</td><td>KXHIGHCHI-26DEC09-B47.5</td><td>47&ndash;48&deg;F</td><td><b>47&deg;F</b></td><td>1.0%</td><td>59.5%</td></tr><tr><td>2026-12-09</td><td>Denver</td><td>KXHIGHDEN-26DEC09-B47.5</td><td>47&ndash;48&deg;F</td><td><b>48&deg;F</b></td><td>36.9%</td><td>50.5%</td></tr><tr><td>2026-12-09</td><td>Los Angeles</td><td>KXHIGHLAX-26DEC09-B76.5</td><td>76&ndash;77&deg;F</td><td><b>76&deg;F</b></td><td>36.8%</td><td>57.0%</td></tr><tr><td>2026-12-09</td><td>Miami</td><td>KXHIGHMIA-26DEC09-B85.5</td><td>85&ndash;86&deg;F</td><td><b>85&deg;F</b></td><td>38.5%</td><td>62.5%</td></tr><tr><td>2026-12-09</td><td>New York</td><td>KXHIGHNY-26DEC09-B50.5</td><td>50&ndash;51&deg;F</td><td><b>51&deg;F</b></td><td>26.0%</td><td>49.5%</td></tr><tr><td>2026-12-08</td><td>Austin</td><td>KXHIGHAUS-26DEC08-T56</td><td>&le; 55&deg;F</td><td><b>54&deg;F</b></td><td>63.6%</td><td>80.5%</td></tr><tr><td>2026-12-08</td><td>Chicago</td><td>KXHIGHCHI-26DEC08-B45.5</td><td>45&ndash;46&deg;F</td><td><b>45&deg;F</b></td><td>33.1%</td><td>97.0%</td></tr><tr><td>2026-12-08</td><td>Denver</td><td>KXHIGHDEN-26DEC08-B38.5</td><td>38&ndash;39&deg;F</td><td><b>38&deg;F</b></td><td>35.6%</td><td>69.0%</td></tr><tr><td>2026-12-08</td><td>Los Angeles</td><td>KXHIGHLAX-26DEC08-B68.5</td><td>68&ndash;69&deg;F</td><td><b>69&deg;F</b></td><td>8.7%</td><td>12.0%</td></tr><tr><td>2026-12-08</td><td>Miami</td><td>KXHIGHMIA-26DEC08-B87.5</td><td>87&ndash;88&deg;F</td><td><b>87&deg;F</b></td><td>28.3%</td><td>99.5%</td></tr><tr><td>2026-12-08</td><td>New York</td><td>KXHIGHNY-26DEC08-B49.5</td><td>49&ndash;50&deg;F</td><td><b>49&deg;F</b></td><td>18.8%</td><td>97.0%</td></tr></tbody></table></div>
     </div>
 <!-- PAPER_PNL_START -->
 <div class="section">
@@ -608,505 +394,36 @@
 <!-- PAPER_PNL_END -->
   </div>
 
-  <div class="expand-modal" id="expandModal" onclick="if (event.target === this) closeExpand()">
-    <div class="expand-dialog">
-      <div class="expand-head">
-        <div class="expand-title" id="expandTitle">WEATHERBOT PANEL</div>
-        <button class="expand-close" type="button" onclick="closeExpand()">CLOSE [ESC]</button>
+  <div class="modal-backdrop" id="screenModal" onclick="if (event.target === this) closeScreen()">
+    <div class="modal-card">
+      <div class="modal-top">
+        <div class="modal-title" id="modalTitle">WEATHERBOT Screen</div>
+        <button class="close-btn" type="button" onclick="closeScreen()">Close (Esc)</button>
       </div>
-      <div id="expandBody"></div>
+      <div id="modalBody"></div>
     </div>
   </div>
 
   <script>
-    window.WEATHERBOT_CITIES = [{"series": "KXHIGHNY", "name": "New York", "code": "NYC", "temp": "48.2F", "signals": 4, "log": "INGESTING NYC > GEM 49.1 / ICON 49.0 (MU 48.2F)"}, {"series": "KXHIGHCHI", "name": "Chicago", "code": "CHI", "temp": "41.0F", "signals": 3, "log": "INGESTING CHI > GEM 40.6 / ICON 40.7 (MU 41.0F)"}, {"series": "KXHIGHMIA", "name": "Miami", "code": "MIA", "temp": "71.2F", "signals": 4, "log": "INGESTING MIA > GEM 68.5 / ICON 69.6 (MU 71.2F)"}, {"series": "KXHIGHAUS", "name": "Austin", "code": "AUS", "temp": "65.3F", "signals": 5, "log": "INGESTING AUS > GEM 63.9 / ICON 64.0 (MU 65.3F)"}, {"series": "KXHIGHLAX", "name": "Los Angeles", "code": "LAX", "temp": "70.1F", "signals": 3, "log": "INGESTING LAX > GEM 71.0 / ICON 70.2 (MU 70.1F)"}, {"series": "KXHIGHDEN", "name": "Denver", "code": "DEN", "temp": "58.7F", "signals": 5, "log": "INGESTING DEN > GEM 56.3 / ICON 58.9 (MU 58.7F)"}];
-    function expandPanel(el) {
+    function openScreen(el) {
       if (event && event.target.closest("button")) return;
-      const title = el.getAttribute("data-title") || "WEATHERBOT PANEL";
+      const title = el.getAttribute("data-title") || "WEATHERBOT Screen";
       const clone = el.cloneNode(true);
-      clone.classList.remove("expandable");
-      document.getElementById("expandTitle").innerHTML = title;
-      const body = document.getElementById("expandBody");
+      clone.classList.remove("clickable-screen");
+      clone.style.transform = "none";
+      clone.style.cursor = "default";
+      document.getElementById("modalTitle").innerHTML = title;
+      const body = document.getElementById("modalBody");
       body.innerHTML = "";
       body.appendChild(clone);
-      document.getElementById("expandModal").classList.add("active");
+      document.getElementById("screenModal").classList.add("open");
     }
-    function closeExpand() {
-      document.getElementById("expandModal").classList.remove("active");
+    function closeScreen() {
+      document.getElementById("screenModal").classList.remove("open");
     }
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeExpand();
+      if (e.key === "Escape") closeScreen();
     });
-  </script>
-
-  <script type="module">
-    import * as THREE from "three";
-    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-    import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
-    import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
-    import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
-
-    const canvas = document.getElementById("webgl-stage");
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
-
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x030712);
-    scene.fog = new THREE.FogExp2(0x040b1c, 0.022);
-
-    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 120);
-    camera.position.set(0, 1.35, 11.2);
-
-    const controls = new OrbitControls(camera, document.getElementById("brain-drag-surface"));
-    controls.enableDamping = true;
-    controls.dampingFactor = 0.06;
-    controls.enableZoom = false;
-    controls.enablePan = false;
-    controls.autoRotate = false;
-
-    const composer = new EffectComposer(renderer);
-    composer.addPass(new RenderPass(scene, camera));
-    const bloomPass = new UnrealBloomPass(
-      new THREE.Vector2(window.innerWidth, window.innerHeight),
-      0.58,
-      0.45,
-      0.22
-    );
-    composer.addPass(bloomPass);
-
-    // Deterministic pseudo-noise for organic cortical folds
-    function hash3(x, y, z) {
-      const s = Math.sin(x * 12.9898 + y * 78.233 + z * 37.719) * 43758.5453;
-      return s - Math.floor(s);
-    }
-    function smoothNoise(x, y, z) {
-      const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z);
-      const fx = x - ix, fy = y - iy, fz = z - iz;
-      const ux = fx * fx * (3 - 2 * fx);
-      const uy = fy * fy * (3 - 2 * fy);
-      const uz = fz * fz * (3 - 2 * fz);
-      const n000 = hash3(ix, iy, iz), n100 = hash3(ix + 1, iy, iz);
-      const n010 = hash3(ix, iy + 1, iz), n110 = hash3(ix + 1, iy + 1, iz);
-      const n001 = hash3(ix, iy, iz + 1), n101 = hash3(ix + 1, iy, iz + 1);
-      const n011 = hash3(ix, iy + 1, iz + 1), n111 = hash3(ix + 1, iy + 1, iz + 1);
-      const nx00 = n000 + (n100 - n000) * ux;
-      const nx10 = n010 + (n110 - n010) * ux;
-      const nx01 = n001 + (n101 - n001) * ux;
-      const nx11 = n011 + (n111 - n011) * ux;
-      const nxy0 = nx00 + (nx10 - nx00) * uy;
-      const nxy1 = nx01 + (nx11 - nx01) * uy;
-      return nxy0 + (nxy1 - nxy0) * uz;
-    }
-    function fbm(x, y, z) {
-      let v = 0, amp = 0.5, freq = 1.0;
-      for (let i = 0; i < 4; i++) {
-        v += amp * (smoothNoise(x * freq, y * freq, z * freq) * 2 - 1);
-        freq *= 2.15;
-        amp *= 0.5;
-      }
-      return v;
-    }
-
-    // Brain root positioned cleanly above the glowing platform
-    const brainRoot = new THREE.Group();
-    brainRoot.position.set(0, 0.85, 0);
-    scene.add(brainRoot);
-
-    function buildLobePoints(sideSign, count) {
-      const pts = [];
-      for (let i = 0; i < count; i++) {
-        const u = ((i + 0.5) / count);
-        const phi = Math.acos(1 - 2 * u);
-        const theta = Math.PI * (1 + Math.sqrt(5)) * i;
-        let x = Math.sin(phi) * Math.cos(theta);
-        let y = Math.cos(phi);
-        let z = Math.sin(phi) * Math.sin(theta);
-
-        // Flatten medial wall against longitudinal fissure
-        x = Math.abs(x) * 0.82 + 0.08;
-        y *= 0.88;
-        z *= 1.18;
-
-        // Cortical gyri/sulci wrinkles
-        const fold = fbm(x * 4.6, y * 4.6, z * 4.6);
-        const ridge = 1.0 + 0.14 * fold + 0.05 * Math.sin(y * 14.0 + fold * 5.0);
-        x = (x * ridge + 0.05) * sideSign;
-        y *= ridge;
-        z *= ridge;
-        pts.push(new THREE.Vector3(x * 1.45, y * 1.45, z * 1.45));
-      }
-      return pts;
-    }
-
-    function buildCerebellumAndStem(count) {
-      const pts = [];
-      for (let i = 0; i < count; i++) {
-        const u = (i + 0.5) / count;
-        const phi = Math.acos(1 - 2 * u);
-        const theta = Math.PI * (1 + Math.sqrt(5)) * i;
-        if (i < count * 0.72) {
-          // Two-lobed cerebellum tucked posteriorly & inferiorly
-          const side = i % 2 === 0 ? 1 : -1;
-          const cx = side * Math.abs(Math.sin(phi) * Math.cos(theta)) * 0.72;
-          const cy = Math.cos(phi) * 0.42 - 0.82;
-          const cz = Math.sin(phi) * Math.sin(theta) * 0.52 - 0.62;
-          const striation = 1.0 + 0.08 * Math.sin(cy * 26.0);
-          pts.push(new THREE.Vector3(cx * striation, cy * striation, cz * striation));
-        } else {
-          // Brainstem tapering downward
-          const t = (i - count * 0.72) / (count * 0.28);
-          const ang = theta * 2.0;
-          const rad = (0.28 - t * 0.11);
-          const bx = Math.cos(ang) * rad;
-          const by = -0.68 - t * 0.92;
-          const bz = -0.32 + Math.sin(ang) * rad - t * 0.12;
-          pts.push(new THREE.Vector3(bx, by, bz));
-        }
-      }
-      return pts;
-    }
-
-    const leftPts = buildLobePoints(-1, 2100);
-    const rightPts = buildLobePoints(1, 2100);
-    const infraPts = buildCerebellumAndStem(850);
-    const allBrainPts = [...leftPts, ...rightPts, ...infraPts];
-
-    const neuronPos = new Float32Array(allBrainPts.length * 3);
-    const neuronCol = new Float32Array(allBrainPts.length * 3);
-    allBrainPts.forEach((p, idx) => {
-      neuronPos[idx * 3] = p.x;
-      neuronPos[idx * 3 + 1] = p.y;
-      neuronPos[idx * 3 + 2] = p.z;
-      const isWarmAccent = idx % 29 === 0;
-      neuronCol[idx * 3] = isWarmAccent ? 0.96 : 0.22;
-      neuronCol[idx * 3 + 1] = isWarmAccent ? 0.62 : 0.78;
-      neuronCol[idx * 3 + 2] = isWarmAccent ? 0.12 : 0.99;
-    });
-
-    const neuronGeo = new THREE.BufferGeometry();
-    neuronGeo.setAttribute("position", new THREE.BufferAttribute(neuronPos, 3));
-    neuronGeo.setAttribute("color", new THREE.BufferAttribute(neuronCol, 3));
-    const neuronMat = new THREE.PointsMaterial({
-      size: 0.045,
-      vertexColors: true,
-      transparent: true,
-      opacity: 0.92,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    });
-    brainRoot.add(new THREE.Points(neuronGeo, neuronMat));
-
-    // Neural connection lines + animated firing pulses
-    const edgePairs = [];
-    const stepStride = 14;
-    for (let i = 0; i < allBrainPts.length; i += stepStride) {
-      for (let j = i + stepStride; j < Math.min(i + stepStride * 6, allBrainPts.length); j += stepStride) {
-        const d = allBrainPts[i].distanceTo(allBrainPts[j]);
-        if (d > 0.18 && d < 0.68) {
-          edgePairs.push([allBrainPts[i], allBrainPts[j]]);
-        }
-      }
-    }
-    const sampledEdges = edgePairs.slice(0, 720);
-    const linePos = new Float32Array(sampledEdges.length * 6);
-    sampledEdges.forEach(([a, b], idx) => {
-      linePos[idx * 6] = a.x; linePos[idx * 6 + 1] = a.y; linePos[idx * 6 + 2] = a.z;
-      linePos[idx * 6 + 3] = b.x; linePos[idx * 6 + 4] = b.y; linePos[idx * 6 + 5] = b.z;
-    });
-    const lineGeo = new THREE.BufferGeometry();
-    lineGeo.setAttribute("position", new THREE.BufferAttribute(linePos, 3));
-    const lineMat = new THREE.LineBasicMaterial({
-      color: 0x38bdf8,
-      transparent: true,
-      opacity: 0.18,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    });
-    brainRoot.add(new THREE.LineSegments(lineGeo, lineMat));
-
-    // Firing neuron pulses traveling along selected neural lines
-    const pulseCount = 48;
-    const pulsePos = new Float32Array(pulseCount * 3);
-    const pulseGeo = new THREE.BufferGeometry();
-    pulseGeo.setAttribute("position", new THREE.BufferAttribute(pulsePos, 3));
-    const pulseMat = new THREE.PointsMaterial({
-      size: 0.095,
-      color: 0xfbbf24,
-      transparent: true,
-      opacity: 0.95,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    });
-    brainRoot.add(new THREE.Points(pulseGeo, pulseMat));
-
-    const activePulses = Array.from({ length: pulseCount }, (_, k) => ({
-      edgeIdx: (k * 15) % sampledEdges.length,
-      t: (k * 0.17) % 1.0,
-      speed: 0.55 + (k % 7) * 0.12,
-    }));
-
-    // Faint outer wireframe sphere around brain
-    const outerWire = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(2.55, 2),
-      new THREE.MeshBasicMaterial({
-        color: 0x38bdf8,
-        wireframe: true,
-        transparent: true,
-        opacity: 0.09,
-      })
-    );
-    brainRoot.add(outerWire);
-
-    // 4 tilted tick-marked orbital rings around the brain
-    const ringConfigs = [
-      { radius: 2.85, rx: 0.45, rz: 0.22, speed: 0.22, ticks: 48, color: 0x38bdf8 },
-      { radius: 3.18, rx: -0.62, rz: 0.38, speed: -0.16, ticks: 64, color: 0x60a5fa },
-      { radius: 3.48, rx: 0.85, rz: -0.52, speed: 0.12, ticks: 36, color: 0xf59e0b },
-      { radius: 3.76, rx: -0.28, rz: -0.74, speed: -0.09, ticks: 72, color: 0x38bdf8 },
-    ];
-    const orbitalRings = ringConfigs.map((cfg) => {
-      const g = new THREE.Group();
-      g.rotation.set(cfg.rx, 0, cfg.rz);
-      const circle = new THREE.Mesh(
-        new THREE.RingGeometry(cfg.radius - 0.012, cfg.radius + 0.012, 128),
-        new THREE.MeshBasicMaterial({
-          color: cfg.color,
-          side: THREE.DoubleSide,
-          transparent: true,
-          opacity: 0.34,
-        })
-      );
-      circle.rotation.x = Math.PI / 2;
-      g.add(circle);
-
-      const tickPts = [];
-      for (let t = 0; t < cfg.ticks; t++) {
-        const a = (t / cfg.ticks) * Math.PI * 2;
-        const len = t % 4 === 0 ? 0.13 : 0.06;
-        const rIn = cfg.radius - len * 0.5;
-        const rOut = cfg.radius + len * 0.5;
-        tickPts.push(Math.cos(a) * rIn, 0, Math.sin(a) * rIn);
-        tickPts.push(Math.cos(a) * rOut, 0, Math.sin(a) * rOut);
-      }
-      const tickGeo = new THREE.BufferGeometry();
-      tickGeo.setAttribute("position", new THREE.Float32BufferAttribute(tickPts, 3));
-      g.add(new THREE.LineSegments(
-        tickGeo,
-        new THREE.LineBasicMaterial({ color: cfg.color, transparent: true, opacity: 0.65 })
-      ));
-      scene.add(g);
-      return { group: g, speed: cfg.speed };
-    });
-
-    // Dark reflective floor with faint grid + glowing circular platform & vertical light beam
-    const gridHelper = new THREE.GridHelper(46, 46, 0x1e3a8a, 0x0b1936);
-    gridHelper.position.y = -2.55;
-    scene.add(gridHelper);
-
-    const floorDisc = new THREE.Mesh(
-      new THREE.CircleGeometry(18, 64),
-      new THREE.MeshBasicMaterial({
-        color: 0x050c1d,
-        transparent: true,
-        opacity: 0.65,
-      })
-    );
-    floorDisc.rotation.x = -Math.PI / 2;
-    floorDisc.position.y = -2.56;
-    scene.add(floorDisc);
-
-    const platformGroup = new THREE.Group();
-    platformGroup.position.y = -2.52;
-    [1.4, 2.35, 3.3, 4.15].forEach((rad, i) => {
-      const ring = new THREE.Mesh(
-        new THREE.RingGeometry(rad - 0.03, rad + 0.03, 96),
-        new THREE.MeshBasicMaterial({
-          color: i === 2 ? 0xf59e0b : 0x38bdf8,
-          side: THREE.DoubleSide,
-          transparent: true,
-          opacity: 0.55 - i * 0.08,
-        })
-      );
-      ring.rotation.x = -Math.PI / 2;
-      platformGroup.add(ring);
-    });
-    const beamGeo = new THREE.CylinderGeometry(0.45, 2.4, 4.4, 48, 1, true);
-    const beamMat = new THREE.MeshBasicMaterial({
-      color: 0x38bdf8,
-      transparent: true,
-      opacity: 0.075,
-      side: THREE.DoubleSide,
-      depthWrite: false,
-    });
-    const beam = new THREE.Mesh(beamGeo, beamMat);
-    beam.position.y = 2.2;
-    platformGroup.add(beam);
-    scene.add(platformGroup);
-
-    // Six orbiting city nodes + curved particle streams flowing INTO the brain + arrival flash
-    const cities = window.WEATHERBOT_CITIES || [];
-    const cityNodes = [];
-    const streamParticlesPerCity = 36;
-    const totalStreamPts = Math.max(cities.length, 1) * streamParticlesPerCity;
-    const streamPos = new Float32Array(totalStreamPts * 3);
-    const streamGeo = new THREE.BufferGeometry();
-    streamGeo.setAttribute("position", new THREE.BufferAttribute(streamPos, 3));
-    const streamMat = new THREE.PointsMaterial({
-      size: 0.068,
-      color: 0x7dd3fc,
-      transparent: true,
-      opacity: 0.88,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    });
-    scene.add(new THREE.Points(streamGeo, streamMat));
-
-    const flashMesh = new THREE.Mesh(
-      new THREE.SphereGeometry(0.26, 20, 20),
-      new THREE.MeshBasicMaterial({
-        color: 0xf59e0b,
-        transparent: true,
-        opacity: 0.0,
-        blending: THREE.AdditiveBlending,
-      })
-    );
-    brainRoot.add(flashMesh);
-
-    cities.forEach((c, idx) => {
-      const baseAngle = (idx / Math.max(cities.length, 1)) * Math.PI * 2;
-      const radius = 4.45 + (idx % 2) * 0.35;
-      const yBase = 0.85 + Math.sin(idx * 1.7) * 0.65;
-
-      const mesh = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.15, 1),
-        new THREE.MeshBasicMaterial({
-          color: c.signals > 0 ? 0xf59e0b : 0x38bdf8,
-        })
-      );
-      scene.add(mesh);
-
-      const phases = Array.from({ length: streamParticlesPerCity }, (_, p) => p / streamParticlesPerCity);
-      cityNodes.push({ data: c, baseAngle, radius, yBase, mesh, phases, flash: 0 });
-    });
-
-    // Live ingestion ticker cycling real forecast values from data
-    const tickerEl = document.getElementById("ingest-ticker");
-    let tickerIdx = 0;
-    let lastTickerSwap = 0;
-    if (cities.length && tickerEl) {
-      tickerEl.textContent = cities[0].log;
-    }
-
-    // Subtle mouse parallax
-    let mouseX = 0, mouseY = 0;
-    window.addEventListener("mousemove", (e) => {
-      mouseX = (e.clientX / window.innerWidth) * 2 - 1;
-      mouseY = (e.clientY / window.innerHeight) * 2 - 1;
-    });
-
-    window.addEventListener("resize", () => {
-      const w = window.innerWidth, h = window.innerHeight;
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.setSize(w, h);
-      composer.setSize(w, h);
-    });
-
-    const clock = new THREE.Clock();
-    function animate() {
-      requestAnimationFrame(animate);
-      const dt = Math.min(clock.getDelta(), 0.05);
-      const elapsed = clock.getElapsedTime();
-
-      // Slow continuous spin + drag rotation
-      brainRoot.rotation.y += dt * 0.24;
-      outerWire.rotation.y -= dt * 0.08;
-
-      for (const r of orbitalRings) {
-        r.group.rotation.y += dt * r.speed;
-      }
-
-      // Firing neuron pulses along neural lines
-      if (sampledEdges.length > 0) {
-        for (let i = 0; i < pulseCount; i++) {
-          const p = activePulses[i];
-          p.t += dt * p.speed;
-          if (p.t >= 1.0) {
-            p.t = 0.0;
-            p.edgeIdx = (p.edgeIdx + 37) % sampledEdges.length;
-          }
-          const [a, b] = sampledEdges[p.edgeIdx];
-          pulsePos[i * 3] = a.x + (b.x - a.x) * p.t;
-          pulsePos[i * 3 + 1] = a.y + (b.y - a.y) * p.t;
-          pulsePos[i * 3 + 2] = a.z + (b.z - a.z) * p.t;
-        }
-        pulseGeo.attributes.position.needsUpdate = true;
-      }
-
-      // Orbiting city nodes + curved streams flowing INTO brain + brain flash on arrival
-      let sIdx = 0;
-      let peakFlash = 0;
-      let flashTarget = new THREE.Vector3(0, 0.85, 0);
-
-      cityNodes.forEach((cn, idx) => {
-        const ang = cn.baseAngle + elapsed * 0.19;
-        const cx = Math.cos(ang) * cn.radius;
-        const cz = Math.sin(ang) * cn.radius;
-        const cy = cn.yBase + Math.sin(elapsed * 1.4 + idx) * 0.16;
-        cn.mesh.position.set(cx, cy, cz);
-
-        const targetLocal = new THREE.Vector3(cx * 0.22, cy * 0.22, cz * 0.22);
-        const ctrl = new THREE.Vector3(cx * 0.55, cy + 0.85, cz * 0.55);
-
-        for (let p = 0; p < cn.phases.length; p++) {
-          cn.phases[p] = (cn.phases[p] + dt * 0.42) % 1.0;
-          const t = cn.phases[p];
-          const omt = 1.0 - t;
-          const px = omt * omt * cx + 2 * omt * t * ctrl.x + t * t * targetLocal.x;
-          const py = omt * omt * cy + 2 * omt * t * ctrl.y + t * t * targetLocal.y;
-          const pz = omt * omt * cz + 2 * omt * t * ctrl.z + t * t * targetLocal.z;
-          streamPos[sIdx * 3] = px;
-          streamPos[sIdx * 3 + 1] = py;
-          streamPos[sIdx * 3 + 2] = pz;
-          sIdx++;
-
-          if (t > 0.96) {
-            cn.flash = 1.0;
-          }
-        }
-        cn.flash = Math.max(0, cn.flash - dt * 2.6);
-        if (cn.flash > peakFlash) {
-          peakFlash = cn.flash;
-          flashTarget = targetLocal.clone();
-        }
-      });
-      streamGeo.attributes.position.needsUpdate = true;
-
-      flashMesh.position.copy(flashTarget);
-      flashMesh.material.opacity = peakFlash * 0.72;
-      flashMesh.scale.setScalar(0.8 + peakFlash * 1.4);
-
-      if (cities.length && tickerEl && elapsed - lastTickerSwap > 2.4) {
-        lastTickerSwap = elapsed;
-        tickerIdx = (tickerIdx + 1) % cities.length;
-        tickerEl.textContent = cities[tickerIdx].log;
-      }
-
-      // Subtle mouse parallax
-      const targetCamX = mouseX * 0.85;
-      const targetCamY = 1.35 - mouseY * 0.45;
-      camera.position.x += (targetCamX - camera.position.x) * 0.04;
-      camera.position.y += (targetCamY - camera.position.y) * 0.04;
-      camera.lookAt(0, 0.75, 0);
-
-      controls.update();
-      composer.render();
-    }
-    animate();
   </script>
 </body>
 </html>
