@@ -1,6 +1,8 @@
 import os
 import sys
 import webbrowser
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 import numpy as np
 import pandas as pd
 from scipy.stats import norm
@@ -15,6 +17,7 @@ MIN_EDGE = 0.06
 MIN_PRICE = 0.05
 MAX_PRICE = 0.85
 OUT_HTML = "weather_brain.html"
+NY_TZ = ZoneInfo("America/New_York")
 
 CITY_META = {
     "KXHIGHNY": ("New York", "NYC"),
@@ -115,6 +118,79 @@ def signal_for_row(r):
     return ("PASS", "", max(yes_edge, no_edge))
 
 
+def latest_for_date(snaps: pd.DataFrame, target_date_str: str, bias_map: dict, sigma: float):
+    sub = snaps[snaps["target_date"].astype(str) == target_date_str].copy()
+    if sub.empty:
+        return pd.DataFrame(), 0
+
+    frames = []
+    for series in CITY_META:
+        s_df = sub[sub["series"] == series].copy()
+        if s_df.empty:
+            continue
+        latest_s_ts = str(s_df["snapshot_utc"].max())
+        frames.append(s_df[s_df["snapshot_utc"].astype(str) == latest_s_ts].copy())
+
+    if not frames:
+        return pd.DataFrame(), 0
+
+    out = pd.concat(frames, ignore_index=True)
+    out["p_model"] = [contract_prob(r, bias_map, sigma) for r in out.itertuples()]
+    sig_info = [signal_for_row(r) for r in out.itertuples()]
+    out["action"] = [x[0] for x in sig_info]
+    out["edge_str"] = [x[1] for x in sig_info]
+    out["edge_val"] = [x[2] for x in sig_info]
+    sig_count = int((out["action"] != "PASS").sum())
+    return out, sig_count
+
+
+def render_city_cards(date_df: pd.DataFrame, bias_map: dict, sigma: float, day_tag: str) -> str:
+    if date_df.empty:
+        return ""
+    cards = []
+    for series, (city_name, code) in CITY_META.items():
+        cdf = date_df[date_df["series"] == series].copy()
+        if cdf.empty:
+            continue
+        tdate = str(cdf["target_date"].iloc[0])
+        snap_ts = str(cdf["snapshot_utc"].iloc[0])
+        gem_v = cdf["gem_f"].iloc[0]
+        icon_v = cdf["icon_f"].iloc[0]
+        has_wx = pd.notna(gem_v) and pd.notna(icon_v)
+        mu_v = (0.5 * float(gem_v) + 0.5 * float(icon_v) + float(bias_map.get(series, 0.0))) if has_wx else float("nan")
+        mu_str = f"{mu_v:.1f}&deg;F" if pd.notna(mu_v) else "&mdash;"
+        wx_sub = f"GEM {gem_v:.1f}&deg; &bull; ICON {icon_v:.1f}&deg;" if has_wx else "Forecasts pending"
+        city_sig_n = int((cdf["action"] != "PASS").sum())
+
+        cdf = cdf.sort_values("edge_val", ascending=False)
+        tr_list = []
+        for r in cdf.itertuples():
+            if r.action == "BUY YES":
+                badge = '<span class="badge buy-yes">BUY YES</span>'
+            elif r.action == "BUY NO":
+                badge = '<span class="badge buy-no">BUY NO</span>'
+            else:
+                badge = '<span class="badge pass">PASS</span>'
+            p_str = f"{r.p_model:.1%}" if pd.notna(r.p_model) else "&mdash;"
+            tr_list.append(
+                f"<tr><td>{strike_label(r)}</td><td>{r.yes_bid:.2f}/{r.yes_ask:.2f}</td>"
+                f"<td>{p_str}</td><td>{badge}</td><td class=\"pos\">{r.edge_str}</td></tr>"
+            )
+
+        cards.append(f"""<article class="card clickable-screen" onclick="openScreen(this)" data-title="{day_tag} &bull; {city_name} ({code}) &bull; {tdate}">
+  <div class="card-head">
+    <div><h3>{city_name} <span class="code-tag">{code}</span></h3><div class="sub">{series} &bull; {tdate} &bull; <b>{city_sig_n}</b> signal(s)</div></div>
+    <div class="temp-pill"><div class="temp-main">{mu_str}</div><div class="temp-sub">{wx_sub}</div></div>
+  </div>
+  <div class="sub" style="margin-bottom:8px;">Snap: {snap_ts}</div>
+  <table>
+    <thead><tr><th>Contract</th><th>Bid/Ask</th><th>Model P</th><th>Signal</th><th>Edge</th></tr></thead>
+    <tbody>{''.join(tr_list)}</tbody>
+  </table>
+</article>""")
+    return "\n".join(cards)
+
+
 def main():
     if not os.path.exists(SNAP_CSV):
         print(f"Missing {SNAP_CSV}")
@@ -123,24 +199,29 @@ def main():
     bias_map, sigma = fit_model_params()
     snaps = pd.read_csv(SNAP_CSV)
     latest_ts = str(snaps["snapshot_utc"].max())
-    raw_latest = snaps[snaps["snapshot_utc"] == latest_ts].copy()
 
-    single_date_frames = []
-    for series in CITY_META:
-        s_df = raw_latest[raw_latest["series"] == series].copy()
-        if s_df.empty:
-            continue
-        top_date = str(s_df["target_date"].max())
-        single_date_frames.append(s_df[s_df["target_date"].astype(str) == top_date].copy())
+    now_ny = datetime.now(NY_TZ)
+    today_str = now_ny.strftime("%Y-%m-%d")
+    tomorrow_str = (now_ny + timedelta(days=1)).strftime("%Y-%m-%d")
 
-    latest_df = pd.concat(single_date_frames, ignore_index=True) if single_date_frames else raw_latest
-    latest_df["p_model"] = [contract_prob(r, bias_map, sigma) for r in latest_df.itertuples()]
+    today_df, today_signals_n = latest_for_date(snaps, today_str, bias_map, sigma)
+    tomorrow_df, tomorrow_signals_n = latest_for_date(snaps, tomorrow_str, bias_map, sigma)
 
-    sig_info = [signal_for_row(r) for r in latest_df.itertuples()]
-    latest_df["action"] = [x[0] for x in sig_info]
-    latest_df["edge_str"] = [x[1] for x in sig_info]
-    latest_df["edge_val"] = [x[2] for x in sig_info]
-    signals_n = int((latest_df["action"] != "PASS").sum())
+    if today_df.empty:
+        today_cards_html = f'<p class="muted">No snapshot data logged yet for TODAY ({today_str}).</p>'
+    else:
+        today_cards_html = f'<div class="grid">{render_city_cards(today_df, bias_map, sigma, "TODAY")}</div>'
+
+    if tomorrow_df.empty:
+        tomorrow_section_html = ""
+    else:
+        tomorrow_section_html = f"""<section class="day-block">
+    <div class="day-header">
+      <h2>TOMORROW &bull; {tomorrow_str}</h2>
+      <div class="meta">Active Signals (&ge;6% Edge): <b>{tomorrow_signals_n}</b></div>
+    </div>
+    <div class="grid">{render_city_cards(tomorrow_df, bias_map, sigma, "TOMORROW")}</div>
+  </section>"""
 
     settled_n_str = "0"
     brier_mod_str = "&mdash;"
@@ -177,46 +258,6 @@ def main():
                 "<th>Bracket</th><th>Actual High</th><th>Model P</th><th>Mkt Mid</th></tr></thead>"
                 f"<tbody>{''.join(w_rows)}</tbody></table>"
             )
-
-    cards_html = []
-    for series, (city_name, code) in CITY_META.items():
-        cdf = latest_df[latest_df["series"] == series].copy()
-        if cdf.empty:
-            continue
-        tdate = str(cdf["target_date"].iloc[0])
-        gem_v = cdf["gem_f"].iloc[0]
-        icon_v = cdf["icon_f"].iloc[0]
-        has_wx = pd.notna(gem_v) and pd.notna(icon_v)
-        mu_v = (0.5 * float(gem_v) + 0.5 * float(icon_v) + float(bias_map.get(series, 0.0))) if has_wx else float("nan")
-        mu_str = f"{mu_v:.1f}&deg;F" if pd.notna(mu_v) else "&mdash;"
-        wx_sub = f"GEM {gem_v:.1f}&deg; &bull; ICON {icon_v:.1f}&deg;" if has_wx else "Forecasts pending"
-        city_sig_n = int((cdf["action"] != "PASS").sum())
-
-        cdf = cdf.sort_values("edge_val", ascending=False)
-        tr_list = []
-        for r in cdf.itertuples():
-            if r.action == "BUY YES":
-                badge = '<span class="badge buy-yes">BUY YES</span>'
-            elif r.action == "BUY NO":
-                badge = '<span class="badge buy-no">BUY NO</span>'
-            else:
-                badge = '<span class="badge pass">PASS</span>'
-            p_str = f"{r.p_model:.1%}" if pd.notna(r.p_model) else "&mdash;"
-            tr_list.append(
-                f"<tr><td>{strike_label(r)}</td><td>{r.yes_bid:.2f}/{r.yes_ask:.2f}</td>"
-                f"<td>{p_str}</td><td>{badge}</td><td class=\"pos\">{r.edge_str}</td></tr>"
-            )
-
-        cards_html.append(f"""<article class="card clickable-screen" onclick="openScreen(this)" data-title="{city_name} ({code}) &bull; {series} ({tdate})">
-  <div class="card-head">
-    <div><h3>{city_name} <span class="code-tag">{code}</span></h3><div class="sub">{series} &bull; {tdate} &bull; <b>{city_sig_n}</b> signal(s)</div></div>
-    <div class="temp-pill"><div class="temp-main">{mu_str}</div><div class="temp-sub">{wx_sub}</div></div>
-  </div>
-  <table>
-    <thead><tr><th>Contract</th><th>Bid/Ask</th><th>Model P</th><th>Signal</th><th>Edge</th></tr></thead>
-    <tbody>{''.join(tr_list)}</tbody>
-  </table>
-</article>""")
 
     paper_block = ""
     if os.path.exists(OUT_HTML):
@@ -313,7 +354,20 @@ def main():
     box-shadow: 0 0 22px var(--cyan-glow);
   }}
 
-  .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; margin-top: 24px; }}
+  .day-block {{
+    margin-top: 24px;
+    padding: 16px 18px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: rgba(8, 18, 38, 0.75);
+  }}
+  .day-header {{
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+  }}
+  .day-header h2 {{ margin: 0; font-size: 15px; letter-spacing: 0.14em; color: var(--cyan); }}
+
+  .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }}
   .card {{
     background: var(--screen); border: 2px solid rgba(148, 163, 184, 0.32);
     border-radius: 10px; padding: 15px 16px; cursor: pointer;
@@ -321,7 +375,7 @@ def main():
     transition: border-color 0.2s ease, transform 0.2s ease;
   }}
   .card:hover {{ border-color: var(--line-hi); transform: translateY(-2px); }}
-  .card-head {{ display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }}
+  .card-head {{ display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }}
   .card-head h3 {{ margin: 0; font-size: 16px; color: #f8fafc; display: flex; align-items: center; gap: 8px; }}
   .code-tag {{
     font-size: 10px; padding: 2px 6px; border-radius: 4px; color: var(--cyan);
@@ -398,14 +452,14 @@ def main():
     <header class="header-bar">
       <div class="bot-brand">WEATHERBOT</div>
       <div class="header-meta">
-        Snapshot: <b>{latest_ts}</b> &bull; Rows: <b>{len(snaps)}</b> &bull; Click any screen to expand
+        Latest Snapshot: <b>{latest_ts}</b> &bull; Rows: <b>{len(snaps)}</b> &bull; Click any screen to expand
       </div>
     </header>
 
     <section class="upper-wall" aria-label="Upper telemetry screens">
-      <div class="wall-screen clickable-screen" onclick="openScreen(this)" data-title="Signals (&ge;6% Edge)">
-        <div class="scr-tag">Screen 01 &bull; Signals</div>
-        <div class="scr-big">{signals_n}</div>
+      <div class="wall-screen clickable-screen" onclick="openScreen(this)" data-title="Today's Signals (&ge;6% Edge)">
+        <div class="scr-tag">Today's Signals ({today_str})</div>
+        <div class="scr-big">{today_signals_n}</div>
         <div class="scr-sub">Active &ge;6% Edge Picks Across 6 Cities</div>
       </div>
       <div class="wall-screen clickable-screen" onclick="openScreen(this)" data-title="Live Settled Contracts">
@@ -483,9 +537,15 @@ def main():
       </div>
     </section>
 
-    <div class="grid">
-      {''.join(cards_html)}
-    </div>
+    <section class="day-block">
+      <div class="day-header">
+        <h2>TODAY &bull; {today_str}</h2>
+        <div class="meta">Active Signals (&ge;6% Edge): <b>{today_signals_n}</b></div>
+      </div>
+      {today_cards_html}
+    </section>
+
+    {tomorrow_section_html}
 
     <div class="section clickable-screen" onclick="openScreen(this)" data-title="Live Verification Log (Unseen Data)">
       <h3>Live Verification Log (Unseen Data)</h3>
