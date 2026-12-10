@@ -191,15 +191,17 @@ def main():
                 f"<td>{p_str}</td><td>{badge}</td><td class=\"pos\">{r.edge_str}</td></tr>"
             )
 
-        cards_html.append(f"""<article class="card">
+        cards_html.append(f"""<article class="card clickable-screen" onclick="openScreen(this)" data-title="{city_name} ({code}) &bull; {series}">
   <div class="card-head">
     <div><h3>{city_name} <span class="code-tag">{code}</span></h3><div class="sub">{series} &bull; {tdate}</div></div>
     <div class="temp-pill"><div class="temp-main">{mu_str}</div><div class="temp-sub">{wx_sub}</div></div>
   </div>
-  <table>
-    <thead><tr><th>Contract</th><th>Bid/Ask</th><th>Model P</th><th>Signal</th><th>Edge</th></tr></thead>
-    <tbody>{''.join(tr_list)}</tbody>
-  </table>
+  <div class="screen-body">
+    <table>
+      <thead><tr><th>Contract</th><th>Bid/Ask</th><th>Model P</th><th>Signal</th><th>Edge</th></tr></thead>
+      <tbody>{''.join(tr_list)}</tbody>
+    </table>
+  </div>
 </article>""")
 
     paper_block = ""
@@ -216,20 +218,20 @@ def main():
 <meta charset="UTF-8">
 <meta http-equiv="refresh" content="300">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WEATHERBOT &mdash; Neural Weather Command</title>
+<title>WEATHERBOT &mdash; Control Room</title>
 <style>
   :root {{
-    --bg: #030712;
-    --panel: rgba(7, 15, 32, 0.88);
-    --panel-hi: rgba(11, 24, 52, 0.92);
-    --line: rgba(56, 189, 248, 0.24);
-    --line-hi: rgba(56, 189, 248, 0.62);
+    --bg: #040914;
+    --wall: #091326;
+    --screen: #0c1b36;
+    --screen-hi: #12284e;
     --cyan: #38bdf8;
-    --cyan-2: #7dd3fc;
-    --indigo: #818cf8;
-    --gold: #f59e0b;
+    --cyan-glow: rgba(56, 189, 248, 0.35);
+    --line: rgba(125, 211, 252, 0.28);
+    --line-hi: rgba(56, 189, 248, 0.8);
     --green: #22c55e;
     --red: #f43f5e;
+    --gold: #f59e0b;
     --text: #f1f5f9;
     --muted: #93c5fd;
     --dim: #64748b;
@@ -241,84 +243,108 @@ def main():
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     color: var(--text);
     background:
-      radial-gradient(circle at 50% 44%, rgba(56, 189, 248, 0.18), transparent 36%),
-      radial-gradient(circle at 50% 44%, rgba(129, 140, 248, 0.09), transparent 56%),
-      linear-gradient(180deg, #02050d 0%, #050c1d 55%, #030712 100%);
-    padding: 18px 22px 56px;
+      radial-gradient(circle at 50% 42%, rgba(56, 189, 248, 0.22), transparent 34%),
+      linear-gradient(180deg, #030711 0%, #071124 55%, #040814 100%);
+    padding: 16px 20px 60px;
   }}
-  .hud-shell {{ max-width: 1440px; margin: 0 auto; }}
+  .room {{ max-width: 1460px; margin: 0 auto; }}
 
-  /* Top Command Strip */
-  .top-strip {{
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
-    padding: 11px 18px; border: 1px solid var(--line); border-radius: 12px;
-    background: var(--panel);
+  .header-bar {{
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 10px 16px; border: 1px solid var(--line); border-radius: 10px;
+    background: var(--wall);
   }}
-  .brand-wrap {{ display: flex; align-items: center; gap: 10px; }}
-  .pulse-dot {{
-    width: 10px; height: 10px; border-radius: 50%;
-    background: var(--green); box-shadow: 0 0 12px var(--green);
-    animation: blink 2.2s ease-in-out infinite;
-  }}
-  .brand-title {{ font-size: 20px; font-weight: 900; letter-spacing: 0.18em; color: var(--cyan); }}
-  .strip-info {{ font-size: 12px; color: var(--dim); }}
-  .strip-info b {{ color: var(--text); }}
+  .bot-brand {{ font-size: 18px; font-weight: 900; letter-spacing: 0.18em; color: var(--cyan); }}
+  .header-meta {{ font-size: 12px; color: var(--dim); }}
+  .header-meta b {{ color: var(--text); }}
 
-  /* Surrounding Top / Left / Center Brain / Right Stage */
-  .surround-grid {{
+  /* Upper Curved-Style Wall of 3 Screens */
+  .upper-wall {{
+    margin-top: 14px;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 16px 16px 6px 6px;
+    background: linear-gradient(180deg, rgba(13, 25, 48, 0.92), rgba(7, 15, 30, 0.95));
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }}
+  .wall-screen {{
+    background: var(--screen);
+    border: 2px solid rgba(148, 163, 184, 0.35);
+    border-radius: 8px;
+    padding: 12px 14px;
+    cursor: pointer;
+    box-shadow: 0 0 20px rgba(2, 6, 23, 0.8), inset 0 0 18px rgba(56, 189, 248, 0.08);
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }}
+  .wall-screen:hover {{
+    border-color: var(--line-hi);
+    transform: translateY(-2px);
+  }}
+  .scr-tag {{ font-size: 10px; letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; }}
+  .scr-big {{ font-size: 24px; font-weight: 900; color: #ffffff; margin-top: 4px; }}
+  .scr-sub {{ font-size: 11px; color: var(--dim); margin-top: 2px; }}
+
+  /* Center Control Bay: Left Screens + WEATHERBOT Brain + Right Screens */
+  .center-bay {{
     margin-top: 16px;
     display: grid;
-    grid-template-columns: 280px minmax(360px, 1fr) 280px;
-    grid-template-areas:
-      "top-l top-c top-r"
-      "left  brain right";
-    gap: 16px;
+    grid-template-columns: 1fr 340px 1fr;
+    gap: 14px;
     align-items: center;
   }}
-  .area-top-l {{ grid-area: top-l; }}
-  .area-top-c {{ grid-area: top-c; }}
-  .area-top-r {{ grid-area: top-r; }}
-  .area-left   {{ grid-area: left; display: flex; flex-direction: column; gap: 14px; }}
-  .area-brain  {{ grid-area: brain; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 0; }}
-  .area-right  {{ grid-area: right; display: flex; flex-direction: column; gap: 14px; }}
-
-  .hud-box {{
-    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
-    padding: 13px 15px; position: relative;
+  .side-screens {{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
   }}
-  .hud-box::after {{
-    content: ""; position: absolute; inset: 0; border-radius: 12px; pointer-events: none;
-    box-shadow: inset 0 0 24px rgba(56, 189, 248, 0.04);
+  .console-screen {{
+    background: var(--screen);
+    border: 2px solid rgba(148, 163, 184, 0.35);
+    border-radius: 8px;
+    padding: 12px 14px;
+    cursor: pointer;
+    min-height: 116px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), inset 0 0 16px rgba(56, 189, 248, 0.08);
+    transition: border-color 0.2s ease, transform 0.2s ease;
   }}
-  .hud-label {{ font-size: 10px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--muted); }}
-  .hud-val {{ font-size: 26px; font-weight: 900; margin-top: 5px; color: #ffffff; }}
-  .hud-sub {{ font-size: 11px; color: var(--dim); margin-top: 3px; }}
-
-  .top-banner-box {{
-    text-align: center; padding: 11px 16px; border-radius: 12px;
-    background: linear-gradient(90deg, rgba(56,189,248,0.06), rgba(56,189,248,0.18), rgba(56,189,248,0.06));
-    border: 1px solid var(--line-hi);
+  .console-screen:hover {{
+    border-color: var(--line-hi);
+    transform: translateY(-2px);
   }}
-  .top-banner-title {{ font-size: 12px; font-weight: 800; letter-spacing: 0.2em; color: var(--cyan-2); }}
-  .top-banner-sub {{ font-size: 11px; color: var(--muted); margin-top: 2px; }}
 
-  /* Big Central Weather Bot Brain */
-  .brain-stage {{
-    position: relative; width: 410px; max-width: 100%; aspect-ratio: 1 / 1;
+  /* Central WEATHERBOT Brain */
+  .brain-pedestal {{
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 8px;
+  }}
+  .brain-frame {{
+    position: relative; width: 320px; max-width: 100%; aspect-ratio: 1 / 1;
     display: flex; align-items: center; justify-content: center;
   }}
   .brain-svg {{ width: 100%; height: 100%; overflow: visible; }}
-  .halo-cw {{ transform-origin: 205px 205px; animation: rotCw 28s linear infinite; }}
-  .halo-ccw {{ transform-origin: 205px 205px; animation: rotCcw 18s linear infinite; }}
-  .synapse-ring {{ transform-origin: 205px 205px; animation: rotCw 11s linear infinite; }}
-  .brain-core {{ animation: brainGlow 3.2s ease-in-out infinite; }}
-  .impulse-a {{ animation: nodePing 2.4s ease-in-out infinite; }}
-  .impulse-b {{ animation: nodePing 2.4s ease-in-out 1.2s infinite; }}
+  .ring-cw {{ transform-origin: 160px 160px; animation: spinCw 26s linear infinite; }}
+  .ring-ccw {{ transform-origin: 160px 160px; animation: spinCcw 16s linear infinite; }}
+  .brain-pulse {{ animation: pulseBrain 3s ease-in-out infinite; }}
+  .pedestal-base {{
+    width: 210px; height: 12px; border-radius: 999px; margin-top: -6px;
+    background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.75), rgba(56, 189, 248, 0.05) 75%);
+    box-shadow: 0 0 22px var(--cyan-glow);
+  }}
 
-  /* Lower Scrollable Telemetry */
+  /* Scrollable Lower Screens */
   .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; margin-top: 24px; }}
   .card {{
-    background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px;
+    background: var(--screen);
+    border: 2px solid rgba(148, 163, 184, 0.32);
+    border-radius: 10px;
+    padding: 15px 16px;
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
     transition: border-color 0.2s ease, transform 0.2s ease;
   }}
   .card:hover {{ border-color: var(--line-hi); transform: translateY(-2px); }}
@@ -337,195 +363,202 @@ def main():
   th {{
     text-align: left; color: var(--muted); font-weight: 700; font-size: 10px;
     text-transform: uppercase; letter-spacing: 0.08em;
-    border-bottom: 1px solid rgba(56, 189, 248, 0.22); padding: 7px 6px;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.24); padding: 7px 6px;
   }}
   td {{ padding: 7px 6px; border-bottom: 1px solid rgba(30, 58, 95, 0.45); }}
-  .badge {{ padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; letter-spacing: 0.05em; }}
+  .badge {{ padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; }}
   .buy-yes {{ background: rgba(34, 197, 94, 0.16); color: var(--green); border: 1px solid rgba(34, 197, 94, 0.4); }}
   .buy-no {{ background: rgba(244, 63, 94, 0.16); color: var(--red); border: 1px solid rgba(244, 63, 94, 0.4); }}
   .pass {{ background: rgba(100, 116, 139, 0.14); color: #94a3b8; border: 1px solid rgba(100, 116, 139, 0.25); }}
   .pos {{ color: var(--green); font-weight: 700; }}
   .muted {{ color: var(--dim); }}
+
   .section {{
-    margin-top: 22px; background: var(--panel); border: 1px solid var(--line);
-    border-radius: 14px; padding: 18px;
+    margin-top: 22px;
+    background: var(--screen);
+    border: 2px solid rgba(148, 163, 184, 0.32);
+    border-radius: 10px;
+    padding: 16px 18px;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
   }}
+  .section:hover {{ border-color: var(--line-hi); }}
   .section h3 {{ margin-top: 0; color: var(--cyan); letter-spacing: 0.08em; font-size: 14px; text-transform: uppercase; }}
   .meta {{ font-size: 12px; color: var(--dim); }}
 
-  @keyframes rotCw {{ from {{ transform: rotate(0deg); }} to {{ transform: rotate(360deg); }} }}
-  @keyframes rotCcw {{ from {{ transform: rotate(360deg); }} to {{ transform: rotate(0deg); }} }}
-  @keyframes brainGlow {{
-    0%, 100% {{ filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.55)); }}
-    50% {{ filter: drop-shadow(0 0 24px rgba(56, 189, 248, 0.95)); }}
+  /* Click-to-Expand Modal */
+  .modal-backdrop {{
+    position: fixed; inset: 0; background: rgba(2, 6, 17, 0.86);
+    backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center;
+    padding: 24px; z-index: 999;
   }}
-  @keyframes nodePing {{
-    0%, 100% {{ opacity: 0.35; r: 3.5; }}
-    50% {{ opacity: 1; r: 6.5; }}
+  .modal-backdrop.open {{ display: flex; }}
+  .modal-card {{
+    width: min(980px, 100%); max-height: 88vh; overflow: auto;
+    background: var(--screen-hi); border: 2px solid var(--cyan); border-radius: 14px;
+    padding: 20px 22px; box-shadow: 0 0 50px rgba(56, 189, 248, 0.28);
   }}
-  @keyframes blink {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.35; }} }}
+  .modal-top {{
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--line);
+  }}
+  .modal-title {{ font-size: 16px; font-weight: 800; color: var(--cyan); }}
+  .close-btn {{
+    background: rgba(56, 189, 248, 0.14); color: var(--text); border: 1px solid var(--cyan);
+    border-radius: 8px; padding: 6px 12px; font-family: inherit; font-weight: 700; cursor: pointer;
+  }}
 
-  @media (max-width: 1050px) {{
-    .surround-grid {{
-      grid-template-columns: 1fr 1fr;
-      grid-template-areas:
-        "top-c top-c"
-        "top-l top-r"
-        "brain brain"
-        "left  right";
-    }}
+  @keyframes spinCw {{ from {{ transform: rotate(0deg); }} to {{ transform: rotate(360deg); }} }}
+  @keyframes spinCcw {{ from {{ transform: rotate(360deg); }} to {{ transform: rotate(0deg); }} }}
+  @keyframes pulseBrain {{
+    0%, 100% {{ filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.55)); }}
+    50% {{ filter: drop-shadow(0 0 22px rgba(56, 189, 248, 0.95)); }}
   }}
-  @media (max-width: 640px) {{
-    .surround-grid {{
-      grid-template-columns: 1fr;
-      grid-template-areas:
-        "top-c"
-        "top-l"
-        "brain"
-        "left"
-        "top-r"
-        "right";
-    }}
+
+  @media (max-width: 1120px) {{
+    .upper-wall {{ grid-template-columns: 1fr; }}
+    .center-bay {{ grid-template-columns: 1fr; }}
+    .side-screens {{ grid-template-columns: 1fr 1fr; }}
+  }}
+  @media (max-width: 600px) {{
+    .side-screens {{ grid-template-columns: 1fr; }}
   }}
 </style>
 </head>
 <body>
-  <div class="hud-shell">
-    <header class="top-strip">
-      <div class="brand-wrap"><span class="pulse-dot"></span><span class="brand-title">WEATHERBOT</span></div>
-      <div class="strip-info">
-        GEM + ICON Bias-Corrected (&sigma;={sigma:.2f}&deg;F) &bull;
-        Snapshot: <b>{latest_ts}</b> &bull;
-        Logged Rows: <b>{len(snaps)}</b>
+  <div class="room">
+    <header class="header-bar">
+      <div class="bot-brand">WEATHERBOT</div>
+      <div class="header-meta">
+        Snapshot: <b>{latest_ts}</b> &bull; Rows: <b>{len(snaps)}</b> &bull; Click any screen to expand
       </div>
     </header>
 
-    <section class="surround-grid">
-      <div class="area-top-l hud-box">
-        <div class="hud-label">Active Signals (&ge;6% Edge)</div>
-        <div class="hud-val">{signals_n}</div>
-        <div class="hud-sub">6 Monitored Cities</div>
+    <!-- Upper Control Room Screens -->
+    <section class="upper-wall" aria-label="Upper telemetry screens">
+      <div class="wall-screen clickable-screen" onclick="openScreen(this)" data-title="Signals (&ge;6% Edge)">
+        <div class="scr-tag">Screen 01 &bull; Signals</div>
+        <div class="scr-big">{signals_n}</div>
+        <div class="scr-sub">Active &ge;6% Edge Picks Across 6 Cities</div>
       </div>
-
-      <div class="area-top-c top-banner-box">
-        <div class="top-banner-title">NEURAL ATMOSPHERIC CORE &bull; ONLINE</div>
-        <div class="top-banner-sub">Kalshi Daily Temperature Quantitative Engine &bull; Scroll for Contracts, Log &amp; Scorecard</div>
+      <div class="wall-screen clickable-screen" onclick="openScreen(this)" data-title="Live Settled Contracts">
+        <div class="scr-tag">Screen 02 &bull; Settlements</div>
+        <div class="scr-big">{settled_n_str}</div>
+        <div class="scr-sub">Settled Contracts Matched to First Snapshot</div>
       </div>
-
-      <div class="area-top-r hud-box" style="text-align:right;">
-        <div class="hud-label">Live Settled Contracts</div>
-        <div class="hud-val">{settled_n_str}</div>
-        <div class="hud-sub">Verified Settlements</div>
+      <div class="wall-screen clickable-screen" onclick="openScreen(this)" data-title="Brier Score Comparison">
+        <div class="scr-tag">Screen 03 &bull; Accuracy</div>
+        <div class="scr-big">{brier_mod_str} <span style="font-size:14px;color:var(--dim);">vs {brier_mkt_str}</span></div>
+        <div class="scr-sub">Model Brier vs Kalshi Mid (Lower = Better)</div>
       </div>
+    </section>
 
-      <aside class="area-left">
-        <div class="hud-box">
-          <div class="hud-label">Live Model Brier</div>
-          <div class="hud-val">{brier_mod_str}</div>
-          <div class="hud-sub">Lower Score = Sharper</div>
+    <!-- Center Control Bay: Side Screens Flanking WEATHERBOT Brain -->
+    <section class="center-bay" aria-label="Central WEATHERBOT bay">
+      <div class="side-screens">
+        <div class="console-screen clickable-screen" onclick="openScreen(this)" data-title="Forecast Dispersion (&sigma;)">
+          <div class="scr-tag">Left Console A</div>
+          <div class="scr-big">{sigma:.2f}&deg;F</div>
+          <div class="scr-sub">GEM + ICON Error Std Dev</div>
         </div>
-        <div class="hud-box">
-          <div class="hud-label">Forecast Dispersion (&sigma;)</div>
-          <div class="hud-val">{sigma:.2f}&deg;F</div>
-          <div class="hud-sub">Gaussian Strike CDF</div>
+        <div class="console-screen clickable-screen" onclick="openScreen(this)" data-title="Brier Delta (Model &minus; Mkt)">
+          <div class="scr-tag">Left Console B</div>
+          <div class="scr-big">{brier_delta_str}</div>
+          <div class="scr-sub">Negative = Model Ahead</div>
         </div>
-      </aside>
+      </div>
 
-      <div class="area-brain" aria-label="WEATHERBOT central brain graphic">
-        <div class="brain-stage">
-          <svg class="brain-svg" viewBox="0 0 410 410">
+      <div class="brain-pedestal" aria-label="WEATHERBOT central brain">
+        <div class="brain-frame">
+          <svg class="brain-svg" viewBox="0 0 320 320">
             <defs>
-              <radialGradient id="wbAura" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34"/>
-                <stop offset="55%" stop-color="#0284c7" stop-opacity="0.10"/>
+              <radialGradient id="brainField" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.38"/>
+                <stop offset="65%" stop-color="#0284c7" stop-opacity="0.10"/>
                 <stop offset="100%" stop-color="#0284c7" stop-opacity="0"/>
               </radialGradient>
-              <linearGradient id="lobeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/>
-                <stop offset="100%" stop-color="#818cf8" stop-opacity="0.12"/>
-              </linearGradient>
             </defs>
-
-            <circle cx="205" cy="205" r="196" fill="url(#wbAura)"/>
-
-            <!-- Outer Telemetry Ring -->
-            <g class="halo-cw">
-              <circle cx="205" cy="205" r="184" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-dasharray="18 10 4 10" opacity="0.65"/>
-              <circle cx="205" cy="205" r="172" fill="none" stroke="#7dd3fc" stroke-width="0.8" stroke-dasharray="4 12" opacity="0.45"/>
-              <line x1="205" y1="12" x2="205" y2="30" stroke="#38bdf8" stroke-width="2.2"/>
-              <line x1="205" y1="380" x2="205" y2="398" stroke="#38bdf8" stroke-width="2.2"/>
-              <line x1="12" y1="205" x2="30" y2="205" stroke="#38bdf8" stroke-width="2.2"/>
-              <line x1="380" y1="205" x2="398" y2="205" stroke="#38bdf8" stroke-width="2.2"/>
+            <circle cx="160" cy="160" r="152" fill="url(#brainField)"/>
+            <g class="ring-cw">
+              <circle cx="160" cy="160" r="142" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-dasharray="16 9 4 9" opacity="0.7"/>
             </g>
-
-            <!-- Counter-Rotating Ring -->
-            <g class="halo-ccw">
-              <circle cx="205" cy="205" r="152" fill="none" stroke="#818cf8" stroke-width="1.4" stroke-dasharray="64 22 24 22" opacity="0.7"/>
+            <g class="ring-ccw">
+              <circle cx="160" cy="160" r="118" fill="none" stroke="#7dd3fc" stroke-width="1.2" stroke-dasharray="44 16" opacity="0.65"/>
             </g>
-
-            <!-- Orbiting Weather / Neural Nodes -->
-            <g class="synapse-ring">
-              <circle cx="205" cy="53" r="5" fill="#f59e0b"/>
-              <circle cx="357" cy="205" r="4.5" fill="#22c55e"/>
-              <circle cx="205" cy="357" r="4.5" fill="#38bdf8"/>
-              <circle cx="53" cy="205" r="4" fill="#818cf8"/>
-            </g>
-
-            <!-- Central Weather Bot Brain -->
-            <g class="brain-core">
-              <circle cx="205" cy="205" r="118" fill="#061024" stroke="#38bdf8" stroke-width="1.8" opacity="0.95"/>
-
-              <!-- Left Hemisphere -->
-              <path d="M198 142 C172 134, 142 150, 140 176 C122 182, 118 208, 132 224 C126 246, 144 268, 168 266 C178 276, 192 276, 198 266 Z"
-                    fill="url(#lobeGrad)" stroke="#38bdf8" stroke-width="2.4"/>
-              <!-- Right Hemisphere -->
-              <path d="M212 142 C238 134, 268 150, 270 176 C288 182, 292 208, 278 224 C284 246, 266 268, 242 266 C232 276, 218 276, 212 266 Z"
-                    fill="url(#lobeGrad)" stroke="#7dd3fc" stroke-width="2.4"/>
-
-              <!-- Cortical Folds & Neural Pathways -->
-              <path d="M154 176 Q172 166 188 180 T160 206 T186 232 T156 250"
-                    fill="none" stroke="#bae6fd" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>
-              <path d="M256 176 Q238 166 222 180 T250 206 T224 232 T254 250"
-                    fill="none" stroke="#bae6fd" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>
-              <line x1="205" y1="136" x2="205" y2="278" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="4 4"/>
-
-              <!-- Synaptic Impulse Nodes -->
-              <circle class="impulse-a" cx="164" cy="184" r="4" fill="#38bdf8"/>
-              <circle class="impulse-b" cx="246" cy="212" r="4" fill="#f59e0b"/>
-              <circle class="impulse-a" cx="236" cy="176" r="4" fill="#22c55e"/>
-              <circle class="impulse-b" cx="172" cy="236" r="4" fill="#818cf8"/>
-
-              <!-- Brain Label Inside Core -->
-              <text x="205" y="302" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="800" letter-spacing="3.5">WEATHERBOT</text>
-              <text x="205" y="317" text-anchor="middle" fill="#93c5fd" font-size="8.5" font-weight="700" letter-spacing="2">BRAIN TELEMETRY</text>
+            <g class="brain-pulse">
+              <circle cx="160" cy="160" r="92" fill="#061228" stroke="#38bdf8" stroke-width="2"/>
+              <path d="M154 114 C132 108, 108 122, 106 142 C92 148, 90 168, 101 180 C96 198, 110 215, 130 213 C138 221, 149 221, 154 213 Z"
+                    fill="rgba(56,189,248,0.18)" stroke="#38bdf8" stroke-width="2.2"/>
+              <path d="M166 114 C188 108, 212 122, 214 142 C228 148, 230 168, 219 180 C224 198, 210 215, 190 213 C182 221, 171 221, 166 213 Z"
+                    fill="rgba(56,189,248,0.18)" stroke="#7dd3fc" stroke-width="2.2"/>
+              <line x1="160" y1="110" x2="160" y2="220" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3 3"/>
+              <circle cx="128" cy="152" r="3.5" fill="#f59e0b"/>
+              <circle cx="192" cy="152" r="3.5" fill="#22c55e"/>
+              <circle cx="134" cy="186" r="3.5" fill="#38bdf8"/>
+              <circle cx="186" cy="186" r="3.5" fill="#7dd3fc"/>
+              <text x="160" y="238" text-anchor="middle" fill="#e0f2fe" font-size="11" font-weight="800" letter-spacing="2.8">WEATHERBOT</text>
             </g>
           </svg>
         </div>
+        <div class="pedestal-base"></div>
       </div>
 
-      <aside class="area-right">
-        <div class="hud-box" style="text-align:right;">
-          <div class="hud-label">Live Kalshi Brier</div>
-          <div class="hud-val">{brier_mkt_str}</div>
-          <div class="hud-sub">Market Mid Benchmark</div>
+      <div class="side-screens">
+        <div class="console-screen clickable-screen" onclick="openScreen(this)" data-title="Latest Snapshot">
+          <div class="scr-tag">Right Console A</div>
+          <div class="scr-big" style="font-size:15px;">{latest_ts}</div>
+          <div class="scr-sub">Latest Logged Timestamp (UTC)</div>
         </div>
-        <div class="hud-box" style="text-align:right;">
-          <div class="hud-label">Brier Delta (Model &minus; Mkt)</div>
-          <div class="hud-val">{brier_delta_str}</div>
-          <div class="hud-sub">Negative = Model Ahead</div>
+        <div class="console-screen clickable-screen" onclick="openScreen(this)" data-title="Logged Snapshot Rows">
+          <div class="scr-tag">Right Console B</div>
+          <div class="scr-big">{len(snaps)}</div>
+          <div class="scr-sub">Total Contract Snapshots Logged</div>
         </div>
-      </aside>
+      </div>
     </section>
 
+    <!-- Lower Scrollable Screens: Cities, Verification Log & Scorecard -->
     <div class="grid">
       {''.join(cards_html)}
     </div>
 
-    <div class="section">
+    <div class="section clickable-screen" onclick="openScreen(this)" data-title="Live Verification Log (Unseen Data)">
       <h3>Live Verification Log (Unseen Data)</h3>
-      {settled_html}
+      <div class="screen-body">{settled_html}</div>
     </div>{paper_block}
   </div>
+
+  <div class="modal-backdrop" id="screenModal" onclick="if (event.target === this) closeScreen()">
+    <div class="modal-card">
+      <div class="modal-top">
+        <div class="modal-title" id="modalTitle">WEATHERBOT Screen</div>
+        <button class="close-btn" type="button" onclick="closeScreen()">Close (Esc)</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    function openScreen(el) {{
+      if (event && event.target.closest("button")) return;
+      const title = el.getAttribute("data-title") || "WEATHERBOT Screen";
+      const clone = el.cloneNode(true);
+      clone.classList.remove("clickable-screen");
+      clone.style.transform = "none";
+      clone.style.cursor = "default";
+      document.getElementById("modalTitle").innerHTML = title;
+      const body = document.getElementById("modalBody");
+      body.innerHTML = "";
+      body.appendChild(clone);
+      document.getElementById("screenModal").classList.add("open");
+    }}
+    function closeScreen() {{
+      document.getElementById("screenModal").classList.remove("open");
+    }}
+    document.addEventListener("keydown", (e) => {{
+      if (e.key === "Escape") closeScreen();
+    }});
+  </script>
 </body>
 </html>
 """
