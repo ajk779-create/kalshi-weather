@@ -60,13 +60,19 @@ def contract_prob(row, bias_map: dict, sigma: float) -> float:
     mu = 0.5 * (float(row.gem_f) + float(row.icon_f)) + float(bias_map.get(row.series, 0.0))
     st = row.strike_type
     if st == "greater" and pd.notna(row.floor_strike):
-        p = 1.0 - norm.cdf(float(row.floor_strike) - 0.5, loc=mu, scale=sigma)
+        fl = float(row.floor_strike)
+        cutoff = fl - 0.5 if abs(fl - round(fl)) < 1e-6 else fl
+        p = 1.0 - norm.cdf(cutoff, loc=mu, scale=sigma)
     elif st == "less" and pd.notna(row.cap_strike):
-        p = norm.cdf(float(row.cap_strike) + 0.5, loc=mu, scale=sigma)
+        ca = float(row.cap_strike)
+        cutoff = ca + 0.5 if abs(ca - round(ca)) < 1e-6 else ca
+        p = norm.cdf(cutoff, loc=mu, scale=sigma)
     elif st == "between" and pd.notna(row.floor_strike) and pd.notna(row.cap_strike):
-        p = norm.cdf(float(row.cap_strike) + 0.5, loc=mu, scale=sigma) - norm.cdf(
-            float(row.floor_strike) - 0.5, loc=mu, scale=sigma
-        )
+        fl = float(row.floor_strike)
+        ca = float(row.cap_strike)
+        lo = fl - 0.5 if abs(fl - round(fl)) < 1e-6 else fl
+        hi = ca + 0.5 if abs(ca - round(ca)) < 1e-6 else ca
+        p = norm.cdf(hi, loc=mu, scale=sigma) - norm.cdf(lo, loc=mu, scale=sigma)
     else:
         return float("nan")
     return float(np.clip(p, 0.01, 0.99))
@@ -74,13 +80,19 @@ def contract_prob(row, bias_map: dict, sigma: float) -> float:
 
 def strike_label(row) -> str:
     st = row.strike_type
-    if st == "greater":
-        return f"&ge; {int(float(row.floor_strike) + 1)}&deg;F"
-    if st == "less":
-        return f"&le; {int(float(row.cap_strike) - 1)}&deg;F"
-    if st == "between":
-        lo = int(np.floor(float(row.floor_strike) + 0.5))
-        hi = int(np.ceil(float(row.cap_strike) - 0.5))
+    if st == "greater" and pd.notna(row.floor_strike):
+        fl = float(row.floor_strike)
+        deg = int(round(fl)) if abs(fl - round(fl)) < 1e-6 else int(np.ceil(fl - 0.5))
+        return f"&ge; {deg}&deg;F"
+    if st == "less" and pd.notna(row.cap_strike):
+        ca = float(row.cap_strike)
+        deg = int(round(ca)) if abs(ca - round(ca)) < 1e-6 else int(np.floor(ca + 0.5))
+        return f"&le; {deg}&deg;F"
+    if st == "between" and pd.notna(row.floor_strike) and pd.notna(row.cap_strike):
+        fl = float(row.floor_strike)
+        ca = float(row.cap_strike)
+        lo = int(round(fl)) if abs(fl - round(fl)) < 1e-6 else int(np.ceil(fl - 0.5))
+        hi = int(round(ca)) if abs(ca - round(ca)) < 1e-6 else int(np.floor(ca + 0.5))
         return f"{lo}&ndash;{hi}&deg;F"
     return str(row.ticker)
 
@@ -111,7 +123,17 @@ def main():
     bias_map, sigma = fit_model_params()
     snaps = pd.read_csv(SNAP_CSV)
     latest_ts = str(snaps["snapshot_utc"].max())
-    latest_df = snaps[snaps["snapshot_utc"] == latest_ts].copy()
+    raw_latest = snaps[snaps["snapshot_utc"] == latest_ts].copy()
+
+    single_date_frames = []
+    for series in CITY_META:
+        s_df = raw_latest[raw_latest["series"] == series].copy()
+        if s_df.empty:
+            continue
+        top_date = str(s_df["target_date"].max())
+        single_date_frames.append(s_df[s_df["target_date"].astype(str) == top_date].copy())
+
+    latest_df = pd.concat(single_date_frames, ignore_index=True) if single_date_frames else raw_latest
     latest_df["p_model"] = [contract_prob(r, bias_map, sigma) for r in latest_df.itertuples()]
 
     sig_info = [signal_for_row(r) for r in latest_df.itertuples()]
@@ -164,17 +186,11 @@ def main():
         tdate = str(cdf["target_date"].iloc[0])
         gem_v = cdf["gem_f"].iloc[0]
         icon_v = cdf["icon_f"].iloc[0]
-        mu_v = (
-            0.5 * float(gem_v) + 0.5 * float(icon_v) + float(bias_map.get(series, 0.0))
-            if (pd.notna(gem_v) and pd.notna(icon_v))
-            else float("nan")
-        )
+        has_wx = pd.notna(gem_v) and pd.notna(icon_v)
+        mu_v = (0.5 * float(gem_v) + 0.5 * float(icon_v) + float(bias_map.get(series, 0.0))) if has_wx else float("nan")
         mu_str = f"{mu_v:.1f}&deg;F" if pd.notna(mu_v) else "&mdash;"
-        wx_sub = (
-            f"GEM {gem_v:.1f}&deg; &bull; ICON {icon_v:.1f}&deg;"
-            if (pd.notna(gem_v) and pd.notna(icon_v))
-            else "Forecasts pending"
-        )
+        wx_sub = f"GEM {gem_v:.1f}&deg; &bull; ICON {icon_v:.1f}&deg;" if has_wx else "Forecasts pending"
+        city_sig_n = int((cdf["action"] != "PASS").sum())
 
         cdf = cdf.sort_values("edge_val", ascending=False)
         tr_list = []
@@ -191,17 +207,15 @@ def main():
                 f"<td>{p_str}</td><td>{badge}</td><td class=\"pos\">{r.edge_str}</td></tr>"
             )
 
-        cards_html.append(f"""<article class="card clickable-screen" onclick="openScreen(this)" data-title="{city_name} ({code}) &bull; {series}">
+        cards_html.append(f"""<article class="card clickable-screen" onclick="openScreen(this)" data-title="{city_name} ({code}) &bull; {series} ({tdate})">
   <div class="card-head">
-    <div><h3>{city_name} <span class="code-tag">{code}</span></h3><div class="sub">{series} &bull; {tdate}</div></div>
+    <div><h3>{city_name} <span class="code-tag">{code}</span></h3><div class="sub">{series} &bull; {tdate} &bull; <b>{city_sig_n}</b> signal(s)</div></div>
     <div class="temp-pill"><div class="temp-main">{mu_str}</div><div class="temp-sub">{wx_sub}</div></div>
   </div>
-  <div class="screen-body">
-    <table>
-      <thead><tr><th>Contract</th><th>Bid/Ask</th><th>Model P</th><th>Signal</th><th>Edge</th></tr></thead>
-      <tbody>{''.join(tr_list)}</tbody>
-    </table>
-  </div>
+  <table>
+    <thead><tr><th>Contract</th><th>Bid/Ask</th><th>Model P</th><th>Signal</th><th>Edge</th></tr></thead>
+    <tbody>{''.join(tr_list)}</tbody>
+  </table>
 </article>""")
 
     paper_block = ""
@@ -231,7 +245,6 @@ def main():
     --line-hi: rgba(56, 189, 248, 0.8);
     --green: #22c55e;
     --red: #f43f5e;
-    --gold: #f59e0b;
     --text: #f1f5f9;
     --muted: #93c5fd;
     --dim: #64748b;
@@ -248,7 +261,6 @@ def main():
     padding: 16px 20px 60px;
   }}
   .room {{ max-width: 1460px; margin: 0 auto; }}
-
   .header-bar {{
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
     padding: 10px 16px; border: 1px solid var(--line); border-radius: 10px;
@@ -258,74 +270,39 @@ def main():
   .header-meta {{ font-size: 12px; color: var(--dim); }}
   .header-meta b {{ color: var(--text); }}
 
-  /* Upper Curved-Style Wall of 3 Screens */
   .upper-wall {{
-    margin-top: 14px;
-    padding: 14px;
-    border: 1px solid var(--line);
+    margin-top: 14px; padding: 14px; border: 1px solid var(--line);
     border-radius: 16px 16px 6px 6px;
     background: linear-gradient(180deg, rgba(13, 25, 48, 0.92), rgba(7, 15, 30, 0.95));
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
   }}
   .wall-screen {{
-    background: var(--screen);
-    border: 2px solid rgba(148, 163, 184, 0.35);
-    border-radius: 8px;
-    padding: 12px 14px;
-    cursor: pointer;
+    background: var(--screen); border: 2px solid rgba(148, 163, 184, 0.35);
+    border-radius: 8px; padding: 12px 14px; cursor: pointer;
     box-shadow: 0 0 20px rgba(2, 6, 23, 0.8), inset 0 0 18px rgba(56, 189, 248, 0.08);
     transition: border-color 0.2s ease, transform 0.2s ease;
   }}
-  .wall-screen:hover {{
-    border-color: var(--line-hi);
-    transform: translateY(-2px);
-  }}
+  .wall-screen:hover {{ border-color: var(--line-hi); transform: translateY(-2px); }}
   .scr-tag {{ font-size: 10px; letter-spacing: 0.14em; color: var(--muted); text-transform: uppercase; }}
   .scr-big {{ font-size: 24px; font-weight: 900; color: #ffffff; margin-top: 4px; }}
   .scr-sub {{ font-size: 11px; color: var(--dim); margin-top: 2px; }}
 
-  /* Center Control Bay: Left Screens + WEATHERBOT Brain + Right Screens */
   .center-bay {{
-    margin-top: 16px;
-    display: grid;
-    grid-template-columns: 1fr 340px 1fr;
-    gap: 14px;
-    align-items: center;
+    margin-top: 16px; display: grid; grid-template-columns: 1fr 340px 1fr;
+    gap: 14px; align-items: center;
   }}
-  .side-screens {{
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }}
+  .side-screens {{ display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }}
   .console-screen {{
-    background: var(--screen);
-    border: 2px solid rgba(148, 163, 184, 0.35);
-    border-radius: 8px;
-    padding: 12px 14px;
-    cursor: pointer;
-    min-height: 116px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+    background: var(--screen); border: 2px solid rgba(148, 163, 184, 0.35);
+    border-radius: 8px; padding: 12px 14px; cursor: pointer; min-height: 116px;
+    display: flex; flex-direction: column; justify-content: space-between;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), inset 0 0 16px rgba(56, 189, 248, 0.08);
     transition: border-color 0.2s ease, transform 0.2s ease;
   }}
-  .console-screen:hover {{
-    border-color: var(--line-hi);
-    transform: translateY(-2px);
-  }}
+  .console-screen:hover {{ border-color: var(--line-hi); transform: translateY(-2px); }}
 
-  /* Central WEATHERBOT Brain */
-  .brain-pedestal {{
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 8px;
-  }}
-  .brain-frame {{
-    position: relative; width: 320px; max-width: 100%; aspect-ratio: 1 / 1;
-    display: flex; align-items: center; justify-content: center;
-  }}
+  .brain-pedestal {{ display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px; }}
+  .brain-frame {{ position: relative; width: 320px; max-width: 100%; aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; }}
   .brain-svg {{ width: 100%; height: 100%; overflow: visible; }}
   .ring-cw {{ transform-origin: 160px 160px; animation: spinCw 26s linear infinite; }}
   .ring-ccw {{ transform-origin: 160px 160px; animation: spinCcw 16s linear infinite; }}
@@ -336,14 +313,10 @@ def main():
     box-shadow: 0 0 22px var(--cyan-glow);
   }}
 
-  /* Scrollable Lower Screens */
   .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; margin-top: 24px; }}
   .card {{
-    background: var(--screen);
-    border: 2px solid rgba(148, 163, 184, 0.32);
-    border-radius: 10px;
-    padding: 15px 16px;
-    cursor: pointer;
+    background: var(--screen); border: 2px solid rgba(148, 163, 184, 0.32);
+    border-radius: 10px; padding: 15px 16px; cursor: pointer;
     box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
     transition: border-color 0.2s ease, transform 0.2s ease;
   }}
@@ -374,19 +347,15 @@ def main():
   .muted {{ color: var(--dim); }}
 
   .section {{
-    margin-top: 22px;
-    background: var(--screen);
+    margin-top: 22px; background: var(--screen);
     border: 2px solid rgba(148, 163, 184, 0.32);
-    border-radius: 10px;
-    padding: 16px 18px;
-    cursor: pointer;
+    border-radius: 10px; padding: 16px 18px; cursor: pointer;
     transition: border-color 0.2s ease;
   }}
   .section:hover {{ border-color: var(--line-hi); }}
   .section h3 {{ margin-top: 0; color: var(--cyan); letter-spacing: 0.08em; font-size: 14px; text-transform: uppercase; }}
   .meta {{ font-size: 12px; color: var(--dim); }}
 
-  /* Click-to-Expand Modal */
   .modal-backdrop {{
     position: fixed; inset: 0; background: rgba(2, 6, 17, 0.86);
     backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center;
@@ -394,7 +363,7 @@ def main():
   }}
   .modal-backdrop.open {{ display: flex; }}
   .modal-card {{
-    width: min(980px, 100%); max-height: 88vh; overflow: auto;
+    width: min(1020px, 100%); max-height: 88vh; overflow: auto;
     background: var(--screen-hi); border: 2px solid var(--cyan); border-radius: 14px;
     padding: 20px 22px; box-shadow: 0 0 50px rgba(56, 189, 248, 0.28);
   }}
@@ -414,7 +383,6 @@ def main():
     0%, 100% {{ filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.55)); }}
     50% {{ filter: drop-shadow(0 0 22px rgba(56, 189, 248, 0.95)); }}
   }}
-
   @media (max-width: 1120px) {{
     .upper-wall {{ grid-template-columns: 1fr; }}
     .center-bay {{ grid-template-columns: 1fr; }}
@@ -434,7 +402,6 @@ def main():
       </div>
     </header>
 
-    <!-- Upper Control Room Screens -->
     <section class="upper-wall" aria-label="Upper telemetry screens">
       <div class="wall-screen clickable-screen" onclick="openScreen(this)" data-title="Signals (&ge;6% Edge)">
         <div class="scr-tag">Screen 01 &bull; Signals</div>
@@ -453,16 +420,15 @@ def main():
       </div>
     </section>
 
-    <!-- Center Control Bay: Side Screens Flanking WEATHERBOT Brain -->
     <section class="center-bay" aria-label="Central WEATHERBOT bay">
       <div class="side-screens">
         <div class="console-screen clickable-screen" onclick="openScreen(this)" data-title="Forecast Dispersion (&sigma;)">
-          <div class="scr-tag">Left Console A</div>
+          <div class="scr-tag">Dispersion (&sigma;)</div>
           <div class="scr-big">{sigma:.2f}&deg;F</div>
           <div class="scr-sub">GEM + ICON Error Std Dev</div>
         </div>
         <div class="console-screen clickable-screen" onclick="openScreen(this)" data-title="Brier Delta (Model &minus; Mkt)">
-          <div class="scr-tag">Left Console B</div>
+          <div class="scr-tag">Brier Delta</div>
           <div class="scr-big">{brier_delta_str}</div>
           <div class="scr-sub">Negative = Model Ahead</div>
         </div>
@@ -505,19 +471,18 @@ def main():
 
       <div class="side-screens">
         <div class="console-screen clickable-screen" onclick="openScreen(this)" data-title="Latest Snapshot">
-          <div class="scr-tag">Right Console A</div>
+          <div class="scr-tag">Latest Snapshot</div>
           <div class="scr-big" style="font-size:15px;">{latest_ts}</div>
           <div class="scr-sub">Latest Logged Timestamp (UTC)</div>
         </div>
         <div class="console-screen clickable-screen" onclick="openScreen(this)" data-title="Logged Snapshot Rows">
-          <div class="scr-tag">Right Console B</div>
+          <div class="scr-tag">Snapshot Rows</div>
           <div class="scr-big">{len(snaps)}</div>
           <div class="scr-sub">Total Contract Snapshots Logged</div>
         </div>
       </div>
     </section>
 
-    <!-- Lower Scrollable Screens: Cities, Verification Log & Scorecard -->
     <div class="grid">
       {''.join(cards_html)}
     </div>
