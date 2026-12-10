@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="refresh" content="300">
+<title>Weather Brain — Kalshi Quantitative Dashboard</title>
+<style>
+  :root { --bg:#0b1020; --card:#131a2e; --border:#232d4b; --text:#e6edf7; --muted:#8c9bb8; --green:#22c55e; --red:#ef4444; --blue:#38bdf8; }
+  * { box-sizing:border-box; font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin:0; padding:24px; background:var(--bg); color:var(--text); }
+  header { display:flex; justify-content:space-between; align-items:flex-end; border-bottom:1px solid var(--border); padding-bottom:16px; margin-bottom:24px; }
+  h1 { margin:0; font-size:24px; letter-spacing:-0.3px; }
+  .meta { color:var(--muted); font-size:13px; }
+  .kpi-row { display:grid; grid-template-columns:repeat(4, 1fr); gap:16px; margin-bottom:24px; }
+  .kpi { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:16px; }
+  .kpi-label { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:0.6px; }
+  .kpi-val { font-size:24px; font-weight:700; margin-top:6px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(460px, 1fr)); gap:18px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; }
+  .card-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  .card-head h3 { margin:0; font-size:16px; }
+  .sub { color:var(--muted); font-size:12px; }
+  .temp-pill { text-align:right; }
+  .temp-main { font-size:20px; font-weight:700; color:var(--blue); }
+  .temp-sub { font-size:11px; color:var(--muted); }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { text-align:left; color:var(--muted); font-weight:600; border-bottom:1px solid var(--border); padding:6px 4px; }
+  td { padding:7px 4px; border-bottom:1px solid rgba(35,45,75,0.5); }
+  .badge { padding:3px 8px; border-radius:999px; font-size:11px; font-weight:700; }
+  .buy-yes { background:rgba(34,197,94,0.18); color:var(--green); }
+  .buy-no { background:rgba(239,68,68,0.18); color:var(--red); }
+  .pass { background:rgba(140,155,184,0.12); color:var(--muted); }
+  .pos { color:var(--green); font-weight:600; }
+  .muted { color:var(--muted); }
+  .section { margin-top:26px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Weather Brain</h1>
+      <div class="meta">Kalshi Temperature Quantitative Monitor &bull; Model: Bias-Corrected GEM + ICON (&sigma;=1.98&deg;F)</div>
+    </div>
+    <div class="meta">Latest Snapshot: <b>2026-12-10T14:32:48Z</b> &bull; Total Logged Rows: <b>360</b></div>
+  </header>
+
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-label">Tomorrow's Signals (&ge;6% Edge)</div><div class="kpi-val">15</div></div>
+    <div class="kpi"><div class="kpi-label">Live Settled Contracts</div><div class="kpi-val">66</div></div>
+    <div class="kpi"><div class="kpi-label">Live Model Brier</div><div class="kpi-val">0.1357</div></div>
+    <div class="kpi"><div class="kpi-label">Live Kalshi Brier</div><div class="kpi-val">0.0580</div></div>
+  </div>
+
+  <div class="grid">
+    
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>Austin (AUS)</h3>
+              <span class="sub">KXHIGHAUS &bull; Target: 2026-12-10</span>
+            </div>
+            <div class="temp-pill">
+              <div class="temp-main">66.8&deg;F</div>
+              <div class="temp-sub">GEM 64.8 | ICON 66.2 | Bias +1.3</div>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Bucket</th><th>Bid / Ask</th><th>Model P</th><th>Raw Ens</th><th>Net Edge</th><th>Signal</th>
+              </tr>
+            </thead>
+            <tbody>
+            <tr>
+              <td><b>&ge; 74&deg;F</b></td>
+              <td>0.00 / 0.01</td>
+              <td>1.0%</td>
+              <td>0.0%</td>
+              <td class="muted">-1.0%</td>
+              <td><span class="badge pass">PASS</span></td>
+            </tr>
+            <tr>
+              <td><b>&le; 65&deg;F</b></td>
+              <td>0.00 / 0.01</td>
+              <td>25.5%</td>
+              <td>8.5%</td>
+              <td class="pos">+23.5%</td>
+              <td><span class="badge pass">PASS</span></td>
+            </tr>
+            <tr>
+              <td><b>72&ndash;73&deg;F</b></td>
+              <td>0.01 / 0.02</td>
+              <td>1.0%</td>
+              <td>0.0%</td>
+              <td class="muted">-1.0%</td>
+              <td><span class="badge pass">PASS</span></td>
+            </tr>
+            <tr>
+              <td><b>70&ndash;71&deg;F</b></td>
+              <td>0.25 / 0.26</td>
+              <td>7.9%</td>
+              <td>2.4%</td>
+              <td class="pos">+15.1%</td>
+              <td><span class="badge buy-no">BUY NO</span></td>
+            </tr>
+            <tr>
+              <td><b>68&ndash;69&deg;F</b></td>
+              <td>0.70 / 0.71</td>
+              <td>27.6%</td>
+              <td>9.8%</td>
+              <td class="pos">+40.4%</td>
+              <td><span class="badge buy-no">BUY NO</span></td>
+            </tr>
+            <tr>
+              <td><b>66&ndash;67&deg;F</b></td>
+              <td>0.06 / 0.08</td>
+              <td>38.1%</td>
+              <td>72.0%</td>
+              <td class="pos">+29.1%</td>
+              <td><span class="badge buy-yes">BUY YES</span></td>
+            </tr></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>Chicago (Midway)</h3>
+              <span class="sub">KXHIGHCHI &bull; Target: 2026-12-10</span>
+            </div>
+            <div class="temp-pill">
+              <div class="temp-main">42.2&deg;F</div>
+              <div class="temp-sub">GEM 41.9 | ICON 41.7 | Bias +0.4</div>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Bucket</th><th>Bid / Ask</th><th>Model P</th><th>Raw Ens</th><th>Net Edge</th><th>Signal</th>
+              </tr>
+            </thead>
+            <tbody>
+            <tr>
+              <td><b>&ge; 48&deg;F</b></td>
+              <td>0.00 / 0.01</td>
+              <td>1.0%</td>
+              <td>0.0%</td>
+              <td class="muted">-1.0%</td>
+              <td><span class="badge pass">PASS</span></td>
+            </tr>
+            <tr>
+              <td><b>&le; 39&deg;F</b></td>
+              <td>0.00 / 0.01</td>
+              <td>9.0%</td>
+              <td>3.7%</td>
+              <td class="pos">+7.0%</td>
+              <td><span class="badge pass">PASS</span></td>
+            </tr>
+            <tr>
+              <td><b>46&ndash;47&deg;F</b></td>
+              <td>0.07 / 0.08</td>
+              <td>4.3%</td>
+              <td>0.0%</td>
+              <td class="muted">+1.7%</td>
+              <td><span class="badge pass">PASS</span></td>
+            </tr>
+            <tr>
+              <td><b>44&ndash;45&deg;F</b></td>
+              <td>0.33 / 0.36</td>
+              <td>20.4%</td>
+              <td>6.1%</td>
+              <td class="pos">+10.6%</td>
+              <td><span class="badge buy-no">BUY NO</span></td>
+            </tr>
+            <tr>
+              <td><b>42&ndash;43&deg;F</b></td>
+              <td>0.47 / 0.49</td>
+              <td>38.0%</td>
+              <td>43.9%</td>
+              <td class="pos">+7.0%</td>
+              <td><span class="badge buy-no">BUY NO</span></td>
+            </tr>
+            <tr>
+              <td><b>40&ndash;41&deg;F</b></td>
+              <td>0.07 / 0.08</td>
+              <td>28.0%</td>
+              <td>40.2%</td>
+              <td class="pos">+19.0%</td>
+              <td><span class="badge buy-yes">BUY YES</span></td>
+            </tr></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>Denver (DEN)</h3>
+              <span class="sub">KXHIGHDEN &bull; Target: 2026-12-10</span>
+            </div>
+            <div class="temp-pill">
+              <div class="temp-main">54.3&deg;F</div>
+              <div class="temp-sub">GEM 53.6 | ICON 52.8 | Bias +1.1</div>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Bucket</th><th>Bid / Ask</th><th>Model P</th><th>Raw Ens</th><th>Net Edge</th><th>Signal</th>
+              </tr>
+            </thead>
+            <tbody>
+            <tr>
+              <td><b>&ge; 56&deg;F</b></td>
+              <td>0.58 / 0.59</td>
+              <td>26.9%</td>
+              <td>0.0%</td>
+              <td class="pos">+29.1%</td>
+              <td><span class="badge buy-no">BUY NO</span></td>
+            </tr>
+            <tr>
+              <td><b>&le; 47&deg;F</b></td>
+              <td>0.00 / 0.01</td>
+              <td>1.0%</td>
+              <td>2.4%</td>
+              <td class="muted">-1.0%</td>
+              <td><span class="badge pass">PASS</span></td>
+            </tr>
+            <tr>
+              <td><b>54&ndash;55&deg;F</b></td>
+              <td>0.36 / 0.37</td>
+              <td>38.3%</td>
+              <td>1.2%</td>
+              <td class="muted">-0.7%</td>
+              <td><span class="badge pass">PASS</span></td>
+            </tr>
+            <tr>
+              <td><b>52&ndash;53&deg;F</b></td>
+              <td>0.06 / 0.08</td>
+              <td>26.7%</td>
+              <td>19.5%</td>
+              <td class="pos">+17.7%</td>
+              <td><span class="badge buy-yes">BUY YES</span></td>
+            </tr>
+            <tr>
+              <td><b>50&ndash;51&deg;F</b></td>
+              <td>0.00 / 0.01</td>
+              <td>7.3%</td>
+              <td>61.0%</td>
+              <td class="muted">+5.3%</td>
+              <td><span class="badge pass">PASS</span></td>
+            </tr>
+            <tr>
+              <td><b>48&ndash;49&deg;F</b></td>
+              <td>0.00 / 0.01</td>
+              <td>1.0%</td>
+              <td>13.4%</td>
+              <td class="muted">-1.0%</td>
+              <td><span class="badge pass">PASS</span></td>
+            </tr></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>Los Angeles (LAX)</h3>
+              <span class="sub">KXHIGHLAX &bull; Target: 2026-12-10</span>
+            </div>
+            <div class="temp-pill">
+              <div class="temp-main">80.7&deg;F</div>
+              <div class="temp-sub">GEM 82.0 | ICON 80.4 | Bias -0.5</div>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Bucket</th><th>Bid / Ask</th><th>Model P</th><th>Raw Ens</th><th>Net Edge</th><th>Signal</th>
+              </tr>
+            </thead>
+            <tbody>
+            <tr>
+              <td><b>&ge; 81&deg;F</b></td>
+              <td>0.26 / 0.27</td>
+              <td>53.4%</td>
+              <td>0.0%</td>
+              <td class="pos">+24.4%</td>
+              <td><span class="badge buy-yes">BUY YES</span></td>
+            </tr>
+            <tr>
+              <td><b>&le; 72&deg;F</b></td>
+              <td>0.00 / 0.01</td>
+              <td>1.0%</td>
+              <td>6.1%</td>
+              <td class="muted">-1.0%</td>
+              <td><span class="badge pass">PASS</span></td>
+            </tr>
+            <tr>
+              <td><b>79&ndash;80&deg;F</b></td>
+              <td>0.46 / 0.49</td>
+              <td>32.9%</td>
+              <td>0.0%</td>
+              <td class="pos">+11.1%</td>
+              <td><span class="badge buy-no">BUY NO</span></td>
+            </tr>
+            <tr>
+              <td><b>77&ndash;78&deg;F</b></td>
+              <td>0.25 / 0.27</td>
+              <td>11.9%</td>
+              <td>0.0%</td>
+              <td class="pos">+11.1%</td>
+              <td><span class="badge buy-no">BUY NO</span></td>
+            </tr>
+            <tr>
+              <td><b>75&ndash;76&deg;F</b></td>
+              <td>0.03 / 0.04</td>
+              <td>1.7%</td>
+              <td>0.0%</td>
+              <td class="muted">+0.3%</td>
+              <td><span class="badge pass">PASS</span></td>
+            </tr>
+            <tr>
+              <td><b>73&ndash;74&deg;F</b></td>
+              <td>0.00 / 0.01</td>
+              <td>1.0%</td>
+              <td>86.6%</td>
+              <td class="muted">-1.0%</td>
+              <td><span class="badge pass">PASS</span></td>
+            </tr></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>Miami (MIA)</h3>
+              <span class="sub">KXHIGHMIA &bull; Target: 2026-12-10</span>
+            </div>
+            <div class="temp-pill">
+              <div class="temp-main">88.4&deg;F</div>
+              <div class="temp-sub">GEM 87.2 | ICON 85.2 | Bias +2.2</div>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Bucket</th><th>Bid / Ask</th><th>Model P</th><th>Raw Ens</th><th>Net Edge</th><th>Signal</th>
+              </tr>
+            </thead>
+            <tbody>
+            <tr>
+              <td><b>&ge; 91&deg;F</b></td>
+              <td>0.00 / 0.01</td>
+              <td>14.2%</td>
+              <td>0.0%</td>
+              <td class="pos">+12.2%</td>
+              <td><span class="badge pass">PASS</span></td>
+            </tr>
+            <tr>
+              <td><b>&le; 82&deg;F</b></td>
+              <td>0.00 / 0.01</td>
+              <td>1.0%</td>
+              <td>0.0%</td>
+              <td class="muted">-1.0%</td>
+              <td><span class="badge pass">PASS</span></td>
+            </tr>
+            <tr>
+              <td><b>89&ndash;90&deg;F</b></td>
+              <td>0.08 / 0.09</td>
+              <td>33.3%</td>
+              <td>0.0%</td>
+              <td class="pos">+23.3%</td>
+              <td><span class="badge buy-yes">BUY YES</span></td>
+            </tr>
+            <tr>
+              <td><b>87&ndash;88&deg;F</b></td>
+              <td>0.70 / 0.71</td>
+              <td>35.3%</td>
+              <td>0.0%</td>
+              <td class="pos">+32.7%</td>
+              <td><span class="badge buy-no">BUY NO</span></td>
+            </tr>
+            <tr>
+              <td><b>85&ndash;86&deg;F</b></td>
+              <td>0.21 / 0.22</td>
+              <td>14.7%</td>
+              <td>34.2%</td>
+              <td class="muted">+4.3%</td>
+              <td><span class="badge pass">PASS</span></td>
+            </tr>
+            <tr>
+              <td><b>83&ndash;84&deg;F</b></td>
+              <td>0.00 / 0.01</td>
+              <td>2.4%</td>
+              <td>59.8%</td>
+              <td class="muted">+0.4%</td>
+              <td><span class="badge pass">PASS</span></td>
+            </tr></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h3>New York (Central Park)</h3>
+              <span class="sub">KXHIGHNY &bull; Target: 2026-12-10</span>
+            </div>
+            <div class="temp-pill">
+              <div class="temp-main">49.5&deg;F</div>
+              <div class="temp-sub">GEM 50.0 | ICON 50.6 | Bias -0.8</div>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Bucket</th><th>Bid / Ask</th><th>Model P</th><th>Raw Ens</th><th>Net Edge</th><th>Signal</th>
+              </tr>
+            </thead>
+            <tbody>
+            <tr>
+              <td><b>&ge; 57&deg;F</b></td>
+              <td>0.00 / 0.01</td>
+              <td>1.0%</td>
+              <td>0.0%</td>
+              <td class="muted">-1.0%</td>
+              <td><span class="badge pass">PASS</span></td>
+            </tr>
+            <tr>
+              <td><b>&le; 48&deg;F</b></td>
+              <td>0.01 / 0.02</td>
+              <td>31.3%</td>
+              <td>36.6%</td>
+              <td class="pos">+28.3%</td>
+              <td><span class="badge pass">PASS</span></td>
+            </tr>
+            <tr>
+              <td><b>55&ndash;56&deg;F</b></td>
+              <td>0.00 / 0.01</td>
+              <td>1.0%</td>
+              <td>0.0%</td>
+              <td class="muted">-1.0%</td>
+              <td><span class="badge pass">PASS</span></td>
+            </tr>
+            <tr>
+              <td><b>53&ndash;54&deg;F</b></td>
+              <td>0.02 / 0.03</td>
+              <td>5.8%</td>
+              <td>0.0%</td>
+              <td class="muted">+1.8%</td>
+              <td><span class="badge pass">PASS</span></td>
+            </tr>
+            <tr>
+              <td><b>51&ndash;52&deg;F</b></td>
+              <td>0.67 / 0.68</td>
+              <td>23.8%</td>
+              <td>31.7%</td>
+              <td class="pos">+41.2%</td>
+              <td><span class="badge buy-no">BUY NO</span></td>
+            </tr>
+            <tr>
+              <td><b>49&ndash;50&deg;F</b></td>
+              <td>0.29 / 0.30</td>
+              <td>38.6%</td>
+              <td>25.6%</td>
+              <td class="pos">+6.6%</td>
+              <td><span class="badge buy-yes">BUY YES</span></td>
+            </tr></tbody>
+          </table>
+        </div>
+  </div>
+
+  <div class="section">
+    <h3 style="margin-top:0;">Live Verification Log (Unseen Data)</h3>
+    <p>Scored <b>66</b> live-logged contracts. Model Brier: <b>0.1357</b> vs Kalshi Brier: <b>0.0580</b>.</p>
+  </div>
+<!-- PAPER_PNL_START -->
+<div class="section">
+  <h3 style="margin-top:0;">Paper-Trade Scorecard (Fair Pre-Day / Morning Picks &mdash; 1-Lot Net After Fees)</h3>
+  <div class="meta" style="margin-bottom:12px;">
+    Record: <b>3W&ndash;5L (37.5%)</b> &bull;
+    Net P&amp;L: <b class="">$-0.77</b> ($-0.0963/contract) &bull;
+    Fair Brier (30 contracts): Model <b>0.1517</b> vs Kalshi <b>0.0719</b>
+  </div>
+  <table>
+    <thead><tr><th>Date</th><th>Entry (ET)</th><th>Ticker</th><th>Pick</th><th>Price</th><th>Model P</th><th>Actual</th><th>Result</th><th>Net P&amp;L</th></tr></thead>
+    <tbody><tr><td>2026-12-09</td><td>12-08 18:00</td><td>KXHIGHAUS-26DEC09-B63.5</td><td>BUY YES</td><td>0.05</td><td>37.3%</td><td>66&deg;F</td><td><span class="badge buy-no">LOSS</span></td><td class="">$-0.06</td></tr><tr><td>2026-12-09</td><td>12-08 18:00</td><td>KXHIGHAUS-26DEC09-B67.5</td><td>BUY NO</td><td>0.58</td><td>96.5%</td><td>66&deg;F</td><td><span class="badge buy-yes">WIN</span></td><td class="pos">$+0.40</td></tr><tr><td>2026-12-09</td><td>12-08 18:00</td><td>KXHIGHAUS-26DEC09-T68</td><td>BUY NO</td><td>0.71</td><td>99.0%</td><td>66&deg;F</td><td><span class="badge buy-yes">WIN</span></td><td class="pos">$+0.27</td></tr><tr><td>2026-12-09</td><td>12-08 18:00</td><td>KXHIGHCHI-26DEC09-B47.5</td><td>BUY NO</td><td>0.33</td><td>93.1%</td><td>47&deg;F</td><td><span class="badge buy-no">LOSS</span></td><td class="">$-0.35</td></tr><tr><td>2026-12-09</td><td>12-08 18:00</td><td>KXHIGHDEN-26DEC09-B47.5</td><td>BUY NO</td><td>0.50</td><td>61.9%</td><td>48&deg;F</td><td><span class="badge buy-no">LOSS</span></td><td class="">$-0.52</td></tr><tr><td>2026-12-09</td><td>12-08 18:00</td><td>KXHIGHMIA-26DEC09-B85.5</td><td>BUY NO</td><td>0.40</td><td>89.0%</td><td>85&deg;F</td><td><span class="badge buy-no">LOSS</span></td><td class="">$-0.42</td></tr><tr><td>2026-12-09</td><td>12-08 18:00</td><td>KXHIGHNY-26DEC09-B50.5</td><td>BUY NO</td><td>0.51</td><td>70.2%</td><td>51&deg;F</td><td><span class="badge buy-no">LOSS</span></td><td class="">$-0.53</td></tr><tr><td>2026-12-09</td><td>12-08 18:00</td><td>KXHIGHNY-26DEC09-B52.5</td><td>BUY NO</td><td>0.54</td><td>90.7%</td><td>51&deg;F</td><td><span class="badge buy-yes">WIN</span></td><td class="pos">$+0.44</td></tr></tbody>
+  </table>
+</div>
+<!-- PAPER_PNL_END -->
+</body>
+</html>

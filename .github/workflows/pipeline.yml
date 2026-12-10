@@ -1,0 +1,30 @@
+name: Kalshi Weather Pipeline
+on:
+  schedule:
+    - cron: '7 13 * * *'
+    - cron: '7 16 * * *'
+    - cron: '7 23 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run-pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install -r requirements.txt
+      - if: github.event.schedule != '7 16 * * *'
+        run: python3 live_logger.py
+      - run: |
+          python3 live_logger.py --settle
+          python3 build_dashboard.py --no-open
+          python3 paper_tracker.py
+          cp weather_brain.html index.html
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/live_*.csv weather_brain.html index.html
+          git diff --staged --quiet || (git commit -m "Auto update" && git push)
