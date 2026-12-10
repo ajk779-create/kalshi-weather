@@ -120,10 +120,10 @@ def main():
     latest_df["edge_val"] = [x[2] for x in sig_info]
     signals_n = int((latest_df["action"] != "PASS").sum())
 
-    # Live Brier evaluation on settled contracts matched to earliest snapshot per ticker
     settled_n_str = "0"
     brier_mod_str = "&mdash;"
     brier_mkt_str = "&mdash;"
+    brier_delta_str = "&mdash;"
     settled_html = '<p class="muted">No settled contracts recorded yet.</p>'
 
     if os.path.exists(SETTLED_CSV):
@@ -139,6 +139,7 @@ def main():
             settled_n_str = str(len(ev))
             brier_mod_str = f"{b_mod:.4f}"
             brier_mkt_str = f"{b_mkt:.4f}"
+            brier_delta_str = f"{b_mod - b_mkt:+.4f}"
 
             winners = ev[ev["win"] == 1].sort_values(["target_date", "series"], ascending=[False, True])
             w_rows = []
@@ -163,9 +164,17 @@ def main():
         tdate = str(cdf["target_date"].iloc[0])
         gem_v = cdf["gem_f"].iloc[0]
         icon_v = cdf["icon_f"].iloc[0]
-        mu_v = (0.5 * float(gem_v) + 0.5 * float(icon_v) + float(bias_map.get(series, 0.0))) if (pd.notna(gem_v) and pd.notna(icon_v)) else float("nan")
+        mu_v = (
+            0.5 * float(gem_v) + 0.5 * float(icon_v) + float(bias_map.get(series, 0.0))
+            if (pd.notna(gem_v) and pd.notna(icon_v))
+            else float("nan")
+        )
         mu_str = f"{mu_v:.1f}&deg;F" if pd.notna(mu_v) else "&mdash;"
-        wx_sub = f"GEM {gem_v:.1f}&deg; &bull; ICON {icon_v:.1f}&deg;" if (pd.notna(gem_v) and pd.notna(icon_v)) else "Forecasts pending"
+        wx_sub = (
+            f"GEM {gem_v:.1f}&deg; &bull; ICON {icon_v:.1f}&deg;"
+            if (pd.notna(gem_v) and pd.notna(icon_v))
+            else "Forecasts pending"
+        )
 
         cdf = cdf.sort_values("edge_val", ascending=False)
         tr_list = []
@@ -207,21 +216,22 @@ def main():
 <meta charset="UTF-8">
 <meta http-equiv="refresh" content="300">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WEATHERBOT &mdash; Kalshi Quantitative Telemetry</title>
+<title>WEATHERBOT &mdash; Neural Weather Command</title>
 <style>
   :root {{
-    --bg: #050811;
-    --panel: rgba(9, 16, 32, 0.88);
-    --panel-2: rgba(13, 24, 48, 0.72);
-    --border: rgba(56, 189, 248, 0.24);
-    --border-bright: rgba(56, 189, 248, 0.55);
+    --bg: #030712;
+    --panel: rgba(7, 15, 32, 0.88);
+    --panel-hi: rgba(11, 24, 52, 0.92);
+    --line: rgba(56, 189, 248, 0.24);
+    --line-hi: rgba(56, 189, 248, 0.62);
     --cyan: #38bdf8;
-    --cyan-soft: rgba(56, 189, 248, 0.14);
-    --amber: #f59e0b;
+    --cyan-2: #7dd3fc;
+    --indigo: #818cf8;
+    --gold: #f59e0b;
     --green: #22c55e;
     --red: #f43f5e;
-    --text: #e2e8f0;
-    --muted: #7dd3fc;
+    --text: #f1f5f9;
+    --muted: #93c5fd;
     --dim: #64748b;
   }}
   * {{ box-sizing: border-box; }}
@@ -231,69 +241,92 @@ def main():
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     color: var(--text);
     background:
-      radial-gradient(circle at 50% 18%, rgba(56, 189, 248, 0.14), transparent 42%),
-      radial-gradient(circle at 12% 85%, rgba(14, 165, 233, 0.08), transparent 38%),
-      linear-gradient(180deg, #040710 0%, #070d1c 100%);
-    padding: 20px 24px 48px;
+      radial-gradient(circle at 50% 44%, rgba(56, 189, 248, 0.18), transparent 36%),
+      radial-gradient(circle at 50% 44%, rgba(129, 140, 248, 0.09), transparent 56%),
+      linear-gradient(180deg, #02050d 0%, #050c1d 55%, #030712 100%);
+    padding: 18px 22px 56px;
   }}
-  .hud-wrap {{ max-width: 1380px; margin: 0 auto; }}
-  .topbar {{
+  .hud-shell {{ max-width: 1440px; margin: 0 auto; }}
+
+  /* Top Command Strip */
+  .top-strip {{
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
-    padding: 12px 18px; border: 1px solid var(--border); border-radius: 12px;
-    background: var(--panel); backdrop-filter: blur(8px);
+    padding: 11px 18px; border: 1px solid var(--line); border-radius: 12px;
+    background: var(--panel);
   }}
-  .brand {{ display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; letter-spacing: 0.14em; color: var(--cyan); }}
-  .status-dot {{ width: 9px; height: 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); animation: pulse 2s infinite; }}
-  .topbar-meta {{ font-size: 12px; color: var(--dim); }}
-  .topbar-meta b {{ color: var(--text); }}
+  .brand-wrap {{ display: flex; align-items: center; gap: 10px; }}
+  .pulse-dot {{
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--green); box-shadow: 0 0 12px var(--green);
+    animation: blink 2.2s ease-in-out infinite;
+  }}
+  .brand-title {{ font-size: 20px; font-weight: 900; letter-spacing: 0.18em; color: var(--cyan); }}
+  .strip-info {{ font-size: 12px; color: var(--dim); }}
+  .strip-info b {{ color: var(--text); }}
 
-  .core-stage {{
-    margin-top: 22px; padding: 24px 18px; border: 1px solid var(--border); border-radius: 16px;
-    background: linear-gradient(180deg, rgba(10, 20, 42, 0.92) 0%, rgba(6, 11, 24, 0.95) 100%);
-    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 20px;
-    box-shadow: inset 0 0 40px rgba(56, 189, 248, 0.06);
+  /* Surrounding Top / Left / Center Brain / Right Stage */
+  .surround-grid {{
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: 280px minmax(360px, 1fr) 280px;
+    grid-template-areas:
+      "top-l top-c top-r"
+      "left  brain right";
+    gap: 16px;
+    align-items: center;
   }}
-  .side-stat {{ display: flex; flex-direction: column; gap: 12px; }}
-  .side-stat.right {{ text-align: right; }}
-  .mini-box {{
-    padding: 12px 14px; border: 1px solid rgba(56, 189, 248, 0.18); border-radius: 10px;
-    background: var(--panel-2);
-  }}
-  .mini-label {{ font-size: 10px; letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; }}
-  .mini-val {{ font-size: 24px; font-weight: 800; margin-top: 4px; color: #f8fafc; }}
-  .mini-sub {{ font-size: 11px; color: var(--dim); margin-top: 2px; }}
+  .area-top-l {{ grid-area: top-l; }}
+  .area-top-c {{ grid-area: top-c; }}
+  .area-top-r {{ grid-area: top-r; }}
+  .area-left   {{ grid-area: left; display: flex; flex-direction: column; gap: 14px; }}
+  .area-brain  {{ grid-area: brain; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 0; }}
+  .area-right  {{ grid-area: right; display: flex; flex-direction: column; gap: 14px; }}
 
-  .core-center {{ position: relative; width: 230px; height: 230px; display: flex; align-items: center; justify-content: center; }}
-  .bot-svg {{ width: 230px; height: 230px; overflow: visible; }}
-  .ring-outer {{ transform-origin: 115px 115px; animation: spinCw 24s linear infinite; }}
-  .ring-mid {{ transform-origin: 115px 115px; animation: spinCcw 14s linear infinite; }}
-  .ring-inner {{ transform-origin: 115px 115px; animation: spinCw 7s linear infinite; }}
-  .core-glow {{ animation: corePulse 3s ease-in-out infinite; }}
-  .orbit-node {{ transform-origin: 115px 115px; animation: spinCw 9s linear infinite; }}
-
-  .kpi-row {{ display: grid; grid-template-columns: repeat(4, minmax(170px, 1fr)); gap: 14px; margin-top: 18px; }}
-  .kpi {{
-    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
-    position: relative; overflow: hidden;
+  .hud-box {{
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 13px 15px; position: relative;
   }}
-  .kpi::before {{
-    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
-    background: linear-gradient(90deg, transparent, var(--cyan), transparent); opacity: 0.7;
+  .hud-box::after {{
+    content: ""; position: absolute; inset: 0; border-radius: 12px; pointer-events: none;
+    box-shadow: inset 0 0 24px rgba(56, 189, 248, 0.04);
   }}
-  .kpi-label {{ font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }}
-  .kpi-val {{ font-size: 25px; font-weight: 800; margin-top: 6px; color: #f8fafc; }}
+  .hud-label {{ font-size: 10px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--muted); }}
+  .hud-val {{ font-size: 26px; font-weight: 900; margin-top: 5px; color: #ffffff; }}
+  .hud-sub {{ font-size: 11px; color: var(--dim); margin-top: 3px; }}
 
-  .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; margin-top: 18px; }}
+  .top-banner-box {{
+    text-align: center; padding: 11px 16px; border-radius: 12px;
+    background: linear-gradient(90deg, rgba(56,189,248,0.06), rgba(56,189,248,0.18), rgba(56,189,248,0.06));
+    border: 1px solid var(--line-hi);
+  }}
+  .top-banner-title {{ font-size: 12px; font-weight: 800; letter-spacing: 0.2em; color: var(--cyan-2); }}
+  .top-banner-sub {{ font-size: 11px; color: var(--muted); margin-top: 2px; }}
+
+  /* Big Central Weather Bot Brain */
+  .brain-stage {{
+    position: relative; width: 410px; max-width: 100%; aspect-ratio: 1 / 1;
+    display: flex; align-items: center; justify-content: center;
+  }}
+  .brain-svg {{ width: 100%; height: 100%; overflow: visible; }}
+  .halo-cw {{ transform-origin: 205px 205px; animation: rotCw 28s linear infinite; }}
+  .halo-ccw {{ transform-origin: 205px 205px; animation: rotCcw 18s linear infinite; }}
+  .synapse-ring {{ transform-origin: 205px 205px; animation: rotCw 11s linear infinite; }}
+  .brain-core {{ animation: brainGlow 3.2s ease-in-out infinite; }}
+  .impulse-a {{ animation: nodePing 2.4s ease-in-out infinite; }}
+  .impulse-b {{ animation: nodePing 2.4s ease-in-out 1.2s infinite; }}
+
+  /* Lower Scrollable Telemetry */
+  .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; margin-top: 24px; }}
   .card {{
-    background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px;
-    transition: border-color 0.2s ease;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px;
+    transition: border-color 0.2s ease, transform 0.2s ease;
   }}
-  .card:hover {{ border-color: var(--border-bright); }}
+  .card:hover {{ border-color: var(--line-hi); transform: translateY(-2px); }}
   .card-head {{ display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }}
   .card-head h3 {{ margin: 0; font-size: 16px; color: #f8fafc; display: flex; align-items: center; gap: 8px; }}
   .code-tag {{
     font-size: 10px; padding: 2px 6px; border-radius: 4px; color: var(--cyan);
-    background: var(--cyan-soft); border: 1px solid rgba(56, 189, 248, 0.35);
+    background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35);
   }}
   .sub {{ color: var(--dim); font-size: 11px; margin-top: 3px; }}
   .temp-pill {{ text-align: right; }}
@@ -314,108 +347,175 @@ def main():
   .pos {{ color: var(--green); font-weight: 700; }}
   .muted {{ color: var(--dim); }}
   .section {{
-    margin-top: 22px; background: var(--panel); border: 1px solid var(--border);
+    margin-top: 22px; background: var(--panel); border: 1px solid var(--line);
     border-radius: 14px; padding: 18px;
   }}
-  .section h3 {{ margin-top: 0; color: var(--cyan); letter-spacing: 0.06em; font-size: 14px; text-transform: uppercase; }}
+  .section h3 {{ margin-top: 0; color: var(--cyan); letter-spacing: 0.08em; font-size: 14px; text-transform: uppercase; }}
   .meta {{ font-size: 12px; color: var(--dim); }}
 
-  @keyframes spinCw {{ from {{ transform: rotate(0deg); }} to {{ transform: rotate(360deg); }} }}
-  @keyframes spinCcw {{ from {{ transform: rotate(360deg); }} to {{ transform: rotate(0deg); }} }}
-  @keyframes corePulse {{
-    0%, 100% {{ opacity: 0.72; filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.55)); }}
-    50% {{ opacity: 1; filter: drop-shadow(0 0 16px rgba(56, 189, 248, 0.95)); }}
+  @keyframes rotCw {{ from {{ transform: rotate(0deg); }} to {{ transform: rotate(360deg); }} }}
+  @keyframes rotCcw {{ from {{ transform: rotate(360deg); }} to {{ transform: rotate(0deg); }} }}
+  @keyframes brainGlow {{
+    0%, 100% {{ filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.55)); }}
+    50% {{ filter: drop-shadow(0 0 24px rgba(56, 189, 248, 0.95)); }}
   }}
-  @keyframes pulse {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.4; }} }}
-  @media (max-width: 860px) {{
-    .core-stage {{ grid-template-columns: 1fr; justify-items: center; }}
-    .side-stat, .side-stat.right {{ width: 100%; text-align: left; }}
-    .kpi-row {{ grid-template-columns: repeat(2, 1fr); }}
+  @keyframes nodePing {{
+    0%, 100% {{ opacity: 0.35; r: 3.5; }}
+    50% {{ opacity: 1; r: 6.5; }}
+  }}
+  @keyframes blink {{ 0%, 100% {{ opacity: 1; }} 50% {{ opacity: 0.35; }} }}
+
+  @media (max-width: 1050px) {{
+    .surround-grid {{
+      grid-template-columns: 1fr 1fr;
+      grid-template-areas:
+        "top-c top-c"
+        "top-l top-r"
+        "brain brain"
+        "left  right";
+    }}
+  }}
+  @media (max-width: 640px) {{
+    .surround-grid {{
+      grid-template-columns: 1fr;
+      grid-template-areas:
+        "top-c"
+        "top-l"
+        "brain"
+        "left"
+        "top-r"
+        "right";
+    }}
   }}
 </style>
 </head>
 <body>
-  <div class="hud-wrap">
-    <header class="topbar">
-      <div class="brand"><span class="status-dot"></span>WEATHERBOT</div>
-      <div class="topbar-meta">
+  <div class="hud-shell">
+    <header class="top-strip">
+      <div class="brand-wrap"><span class="pulse-dot"></span><span class="brand-title">WEATHERBOT</span></div>
+      <div class="strip-info">
         GEM + ICON Bias-Corrected (&sigma;={sigma:.2f}&deg;F) &bull;
         Snapshot: <b>{latest_ts}</b> &bull;
-        Rows: <b>{len(snaps)}</b>
+        Logged Rows: <b>{len(snaps)}</b>
       </div>
     </header>
 
-    <section class="core-stage">
-      <div class="side-stat">
-        <div class="mini-box">
-          <div class="mini-label">Active Signals (&ge;6% Edge)</div>
-          <div class="mini-val">{signals_n}</div>
-          <div class="mini-sub">6 Monitored Cities</div>
+    <section class="surround-grid">
+      <div class="area-top-l hud-box">
+        <div class="hud-label">Active Signals (&ge;6% Edge)</div>
+        <div class="hud-val">{signals_n}</div>
+        <div class="hud-sub">6 Monitored Cities</div>
+      </div>
+
+      <div class="area-top-c top-banner-box">
+        <div class="top-banner-title">NEURAL ATMOSPHERIC CORE &bull; ONLINE</div>
+        <div class="top-banner-sub">Kalshi Daily Temperature Quantitative Engine &bull; Scroll for Contracts, Log &amp; Scorecard</div>
+      </div>
+
+      <div class="area-top-r hud-box" style="text-align:right;">
+        <div class="hud-label">Live Settled Contracts</div>
+        <div class="hud-val">{settled_n_str}</div>
+        <div class="hud-sub">Verified Settlements</div>
+      </div>
+
+      <aside class="area-left">
+        <div class="hud-box">
+          <div class="hud-label">Live Model Brier</div>
+          <div class="hud-val">{brier_mod_str}</div>
+          <div class="hud-sub">Lower Score = Sharper</div>
         </div>
-        <div class="mini-box">
-          <div class="mini-label">Model Dispersion (&sigma;)</div>
-          <div class="mini-val">{sigma:.2f}&deg;F</div>
-          <div class="mini-sub">Gaussian Strike CDF</div>
+        <div class="hud-box">
+          <div class="hud-label">Forecast Dispersion (&sigma;)</div>
+          <div class="hud-val">{sigma:.2f}&deg;F</div>
+          <div class="hud-sub">Gaussian Strike CDF</div>
+        </div>
+      </aside>
+
+      <div class="area-brain" aria-label="WEATHERBOT central brain graphic">
+        <div class="brain-stage">
+          <svg class="brain-svg" viewBox="0 0 410 410">
+            <defs>
+              <radialGradient id="wbAura" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.34"/>
+                <stop offset="55%" stop-color="#0284c7" stop-opacity="0.10"/>
+                <stop offset="100%" stop-color="#0284c7" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="lobeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/>
+                <stop offset="100%" stop-color="#818cf8" stop-opacity="0.12"/>
+              </linearGradient>
+            </defs>
+
+            <circle cx="205" cy="205" r="196" fill="url(#wbAura)"/>
+
+            <!-- Outer Telemetry Ring -->
+            <g class="halo-cw">
+              <circle cx="205" cy="205" r="184" fill="none" stroke="#38bdf8" stroke-width="1.3" stroke-dasharray="18 10 4 10" opacity="0.65"/>
+              <circle cx="205" cy="205" r="172" fill="none" stroke="#7dd3fc" stroke-width="0.8" stroke-dasharray="4 12" opacity="0.45"/>
+              <line x1="205" y1="12" x2="205" y2="30" stroke="#38bdf8" stroke-width="2.2"/>
+              <line x1="205" y1="380" x2="205" y2="398" stroke="#38bdf8" stroke-width="2.2"/>
+              <line x1="12" y1="205" x2="30" y2="205" stroke="#38bdf8" stroke-width="2.2"/>
+              <line x1="380" y1="205" x2="398" y2="205" stroke="#38bdf8" stroke-width="2.2"/>
+            </g>
+
+            <!-- Counter-Rotating Ring -->
+            <g class="halo-ccw">
+              <circle cx="205" cy="205" r="152" fill="none" stroke="#818cf8" stroke-width="1.4" stroke-dasharray="64 22 24 22" opacity="0.7"/>
+            </g>
+
+            <!-- Orbiting Weather / Neural Nodes -->
+            <g class="synapse-ring">
+              <circle cx="205" cy="53" r="5" fill="#f59e0b"/>
+              <circle cx="357" cy="205" r="4.5" fill="#22c55e"/>
+              <circle cx="205" cy="357" r="4.5" fill="#38bdf8"/>
+              <circle cx="53" cy="205" r="4" fill="#818cf8"/>
+            </g>
+
+            <!-- Central Weather Bot Brain -->
+            <g class="brain-core">
+              <circle cx="205" cy="205" r="118" fill="#061024" stroke="#38bdf8" stroke-width="1.8" opacity="0.95"/>
+
+              <!-- Left Hemisphere -->
+              <path d="M198 142 C172 134, 142 150, 140 176 C122 182, 118 208, 132 224 C126 246, 144 268, 168 266 C178 276, 192 276, 198 266 Z"
+                    fill="url(#lobeGrad)" stroke="#38bdf8" stroke-width="2.4"/>
+              <!-- Right Hemisphere -->
+              <path d="M212 142 C238 134, 268 150, 270 176 C288 182, 292 208, 278 224 C284 246, 266 268, 242 266 C232 276, 218 276, 212 266 Z"
+                    fill="url(#lobeGrad)" stroke="#7dd3fc" stroke-width="2.4"/>
+
+              <!-- Cortical Folds & Neural Pathways -->
+              <path d="M154 176 Q172 166 188 180 T160 206 T186 232 T156 250"
+                    fill="none" stroke="#bae6fd" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>
+              <path d="M256 176 Q238 166 222 180 T250 206 T224 232 T254 250"
+                    fill="none" stroke="#bae6fd" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>
+              <line x1="205" y1="136" x2="205" y2="278" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="4 4"/>
+
+              <!-- Synaptic Impulse Nodes -->
+              <circle class="impulse-a" cx="164" cy="184" r="4" fill="#38bdf8"/>
+              <circle class="impulse-b" cx="246" cy="212" r="4" fill="#f59e0b"/>
+              <circle class="impulse-a" cx="236" cy="176" r="4" fill="#22c55e"/>
+              <circle class="impulse-b" cx="172" cy="236" r="4" fill="#818cf8"/>
+
+              <!-- Brain Label Inside Core -->
+              <text x="205" y="302" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="800" letter-spacing="3.5">WEATHERBOT</text>
+              <text x="205" y="317" text-anchor="middle" fill="#93c5fd" font-size="8.5" font-weight="700" letter-spacing="2">BRAIN TELEMETRY</text>
+            </g>
+          </svg>
         </div>
       </div>
 
-      <div class="core-center" aria-label="WEATHERBOT animated core">
-        <svg class="bot-svg" viewBox="0 0 230 230">
-          <defs>
-            <radialGradient id="wbGrad" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45"/>
-              <stop offset="70%" stop-color="#0284c7" stop-opacity="0.14"/>
-              <stop offset="100%" stop-color="#0284c7" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-          <circle cx="115" cy="115" r="102" fill="url(#wbGrad)"/>
-          <g class="ring-outer">
-            <circle cx="115" cy="115" r="96" fill="none" stroke="#38bdf8" stroke-width="1.2" stroke-dasharray="14 8 4 8" opacity="0.7"/>
-            <line x1="115" y1="12" x2="115" y2="24" stroke="#38bdf8" stroke-width="2"/>
-            <line x1="115" y1="206" x2="115" y2="218" stroke="#38bdf8" stroke-width="2"/>
-            <line x1="12" y1="115" x2="24" y2="115" stroke="#38bdf8" stroke-width="2"/>
-            <line x1="206" y1="115" x2="218" y2="115" stroke="#38bdf8" stroke-width="2"/>
-          </g>
-          <g class="ring-mid">
-            <circle cx="115" cy="115" r="76" fill="none" stroke="#7dd3fc" stroke-width="1.5" stroke-dasharray="36 14" opacity="0.8"/>
-          </g>
-          <g class="ring-inner">
-            <circle cx="115" cy="115" r="56" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="18 10" opacity="0.9"/>
-          </g>
-          <g class="orbit-node">
-            <circle cx="115" cy="24" r="4.5" fill="#f59e0b"/>
-            <circle cx="196" cy="115" r="3.5" fill="#22c55e"/>
-          </g>
-          <g class="core-glow">
-            <circle cx="115" cy="115" r="38" fill="#071329" stroke="#38bdf8" stroke-width="2"/>
-            <path d="M95 112 C95 97, 114 94, 115 106 C116 94, 135 97, 135 112 C135 123, 124 128, 115 126 C106 128, 95 123, 95 112 Z"
-                  fill="none" stroke="#7dd3fc" stroke-width="1.8"/>
-            <line x1="115" y1="98" x2="115" y2="126" stroke="#38bdf8" stroke-width="1.3" stroke-dasharray="2 2"/>
-            <text x="115" y="142" text-anchor="middle" fill="#e0f2fe" font-size="8.5" font-weight="700" letter-spacing="1.6">WEATHERBOT</text>
-          </g>
-        </svg>
-      </div>
-
-      <div class="side-stat right">
-        <div class="mini-box">
-          <div class="mini-label">Settled Live Contracts</div>
-          <div class="mini-val">{settled_n_str}</div>
-          <div class="mini-sub">Kalshi Daily Highs</div>
+      <aside class="area-right">
+        <div class="hud-box" style="text-align:right;">
+          <div class="hud-label">Live Kalshi Brier</div>
+          <div class="hud-val">{brier_mkt_str}</div>
+          <div class="hud-sub">Market Mid Benchmark</div>
         </div>
-        <div class="mini-box">
-          <div class="mini-label">Brier Delta (Model &minus; Mkt)</div>
-          <div class="mini-val">{f"{float(brier_mod_str) - float(brier_mkt_str):+.4f}" if brier_mod_str != "&mdash;" and brier_mkt_str != "&mdash;" else "&mdash;"}</div>
-          <div class="mini-sub">Lower Brier = Better</div>
+        <div class="hud-box" style="text-align:right;">
+          <div class="hud-label">Brier Delta (Model &minus; Mkt)</div>
+          <div class="hud-val">{brier_delta_str}</div>
+          <div class="hud-sub">Negative = Model Ahead</div>
         </div>
-      </div>
+      </aside>
     </section>
-
-    <div class="kpi-row">
-      <div class="kpi"><div class="kpi-label">Signals (&ge;6% Edge)</div><div class="kpi-val">{signals_n}</div></div>
-      <div class="kpi"><div class="kpi-label">Live Settled Contracts</div><div class="kpi-val">{settled_n_str}</div></div>
-      <div class="kpi"><div class="kpi-label">Live Model Brier</div><div class="kpi-val">{brier_mod_str}</div></div>
-      <div class="kpi"><div class="kpi-label">Live Kalshi Brier</div><div class="kpi-val">{brier_mkt_str}</div></div>
-    </div>
 
     <div class="grid">
       {''.join(cards_html)}
