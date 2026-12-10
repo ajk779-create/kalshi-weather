@@ -118,21 +118,26 @@ def signal_for_row(r):
     return ("PASS", "", max(yes_edge, no_edge))
 
 
-def latest_for_date(snaps: pd.DataFrame, target_date_str: str, bias_map: dict, sigma: float):
+def active_day_slice(snaps: pd.DataFrame, target_date_str: str, settled_tickers: set, settled_events: set, bias_map: dict, sigma: float):
     sub = snaps[snaps["target_date"].astype(str) == target_date_str].copy()
     if sub.empty:
-        return pd.DataFrame(), 0
+        return pd.DataFrame(), 0, ""
+
+    # If every logged contract for this target_date/event is already settled, treat day as settled
+    sub["is_settled"] = sub["ticker"].isin(settled_tickers) | sub["event_ticker"].isin(settled_events)
+    if len(sub) > 0 and bool(sub["is_settled"].all()):
+        return pd.DataFrame(), 0, ""
 
     frames = []
     for series in CITY_META:
-        s_df = sub[sub["series"] == series].copy()
+        s_df = sub[(sub["series"] == series) & (~sub["is_settled"])].copy()
         if s_df.empty:
             continue
         latest_s_ts = str(s_df["snapshot_utc"].max())
         frames.append(s_df[s_df["snapshot_utc"].astype(str) == latest_s_ts].copy())
 
     if not frames:
-        return pd.DataFrame(), 0
+        return pd.DataFrame(), 0, ""
 
     out = pd.concat(frames, ignore_index=True)
     out["p_model"] = [contract_prob(r, bias_map, sigma) for r in out.itertuples()]
@@ -141,25 +146,31 @@ def latest_for_date(snaps: pd.DataFrame, target_date_str: str, bias_map: dict, s
     out["edge_str"] = [x[1] for x in sig_info]
     out["edge_val"] = [x[2] for x in sig_info]
     sig_count = int((out["action"] != "PASS").sum())
-    return out, sig_count
+    day_updated = str(out["snapshot_utc"].max())
+    return out, sig_count, day_updated
 
 
-def render_city_cards(date_df: pd.DataFrame, bias_map: dict, sigma: float, day_tag: str) -> str:
-    if date_df.empty:
-        return ""
+def render_city_cards(date_df: pd.DataFrame, target_date_str: str, bias_map: dict, sigma: float, day_tag: str) -> str:
     cards = []
     for series, (city_name, code) in CITY_META.items():
-        cdf = date_df[date_df["series"] == series].copy()
+        cdf = date_df[date_df["series"] == series].copy() if not date_df.empty else pd.DataFrame()
         if cdf.empty:
+            cards.append(f"""<article class="card">
+  <div class="card-head">
+    <div><h3>{city_name} <span class="code-tag">{code}</span></h3><div class="sub">{series} &bull; {target_date_str}</div></div>
+    <div class="temp-pill"><div class="temp-main muted">&mdash;</div><div class="temp-sub">Not available yet</div></div>
+  </div>
+  <p class="muted" style="margin:10px 0 2px;">Not available yet</p>
+</article>""")
             continue
+
         tdate = str(cdf["target_date"].iloc[0])
-        snap_ts = str(cdf["snapshot_utc"].iloc[0])
         gem_v = cdf["gem_f"].iloc[0]
         icon_v = cdf["icon_f"].iloc[0]
         has_wx = pd.notna(gem_v) and pd.notna(icon_v)
         mu_v = (0.5 * float(gem_v) + 0.5 * float(icon_v) + float(bias_map.get(series, 0.0))) if has_wx else float("nan")
-        mu_str = f"{mu_v:.1f}&deg;F" if pd.notna(mu_v) else "&mdash;"
-        wx_sub = f"GEM {gem_v:.1f}&deg; &bull; ICON {icon_v:.1f}&deg;" if has_wx else "Forecasts pending"
+        mu_str = f"{mu_v:.1f}&deg;F" if pd.notna(mu_v) else "Not available yet"
+        wx_sub = f"GEM {gem_v:.1f}&deg; &bull; ICON {icon_v:.1f}&deg;" if has_wx else "Not available yet"
         city_sig_n = int((cdf["action"] != "PASS").sum())
 
         cdf = cdf.sort_values("edge_val", ascending=False)
@@ -171,7 +182,7 @@ def render_city_cards(date_df: pd.DataFrame, bias_map: dict, sigma: float, day_t
                 badge = '<span class="badge buy-no">BUY NO</span>'
             else:
                 badge = '<span class="badge pass">PASS</span>'
-            p_str = f"{r.p_model:.1%}" if pd.notna(r.p_model) else "&mdash;"
+            p_str = f"{r.p_model:.1%}" if pd.notna(r.p_model) else "Not available yet"
             tr_list.append(
                 f"<tr><td>{strike_label(r)}</td><td>{r.yes_bid:.2f}/{r.yes_ask:.2f}</td>"
                 f"<td>{p_str}</td><td>{badge}</td><td class=\"pos\">{r.edge_str}</td></tr>"
@@ -182,7 +193,6 @@ def render_city_cards(date_df: pd.DataFrame, bias_map: dict, sigma: float, day_t
     <div><h3>{city_name} <span class="code-tag">{code}</span></h3><div class="sub">{series} &bull; {tdate} &bull; <b>{city_sig_n}</b> signal(s)</div></div>
     <div class="temp-pill"><div class="temp-main">{mu_str}</div><div class="temp-sub">{wx_sub}</div></div>
   </div>
-  <div class="sub" style="margin-bottom:8px;">Snap: {snap_ts}</div>
   <table>
     <thead><tr><th>Contract</th><th>Bid/Ask</th><th>Model P</th><th>Signal</th><th>Edge</th></tr></thead>
     <tbody>{''.join(tr_list)}</tbody>
@@ -200,27 +210,38 @@ def main():
     snaps = pd.read_csv(SNAP_CSV)
     latest_ts = str(snaps["snapshot_utc"].max())
 
+    settled_tickers = set()
+    settled_events = set()
+    settled_df = pd.DataFrame()
+    if os.path.exists(SETTLED_CSV):
+        settled_df = pd.read_csv(SETTLED_CSV).drop_duplicates("ticker")
+        settled_tickers = set(settled_df["ticker"].astype(str))
+        settled_events = set(settled_df["event_ticker"].astype(str))
+
     now_ny = datetime.now(NY_TZ)
     today_str = now_ny.strftime("%Y-%m-%d")
     tomorrow_str = (now_ny + timedelta(days=1)).strftime("%Y-%m-%d")
 
-    today_df, today_signals_n = latest_for_date(snaps, today_str, bias_map, sigma)
-    tomorrow_df, tomorrow_signals_n = latest_for_date(snaps, tomorrow_str, bias_map, sigma)
+    today_df, today_signals_n, today_updated = active_day_slice(
+        snaps, today_str, settled_tickers, settled_events, bias_map, sigma
+    )
+    tomorrow_df, tomorrow_signals_n, tomorrow_updated = active_day_slice(
+        snaps, tomorrow_str, settled_tickers, settled_events, bias_map, sigma
+    )
 
-    if today_df.empty:
-        today_cards_html = f'<p class="muted">No snapshot data logged yet for TODAY ({today_str}).</p>'
-    else:
-        today_cards_html = f'<div class="grid">{render_city_cards(today_df, bias_map, sigma, "TODAY")}</div>'
-
+    today_cards_html = f'<div class="grid">{render_city_cards(today_df, today_str, bias_map, sigma, "TODAY")}</div>'
     if tomorrow_df.empty:
         tomorrow_section_html = ""
     else:
         tomorrow_section_html = f"""<section class="day-block">
     <div class="day-header">
-      <h2>TOMORROW &bull; {tomorrow_str}</h2>
+      <div>
+        <h2>TOMORROW &bull; {tomorrow_str}</h2>
+        <div class="sub">Last updated - {tomorrow_updated}</div>
+      </div>
       <div class="meta">Active Signals (&ge;6% Edge): <b>{tomorrow_signals_n}</b></div>
     </div>
-    <div class="grid">{render_city_cards(tomorrow_df, bias_map, sigma, "TOMORROW")}</div>
+    <div class="grid">{render_city_cards(tomorrow_df, tomorrow_str, bias_map, sigma, "TOMORROW")}</div>
   </section>"""
 
     settled_n_str = "0"
@@ -229,11 +250,10 @@ def main():
     brier_delta_str = "&mdash;"
     settled_html = '<p class="muted">No settled contracts recorded yet.</p>'
 
-    if os.path.exists(SETTLED_CSV):
-        settled = pd.read_csv(SETTLED_CSV).drop_duplicates("ticker")
+    if not settled_df.empty:
         first_snaps = snaps.sort_values("snapshot_utc").groupby("ticker", as_index=False).first()
         first_snaps["p_model"] = [contract_prob(r, bias_map, sigma) for r in first_snaps.itertuples()]
-        ev = first_snaps.merge(settled[["ticker", "result", "actual_high"]], on="ticker", how="inner")
+        ev = first_snaps.merge(settled_df[["ticker", "result", "actual_high"]], on="ticker", how="inner")
         ev = ev.dropna(subset=["p_model", "yes_mid", "result"]).copy()
         if not ev.empty:
             ev["win"] = (ev["result"] == "yes").astype(int)
@@ -251,11 +271,12 @@ def main():
                 w_rows.append(
                     f"<tr><td>{r.target_date}</td><td>{city_name}</td><td>{r.ticker}</td>"
                     f"<td>{strike_label(r)}</td><td><b>{float(r.actual_high):.0f}&deg;F</b></td>"
-                    f"<td>{r.p_model:.1%}</td><td>{r.yes_mid:.1%}</td></tr>"
+                    f"<td>{r.p_model:.1%}</td><td>{r.yes_mid:.1%}</td>"
+                    f"<td><span class=\"badge buy-yes\">SETTLED</span></td></tr>"
                 )
             settled_html = (
                 "<table><thead><tr><th>Target Date</th><th>City</th><th>Winning Ticker</th>"
-                "<th>Bracket</th><th>Actual High</th><th>Model P</th><th>Mkt Mid</th></tr></thead>"
+                "<th>Bracket</th><th>Actual High</th><th>Model P</th><th>Mkt Mid</th><th>Status</th></tr></thead>"
                 f"<tbody>{''.join(w_rows)}</tbody></table>"
             )
 
@@ -367,6 +388,14 @@ def main():
   }}
   .day-header h2 {{ margin: 0; font-size: 15px; letter-spacing: 0.14em; color: var(--cyan); }}
 
+  .lower-split {{
+    margin-top: 22px;
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 16px;
+    align-items: start;
+  }}
+
   .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }}
   .card {{
     background: var(--screen); border: 2px solid rgba(148, 163, 184, 0.32);
@@ -375,7 +404,7 @@ def main():
     transition: border-color 0.2s ease, transform 0.2s ease;
   }}
   .card:hover {{ border-color: var(--line-hi); transform: translateY(-2px); }}
-  .card-head {{ display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }}
+  .card-head {{ display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }}
   .card-head h3 {{ margin: 0; font-size: 16px; color: #f8fafc; display: flex; align-items: center; gap: 8px; }}
   .code-tag {{
     font-size: 10px; padding: 2px 6px; border-radius: 4px; color: var(--cyan);
@@ -401,7 +430,7 @@ def main():
   .muted {{ color: var(--dim); }}
 
   .section {{
-    margin-top: 22px; background: var(--screen);
+    background: var(--screen);
     border: 2px solid rgba(148, 163, 184, 0.32);
     border-radius: 10px; padding: 16px 18px; cursor: pointer;
     transition: border-color 0.2s ease;
@@ -441,6 +470,7 @@ def main():
     .upper-wall {{ grid-template-columns: 1fr; }}
     .center-bay {{ grid-template-columns: 1fr; }}
     .side-screens {{ grid-template-columns: 1fr 1fr; }}
+    .lower-split {{ grid-template-columns: 1fr; }}
   }}
   @media (max-width: 600px) {{
     .side-screens {{ grid-template-columns: 1fr; }}
@@ -539,7 +569,10 @@ def main():
 
     <section class="day-block">
       <div class="day-header">
-        <h2>TODAY &bull; {today_str}</h2>
+        <div>
+          <h2>TODAY &bull; {today_str}</h2>
+          <div class="sub">Last updated - {today_updated}</div>
+        </div>
         <div class="meta">Active Signals (&ge;6% Edge): <b>{today_signals_n}</b></div>
       </div>
       {today_cards_html}
@@ -547,13 +580,16 @@ def main():
 
     {tomorrow_section_html}
 
-    <div class="section clickable-screen" onclick="openScreen(this)" data-title="Live Verification Log (Unseen Data)">
-      <h3>Live Verification Log (Unseen Data)</h3>
-      <div class="screen-body">{settled_html}</div>
-    </div>{paper_block}
+    <div class="lower-split">
+      <div class="section clickable-screen" onclick="openScreen(this)" data-title="Live Verification Log (Unseen Data)">
+        <h3>Live Verification Log (Unseen Data)</h3>
+        <div class="screen-body">{settled_html}</div>
+      </div>
+      <div>{paper_block}</div>
+    </div>
   </div>
 
-  <div class="modal-backdrop" id="screenModal" onclick="if (event.target === this) closeScreen()">
+  <div class="modal-backdrop" id="screenModal" onclick="if (event.target === this) closeExpand()">
     <div class="modal-card">
       <div class="modal-top">
         <div class="modal-title" id="modalTitle">WEATHERBOT Screen</div>

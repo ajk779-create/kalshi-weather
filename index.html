@@ -98,6 +98,14 @@
   }
   .day-header h2 { margin: 0; font-size: 15px; letter-spacing: 0.14em; color: var(--cyan); }
 
+  .lower-split {
+    margin-top: 22px;
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
   .card {
     background: var(--screen); border: 2px solid rgba(148, 163, 184, 0.32);
@@ -106,7 +114,7 @@
     transition: border-color 0.2s ease, transform 0.2s ease;
   }
   .card:hover { border-color: var(--line-hi); transform: translateY(-2px); }
-  .card-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
   .card-head h3 { margin: 0; font-size: 16px; color: #f8fafc; display: flex; align-items: center; gap: 8px; }
   .code-tag {
     font-size: 10px; padding: 2px 6px; border-radius: 4px; color: var(--cyan);
@@ -132,7 +140,7 @@
   .muted { color: var(--dim); }
 
   .section {
-    margin-top: 22px; background: var(--screen);
+    background: var(--screen);
     border: 2px solid rgba(148, 163, 184, 0.32);
     border-radius: 10px; padding: 16px 18px; cursor: pointer;
     transition: border-color 0.2s ease;
@@ -172,6 +180,7 @@
     .upper-wall { grid-template-columns: 1fr; }
     .center-bay { grid-template-columns: 1fr; }
     .side-screens { grid-template-columns: 1fr 1fr; }
+    .lower-split { grid-template-columns: 1fr; }
   }
   @media (max-width: 600px) {
     .side-screens { grid-template-columns: 1fr; }
@@ -270,7 +279,10 @@
 
     <section class="day-block">
       <div class="day-header">
-        <h2>TODAY &bull; 2026-12-10</h2>
+        <div>
+          <h2>TODAY &bull; 2026-12-10</h2>
+          <div class="sub">Last updated - 2026-12-10T15:11:45Z</div>
+        </div>
         <div class="meta">Active Signals (&ge;6% Edge): <b>13</b></div>
       </div>
       <div class="grid"><article class="card clickable-screen" onclick="openScreen(this)" data-title="TODAY &bull; New York (NYC) &bull; 2026-12-10">
@@ -278,7 +290,6 @@
     <div><h3>New York <span class="code-tag">NYC</span></h3><div class="sub">KXHIGHNY &bull; 2026-12-10 &bull; <b>2</b> signal(s)</div></div>
     <div class="temp-pill"><div class="temp-main">49.5&deg;F</div><div class="temp-sub">GEM 50.0&deg; &bull; ICON 50.6&deg;</div></div>
   </div>
-  <div class="sub" style="margin-bottom:8px;">Snap: 2026-12-10T15:11:45Z</div>
   <table>
     <thead><tr><th>Contract</th><th>Bid/Ask</th><th>Model P</th><th>Signal</th><th>Edge</th></tr></thead>
     <tbody><tr><td>&le; 49&deg;F</td><td>0.00/0.01</td><td>50.7%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>51&ndash;52&deg;F</td><td>0.71/0.72</td><td>23.8%</td><td><span class="badge buy-no">BUY NO</span></td><td class="pos">+45.2%</td></tr><tr><td>49&ndash;50&deg;F</td><td>0.28/0.29</td><td>38.6%</td><td><span class="badge buy-yes">BUY YES</span></td><td class="pos">+7.6%</td></tr><tr><td>53&ndash;54&deg;F</td><td>0.02/0.03</td><td>5.8%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>&ge; 56&deg;F</td><td>0.00/0.01</td><td>1.0%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>55&ndash;56&deg;F</td><td>0.00/0.01</td><td>1.0%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr></tbody>
@@ -289,7 +300,6 @@
     <div><h3>Chicago <span class="code-tag">CHI</span></h3><div class="sub">KXHIGHCHI &bull; 2026-12-10 &bull; <b>2</b> signal(s)</div></div>
     <div class="temp-pill"><div class="temp-main">42.2&deg;F</div><div class="temp-sub">GEM 41.9&deg; &bull; ICON 41.7&deg;</div></div>
   </div>
-  <div class="sub" style="margin-bottom:8px;">Snap: 2026-12-10T15:11:45Z</div>
   <table>
     <thead><tr><th>Contract</th><th>Bid/Ask</th><th>Model P</th><th>Signal</th><th>Edge</th></tr></thead>
     <tbody><tr><td>40&ndash;41&deg;F</td><td>0.06/0.07</td><td>28.0%</td><td><span class="badge buy-yes">BUY YES</span></td><td class="pos">+20.0%</td></tr><tr><td>&le; 40&deg;F</td><td>0.00/0.01</td><td>20.2%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>44&ndash;45&deg;F</td><td>0.40/0.43</td><td>20.4%</td><td><span class="badge buy-no">BUY NO</span></td><td class="pos">+17.6%</td></tr><tr><td>42&ndash;43&deg;F</td><td>0.43/0.46</td><td>38.0%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>46&ndash;47&deg;F</td><td>0.06/0.07</td><td>4.3%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>&ge; 47&deg;F</td><td>0.00/0.01</td><td>1.4%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr></tbody>
@@ -300,7 +310,6 @@
     <div><h3>Miami <span class="code-tag">MIA</span></h3><div class="sub">KXHIGHMIA &bull; 2026-12-10 &bull; <b>2</b> signal(s)</div></div>
     <div class="temp-pill"><div class="temp-main">88.4&deg;F</div><div class="temp-sub">GEM 87.2&deg; &bull; ICON 85.2&deg;</div></div>
   </div>
-  <div class="sub" style="margin-bottom:8px;">Snap: 2026-12-10T15:11:45Z</div>
   <table>
     <thead><tr><th>Contract</th><th>Bid/Ask</th><th>Model P</th><th>Signal</th><th>Edge</th></tr></thead>
     <tbody><tr><td>87&ndash;88&deg;F</td><td>0.69/0.73</td><td>35.3%</td><td><span class="badge buy-no">BUY NO</span></td><td class="pos">+31.7%</td></tr><tr><td>&ge; 90&deg;F</td><td>0.00/0.01</td><td>28.5%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>89&ndash;90&deg;F</td><td>0.11/0.12</td><td>33.3%</td><td><span class="badge buy-yes">BUY YES</span></td><td class="pos">+20.3%</td></tr><tr><td>83&ndash;84&deg;F</td><td>0.00/0.01</td><td>2.4%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>&le; 83&deg;F</td><td>0.00/0.01</td><td>1.0%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>85&ndash;86&deg;F</td><td>0.14/0.17</td><td>14.7%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr></tbody>
@@ -311,7 +320,6 @@
     <div><h3>Austin <span class="code-tag">AUS</span></h3><div class="sub">KXHIGHAUS &bull; 2026-12-10 &bull; <b>3</b> signal(s)</div></div>
     <div class="temp-pill"><div class="temp-main">66.8&deg;F</div><div class="temp-sub">GEM 64.8&deg; &bull; ICON 66.2&deg;</div></div>
   </div>
-  <div class="sub" style="margin-bottom:8px;">Snap: 2026-12-10T15:11:45Z</div>
   <table>
     <thead><tr><th>Contract</th><th>Bid/Ask</th><th>Model P</th><th>Signal</th><th>Edge</th></tr></thead>
     <tbody><tr><td>&le; 66&deg;F</td><td>0.00/0.01</td><td>43.8%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>68&ndash;69&deg;F</td><td>0.64/0.67</td><td>27.6%</td><td><span class="badge buy-no">BUY NO</span></td><td class="pos">+34.4%</td></tr><tr><td>66&ndash;67&deg;F</td><td>0.05/0.06</td><td>38.1%</td><td><span class="badge buy-yes">BUY YES</span></td><td class="pos">+31.1%</td></tr><tr><td>70&ndash;71&deg;F</td><td>0.30/0.31</td><td>7.9%</td><td><span class="badge buy-no">BUY NO</span></td><td class="pos">+20.1%</td></tr><tr><td>&ge; 73&deg;F</td><td>0.00/0.01</td><td>1.0%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>72&ndash;73&deg;F</td><td>0.01/0.02</td><td>1.0%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr></tbody>
@@ -322,7 +330,6 @@
     <div><h3>Los Angeles <span class="code-tag">LAX</span></h3><div class="sub">KXHIGHLAX &bull; 2026-12-10 &bull; <b>2</b> signal(s)</div></div>
     <div class="temp-pill"><div class="temp-main">80.7&deg;F</div><div class="temp-sub">GEM 82.0&deg; &bull; ICON 80.4&deg;</div></div>
   </div>
-  <div class="sub" style="margin-bottom:8px;">Snap: 2026-12-10T15:11:45Z</div>
   <table>
     <thead><tr><th>Contract</th><th>Bid/Ask</th><th>Model P</th><th>Signal</th><th>Edge</th></tr></thead>
     <tbody><tr><td>&ge; 80&deg;F</td><td>0.28/0.30</td><td>72.2%</td><td><span class="badge buy-yes">BUY YES</span></td><td class="pos">+40.2%</td></tr><tr><td>79&ndash;80&deg;F</td><td>0.51/0.53</td><td>32.9%</td><td><span class="badge buy-no">BUY NO</span></td><td class="pos">+16.1%</td></tr><tr><td>77&ndash;78&deg;F</td><td>0.17/0.18</td><td>11.9%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>75&ndash;76&deg;F</td><td>0.03/0.04</td><td>1.7%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>&le; 73&deg;F</td><td>0.00/0.01</td><td>1.0%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>73&ndash;74&deg;F</td><td>0.00/0.01</td><td>1.0%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr></tbody>
@@ -333,7 +340,6 @@
     <div><h3>Denver <span class="code-tag">DEN</span></h3><div class="sub">KXHIGHDEN &bull; 2026-12-10 &bull; <b>2</b> signal(s)</div></div>
     <div class="temp-pill"><div class="temp-main">54.3&deg;F</div><div class="temp-sub">GEM 53.6&deg; &bull; ICON 52.8&deg;</div></div>
   </div>
-  <div class="sub" style="margin-bottom:8px;">Snap: 2026-12-10T15:11:45Z</div>
   <table>
     <thead><tr><th>Contract</th><th>Bid/Ask</th><th>Model P</th><th>Signal</th><th>Edge</th></tr></thead>
     <tbody><tr><td>52&ndash;53&deg;F</td><td>0.04/0.05</td><td>26.7%</td><td><span class="badge buy-yes">BUY YES</span></td><td class="pos">+20.7%</td></tr><tr><td>&ge; 55&deg;F</td><td>0.56/0.63</td><td>45.5%</td><td><span class="badge buy-no">BUY NO</span></td><td class="pos">+8.5%</td></tr><tr><td>50&ndash;51&deg;F</td><td>0.00/0.01</td><td>7.3%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>54&ndash;55&deg;F</td><td>0.35/0.37</td><td>38.3%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>&le; 48&deg;F</td><td>0.00/0.01</td><td>1.0%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>48&ndash;49&deg;F</td><td>0.00/0.01</td><td>1.0%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr></tbody>
@@ -343,7 +349,10 @@
 
     <section class="day-block">
     <div class="day-header">
-      <h2>TOMORROW &bull; 2026-12-11</h2>
+      <div>
+        <h2>TOMORROW &bull; 2026-12-11</h2>
+        <div class="sub">Last updated - 2026-12-10T15:11:45Z</div>
+      </div>
       <div class="meta">Active Signals (&ge;6% Edge): <b>11</b></div>
     </div>
     <div class="grid"><article class="card clickable-screen" onclick="openScreen(this)" data-title="TOMORROW &bull; New York (NYC) &bull; 2026-12-11">
@@ -351,7 +360,6 @@
     <div><h3>New York <span class="code-tag">NYC</span></h3><div class="sub">KXHIGHNY &bull; 2026-12-11 &bull; <b>2</b> signal(s)</div></div>
     <div class="temp-pill"><div class="temp-main">48.2&deg;F</div><div class="temp-sub">GEM 49.1&deg; &bull; ICON 49.0&deg;</div></div>
   </div>
-  <div class="sub" style="margin-bottom:8px;">Snap: 2026-12-10T15:11:45Z</div>
   <table>
     <thead><tr><th>Contract</th><th>Bid/Ask</th><th>Model P</th><th>Signal</th><th>Edge</th></tr></thead>
     <tbody><tr><td>&le; 47&deg;F</td><td>0.02/0.04</td><td>35.9%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>49&ndash;50&deg;F</td><td>0.52/0.59</td><td>31.8%</td><td><span class="badge buy-no">BUY NO</span></td><td class="pos">+18.2%</td></tr><tr><td>47&ndash;48&deg;F</td><td>0.21/0.22</td><td>36.3%</td><td><span class="badge buy-yes">BUY YES</span></td><td class="pos">+12.3%</td></tr><tr><td>51&ndash;52&deg;F</td><td>0.14/0.22</td><td>10.9%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>53&ndash;54&deg;F</td><td>0.02/0.04</td><td>1.5%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>&ge; 54&deg;F</td><td>0.01/0.02</td><td>1.0%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr></tbody>
@@ -362,7 +370,6 @@
     <div><h3>Chicago <span class="code-tag">CHI</span></h3><div class="sub">KXHIGHCHI &bull; 2026-12-11 &bull; <b>1</b> signal(s)</div></div>
     <div class="temp-pill"><div class="temp-main">41.0&deg;F</div><div class="temp-sub">GEM 40.6&deg; &bull; ICON 40.7&deg;</div></div>
   </div>
-  <div class="sub" style="margin-bottom:8px;">Snap: 2026-12-10T15:11:45Z</div>
   <table>
     <thead><tr><th>Contract</th><th>Bid/Ask</th><th>Model P</th><th>Signal</th><th>Edge</th></tr></thead>
     <tbody><tr><td>&le; 41&deg;F</td><td>0.07/0.18</td><td>59.8%</td><td><span class="badge buy-yes">BUY YES</span></td><td class="pos">+39.8%</td></tr><tr><td>43&ndash;44&deg;F</td><td>0.25/0.36</td><td>18.7%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>41&ndash;42&deg;F</td><td>0.41/0.54</td><td>37.5%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>45&ndash;46&deg;F</td><td>0.06/0.12</td><td>3.6%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>&ge; 48&deg;F</td><td>0.00/0.01</td><td>1.0%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>47&ndash;48&deg;F</td><td>0.01/0.02</td><td>1.0%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr></tbody>
@@ -373,7 +380,6 @@
     <div><h3>Miami <span class="code-tag">MIA</span></h3><div class="sub">KXHIGHMIA &bull; 2026-12-11 &bull; <b>2</b> signal(s)</div></div>
     <div class="temp-pill"><div class="temp-main">71.2&deg;F</div><div class="temp-sub">GEM 68.5&deg; &bull; ICON 69.6&deg;</div></div>
   </div>
-  <div class="sub" style="margin-bottom:8px;">Snap: 2026-12-10T15:11:45Z</div>
   <table>
     <thead><tr><th>Contract</th><th>Bid/Ask</th><th>Model P</th><th>Signal</th><th>Edge</th></tr></thead>
     <tbody><tr><td>&ge; 74&deg;F</td><td>0.01/0.02</td><td>12.6%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>71&ndash;72&deg;F</td><td>0.48/0.64</td><td>38.2%</td><td><span class="badge buy-no">BUY NO</span></td><td class="pos">+7.8%</td></tr><tr><td>69&ndash;70&deg;F</td><td>0.13/0.19</td><td>27.3%</td><td><span class="badge buy-yes">BUY YES</span></td><td class="pos">+6.3%</td></tr><tr><td>67&ndash;68&deg;F</td><td>0.01/0.03</td><td>7.6%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>&le; 67&deg;F</td><td>0.00/0.01</td><td>3.0%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>73&ndash;74&deg;F</td><td>0.16/0.25</td><td>21.1%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr></tbody>
@@ -384,7 +390,6 @@
     <div><h3>Austin <span class="code-tag">AUS</span></h3><div class="sub">KXHIGHAUS &bull; 2026-12-11 &bull; <b>2</b> signal(s)</div></div>
     <div class="temp-pill"><div class="temp-main">65.3&deg;F</div><div class="temp-sub">GEM 63.9&deg; &bull; ICON 64.0&deg;</div></div>
   </div>
-  <div class="sub" style="margin-bottom:8px;">Snap: 2026-12-10T15:11:45Z</div>
   <table>
     <thead><tr><th>Contract</th><th>Bid/Ask</th><th>Model P</th><th>Signal</th><th>Edge</th></tr></thead>
     <tbody><tr><td>&le; 67&deg;F</td><td>0.09/0.16</td><td>87.1%</td><td><span class="badge buy-yes">BUY YES</span></td><td class="pos">+70.1%</td></tr><tr><td>67&ndash;68&deg;F</td><td>0.34/0.59</td><td>21.5%</td><td><span class="badge buy-no">BUY NO</span></td><td class="pos">+10.5%</td></tr><tr><td>69&ndash;70&deg;F</td><td>0.14/0.32</td><td>4.7%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>71&ndash;72&deg;F</td><td>0.05/0.12</td><td>1.0%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>&ge; 74&deg;F</td><td>0.00/0.01</td><td>1.0%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>73&ndash;74&deg;F</td><td>0.01/0.03</td><td>1.0%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr></tbody>
@@ -395,7 +400,6 @@
     <div><h3>Los Angeles <span class="code-tag">LAX</span></h3><div class="sub">KXHIGHLAX &bull; 2026-12-11 &bull; <b>1</b> signal(s)</div></div>
     <div class="temp-pill"><div class="temp-main">70.1&deg;F</div><div class="temp-sub">GEM 71.0&deg; &bull; ICON 70.2&deg;</div></div>
   </div>
-  <div class="sub" style="margin-bottom:8px;">Snap: 2026-12-10T15:11:45Z</div>
   <table>
     <thead><tr><th>Contract</th><th>Bid/Ask</th><th>Model P</th><th>Signal</th><th>Edge</th></tr></thead>
     <tbody><tr><td>&le; 69&deg;F</td><td>0.08/0.19</td><td>38.7%</td><td><span class="badge buy-yes">BUY YES</span></td><td class="pos">+17.7%</td></tr><tr><td>73&ndash;74&deg;F</td><td>0.06/0.07</td><td>9.8%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>&ge; 76&deg;F</td><td>0.00/0.01</td><td>1.0%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>75&ndash;76&deg;F</td><td>0.01/0.03</td><td>1.2%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>69&ndash;70&deg;F</td><td>0.34/0.59</td><td>37.1%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>71&ndash;72&deg;F</td><td>0.25/0.35</td><td>30.4%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr></tbody>
@@ -406,7 +410,6 @@
     <div><h3>Denver <span class="code-tag">DEN</span></h3><div class="sub">KXHIGHDEN &bull; 2026-12-11 &bull; <b>3</b> signal(s)</div></div>
     <div class="temp-pill"><div class="temp-main">58.7&deg;F</div><div class="temp-sub">GEM 56.3&deg; &bull; ICON 58.9&deg;</div></div>
   </div>
-  <div class="sub" style="margin-bottom:8px;">Snap: 2026-12-10T15:11:45Z</div>
   <table>
     <thead><tr><th>Contract</th><th>Bid/Ask</th><th>Model P</th><th>Signal</th><th>Edge</th></tr></thead>
     <tbody><tr><td>&ge; 62&deg;F</td><td>0.42/0.49</td><td>7.7%</td><td><span class="badge buy-no">BUY NO</span></td><td class="pos">+32.3%</td></tr><tr><td>57&ndash;58&deg;F</td><td>0.05/0.06</td><td>32.8%</td><td><span class="badge buy-yes">BUY YES</span></td><td class="pos">+25.8%</td></tr><tr><td>61&ndash;62&deg;F</td><td>0.25/0.31</td><td>15.2%</td><td><span class="badge buy-no">BUY NO</span></td><td class="pos">+7.8%</td></tr><tr><td>55&ndash;56&deg;F</td><td>0.02/0.04</td><td>11.9%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>59&ndash;60&deg;F</td><td>0.20/0.28</td><td>35.6%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr><tr><td>&le; 55&deg;F</td><td>0.01/0.02</td><td>5.5%</td><td><span class="badge pass">PASS</span></td><td class="pos"></td></tr></tbody>
@@ -414,10 +417,12 @@
 </article></div>
   </section>
 
-    <div class="section clickable-screen" onclick="openScreen(this)" data-title="Live Verification Log (Unseen Data)">
-      <h3>Live Verification Log (Unseen Data)</h3>
-      <div class="screen-body"><table><thead><tr><th>Target Date</th><th>City</th><th>Winning Ticker</th><th>Bracket</th><th>Actual High</th><th>Model P</th><th>Mkt Mid</th></tr></thead><tbody><tr><td>2026-12-09</td><td>Austin</td><td>KXHIGHAUS-26DEC09-B65.5</td><td>65&ndash;66&deg;F</td><td><b>66&deg;F</b></td><td>15.5%</td><td>21.5%</td></tr><tr><td>2026-12-09</td><td>Chicago</td><td>KXHIGHCHI-26DEC09-B47.5</td><td>47&ndash;48&deg;F</td><td><b>47&deg;F</b></td><td>1.0%</td><td>59.5%</td></tr><tr><td>2026-12-09</td><td>Denver</td><td>KXHIGHDEN-26DEC09-B47.5</td><td>47&ndash;48&deg;F</td><td><b>48&deg;F</b></td><td>36.9%</td><td>50.5%</td></tr><tr><td>2026-12-09</td><td>Los Angeles</td><td>KXHIGHLAX-26DEC09-B76.5</td><td>76&ndash;77&deg;F</td><td><b>76&deg;F</b></td><td>36.8%</td><td>57.0%</td></tr><tr><td>2026-12-09</td><td>Miami</td><td>KXHIGHMIA-26DEC09-B85.5</td><td>85&ndash;86&deg;F</td><td><b>85&deg;F</b></td><td>38.5%</td><td>62.5%</td></tr><tr><td>2026-12-09</td><td>New York</td><td>KXHIGHNY-26DEC09-B50.5</td><td>50&ndash;51&deg;F</td><td><b>51&deg;F</b></td><td>26.0%</td><td>49.5%</td></tr><tr><td>2026-12-08</td><td>Austin</td><td>KXHIGHAUS-26DEC08-T56</td><td>&le; 56&deg;F</td><td><b>54&deg;F</b></td><td>63.6%</td><td>80.5%</td></tr><tr><td>2026-12-08</td><td>Chicago</td><td>KXHIGHCHI-26DEC08-B45.5</td><td>45&ndash;46&deg;F</td><td><b>45&deg;F</b></td><td>33.1%</td><td>97.0%</td></tr><tr><td>2026-12-08</td><td>Denver</td><td>KXHIGHDEN-26DEC08-B38.5</td><td>38&ndash;39&deg;F</td><td><b>38&deg;F</b></td><td>35.6%</td><td>69.0%</td></tr><tr><td>2026-12-08</td><td>Los Angeles</td><td>KXHIGHLAX-26DEC08-B68.5</td><td>68&ndash;69&deg;F</td><td><b>69&deg;F</b></td><td>8.7%</td><td>12.0%</td></tr><tr><td>2026-12-08</td><td>Miami</td><td>KXHIGHMIA-26DEC08-B87.5</td><td>87&ndash;88&deg;F</td><td><b>87&deg;F</b></td><td>28.3%</td><td>99.5%</td></tr><tr><td>2026-12-08</td><td>New York</td><td>KXHIGHNY-26DEC08-B49.5</td><td>49&ndash;50&deg;F</td><td><b>49&deg;F</b></td><td>18.8%</td><td>97.0%</td></tr></tbody></table></div>
-    </div>
+    <div class="lower-split">
+      <div class="section clickable-screen" onclick="openScreen(this)" data-title="Live Verification Log (Unseen Data)">
+        <h3>Live Verification Log (Unseen Data)</h3>
+        <div class="screen-body"><table><thead><tr><th>Target Date</th><th>City</th><th>Winning Ticker</th><th>Bracket</th><th>Actual High</th><th>Model P</th><th>Mkt Mid</th><th>Status</th></tr></thead><tbody><tr><td>2026-12-09</td><td>Austin</td><td>KXHIGHAUS-26DEC09-B65.5</td><td>65&ndash;66&deg;F</td><td><b>66&deg;F</b></td><td>15.5%</td><td>21.5%</td><td><span class="badge buy-yes">SETTLED</span></td></tr><tr><td>2026-12-09</td><td>Chicago</td><td>KXHIGHCHI-26DEC09-B47.5</td><td>47&ndash;48&deg;F</td><td><b>47&deg;F</b></td><td>1.0%</td><td>59.5%</td><td><span class="badge buy-yes">SETTLED</span></td></tr><tr><td>2026-12-09</td><td>Denver</td><td>KXHIGHDEN-26DEC09-B47.5</td><td>47&ndash;48&deg;F</td><td><b>48&deg;F</b></td><td>36.9%</td><td>50.5%</td><td><span class="badge buy-yes">SETTLED</span></td></tr><tr><td>2026-12-09</td><td>Los Angeles</td><td>KXHIGHLAX-26DEC09-B76.5</td><td>76&ndash;77&deg;F</td><td><b>76&deg;F</b></td><td>36.8%</td><td>57.0%</td><td><span class="badge buy-yes">SETTLED</span></td></tr><tr><td>2026-12-09</td><td>Miami</td><td>KXHIGHMIA-26DEC09-B85.5</td><td>85&ndash;86&deg;F</td><td><b>85&deg;F</b></td><td>38.5%</td><td>62.5%</td><td><span class="badge buy-yes">SETTLED</span></td></tr><tr><td>2026-12-09</td><td>New York</td><td>KXHIGHNY-26DEC09-B50.5</td><td>50&ndash;51&deg;F</td><td><b>51&deg;F</b></td><td>26.0%</td><td>49.5%</td><td><span class="badge buy-yes">SETTLED</span></td></tr><tr><td>2026-12-08</td><td>Austin</td><td>KXHIGHAUS-26DEC08-T56</td><td>&le; 56&deg;F</td><td><b>54&deg;F</b></td><td>63.6%</td><td>80.5%</td><td><span class="badge buy-yes">SETTLED</span></td></tr><tr><td>2026-12-08</td><td>Chicago</td><td>KXHIGHCHI-26DEC08-B45.5</td><td>45&ndash;46&deg;F</td><td><b>45&deg;F</b></td><td>33.1%</td><td>97.0%</td><td><span class="badge buy-yes">SETTLED</span></td></tr><tr><td>2026-12-08</td><td>Denver</td><td>KXHIGHDEN-26DEC08-B38.5</td><td>38&ndash;39&deg;F</td><td><b>38&deg;F</b></td><td>35.6%</td><td>69.0%</td><td><span class="badge buy-yes">SETTLED</span></td></tr><tr><td>2026-12-08</td><td>Los Angeles</td><td>KXHIGHLAX-26DEC08-B68.5</td><td>68&ndash;69&deg;F</td><td><b>69&deg;F</b></td><td>8.7%</td><td>12.0%</td><td><span class="badge buy-yes">SETTLED</span></td></tr><tr><td>2026-12-08</td><td>Miami</td><td>KXHIGHMIA-26DEC08-B87.5</td><td>87&ndash;88&deg;F</td><td><b>87&deg;F</b></td><td>28.3%</td><td>99.5%</td><td><span class="badge buy-yes">SETTLED</span></td></tr><tr><td>2026-12-08</td><td>New York</td><td>KXHIGHNY-26DEC08-B49.5</td><td>49&ndash;50&deg;F</td><td><b>49&deg;F</b></td><td>18.8%</td><td>97.0%</td><td><span class="badge buy-yes">SETTLED</span></td></tr></tbody></table></div>
+      </div>
+      <div>
 <!-- PAPER_PNL_START -->
 <div class="section">
   <h3 style="margin-top:0;">Paper-Trade Scorecard (Fair Pre-Day / Morning Picks &mdash; 1-Lot Net After Fees)</h3>
@@ -431,10 +436,11 @@
     <tbody><tr><td>2026-12-09</td><td>12-08 18:00</td><td>KXHIGHAUS-26DEC09-B63.5</td><td>BUY YES</td><td>0.05</td><td>37.3%</td><td>66&deg;F</td><td><span class="badge buy-no">LOSS</span></td><td class="">$-0.06</td></tr><tr><td>2026-12-09</td><td>12-08 18:00</td><td>KXHIGHAUS-26DEC09-B67.5</td><td>BUY NO</td><td>0.58</td><td>96.5%</td><td>66&deg;F</td><td><span class="badge buy-yes">WIN</span></td><td class="pos">$+0.40</td></tr><tr><td>2026-12-09</td><td>12-08 18:00</td><td>KXHIGHAUS-26DEC09-T68</td><td>BUY NO</td><td>0.71</td><td>99.0%</td><td>66&deg;F</td><td><span class="badge buy-yes">WIN</span></td><td class="pos">$+0.27</td></tr><tr><td>2026-12-09</td><td>12-08 18:00</td><td>KXHIGHCHI-26DEC09-B47.5</td><td>BUY NO</td><td>0.33</td><td>93.1%</td><td>47&deg;F</td><td><span class="badge buy-no">LOSS</span></td><td class="">$-0.35</td></tr><tr><td>2026-12-09</td><td>12-08 18:00</td><td>KXHIGHDEN-26DEC09-B47.5</td><td>BUY NO</td><td>0.50</td><td>61.9%</td><td>48&deg;F</td><td><span class="badge buy-no">LOSS</span></td><td class="">$-0.52</td></tr><tr><td>2026-12-09</td><td>12-08 18:00</td><td>KXHIGHLAX-26DEC09-B76.5</td><td>BUY NO</td><td>0.51</td><td>62.9%</td><td>76&deg;F</td><td><span class="badge buy-no">LOSS</span></td><td class="">$-0.53</td></tr><tr><td>2026-12-09</td><td>12-08 18:00</td><td>KXHIGHMIA-26DEC09-B85.5</td><td>BUY NO</td><td>0.40</td><td>89.0%</td><td>85&deg;F</td><td><span class="badge buy-no">LOSS</span></td><td class="">$-0.42</td></tr><tr><td>2026-12-09</td><td>12-08 18:00</td><td>KXHIGHNY-26DEC09-B50.5</td><td>BUY NO</td><td>0.51</td><td>70.2%</td><td>51&deg;F</td><td><span class="badge buy-no">LOSS</span></td><td class="">$-0.53</td></tr><tr><td>2026-12-09</td><td>12-08 18:00</td><td>KXHIGHNY-26DEC09-B52.5</td><td>BUY NO</td><td>0.54</td><td>90.7%</td><td>51&deg;F</td><td><span class="badge buy-yes">WIN</span></td><td class="pos">$+0.44</td></tr></tbody>
   </table>
 </div>
-<!-- PAPER_PNL_END -->
+<!-- PAPER_PNL_END --></div>
+    </div>
   </div>
 
-  <div class="modal-backdrop" id="screenModal" onclick="if (event.target === this) closeScreen()">
+  <div class="modal-backdrop" id="screenModal" onclick="if (event.target === this) closeExpand()">
     <div class="modal-card">
       <div class="modal-top">
         <div class="modal-title" id="modalTitle">WEATHERBOT Screen</div>
