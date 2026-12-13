@@ -144,7 +144,7 @@ def main():
             f"<td class=\"{'pos' if r.pnl >= 0 else ''}\">${r.pnl:+.2f}</td></tr>"
         )
 
-    section = f"""<div class="section">
+    section = f"""<div class="section clickable-screen" onclick="openScreen(this)" data-title="Paper-Trade Scorecard (Fair Pre-Day / Morning Picks &mdash; 1-Lot Net After Fees)">
   <h3 style="margin-top:0;">Paper-Trade Scorecard (Fair Pre-Day / Morning Picks &mdash; 1-Lot Net After Fees)</h3>
   <div class="meta" style="margin-bottom:12px;">
     Record: <b>{wins}W&ndash;{losses}L ({wins/len(tdf):.1%})</b> &bull;

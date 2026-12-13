@@ -589,7 +589,7 @@ def main():
     </div>
   </div>
 
-  <div class="modal-backdrop" id="screenModal" onclick="if (event.target === this) closeExpand()">
+  <div class="modal-backdrop" id="screenModal" onclick="if (event.target === this) closeScreen()">
     <div class="modal-card">
       <div class="modal-top">
         <div class="modal-title" id="modalTitle">WEATHERBOT Screen</div>
