@@ -1,0 +1,27 @@
+{
+  "id": "cross_venue",
+  "name": "Cross-Venue Oracle",
+  "subtitle": "Kalshi vs. Polymarket \u2022 Fed / NBA / BTC",
+  "status": "COLLECTING",
+  "status_color": "#a855f7",
+  "metrics": [
+    {
+      "label": "Kalshi Tracked",
+      "value": "235"
+    },
+    {
+      "label": "Poly Tracked",
+      "value": "49"
+    },
+    {
+      "label": "Snapshots",
+      "value": "1"
+    },
+    {
+      "label": "Venues",
+      "value": "2 Live"
+    }
+  ],
+  "last_updated": "2026-12-17T01:34:46Z",
+  "detail_url": "markets/cross_venue.html"
+}

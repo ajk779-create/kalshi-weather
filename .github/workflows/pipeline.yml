@@ -1,4 +1,4 @@
-name: Kalshi Weather Pipeline
+name: Kalshi Brain Pipeline
 
 on:
   schedule:
@@ -14,31 +14,34 @@ jobs:
   run-pipeline:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
+      - run: pip install -r requirements.txt
 
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Log live snapshot
-        if: github.event.schedule != '7 16 * * *'
-        run: python3 live_logger.py
-
-      - name: Settle contracts, rebuild dashboard, and grade paper trades
+      - name: Track 1 - Weather Lab
         run: |
-          python3 live_logger.py --settle
-          python3 build_dashboard.py --no-open
-          python3 paper_tracker.py
-          cp weather_brain.html index.html
+          if [ "${{ github.event.schedule }}" != "7 16 * * *" ]; then
+            python3 live_logger.py || true
+          fi
+          python3 live_logger.py --settle || true
+          python3 build_dashboard.py --no-open || true
+          python3 paper_tracker.py || true
+          python3 strategies/weather/export_summary.py
 
-      - name: Commit and push updated data and dashboard
+      - name: Track 2 - Macro & Econ
+        run: python3 strategies/macro/run_macro.py || true
+
+      - name: Track 3 - Cross-Venue Oracle
+        run: python3 strategies/cross_venue/run_cross_venue.py || true
+
+      - name: Build Brain Control Center Hub
+        run: python3 build_hub.py
+
+      - name: Commit and push updates
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/live_*.csv weather_brain.html index.html
-          git diff --staged --quiet || (git commit -m "Auto update $(date -u +'%Y-%m-%d %H:%M UTC')" && git push)
+          git add data/ strategies/ markets/ weather_brain.html index.html
+          git diff --staged --quiet || (git commit -m "Brain auto-update $(date -u +'%Y-%m-%d %H:%M UTC')" && git push)
