@@ -7,21 +7,21 @@
   "metrics": [
     {
       "label": "Kalshi Tracked",
-      "value": "233"
+      "value": "209"
     },
     {
       "label": "Poly Tracked",
-      "value": "53"
+      "value": "34"
     },
     {
       "label": "Snapshots",
-      "value": "2"
+      "value": "3"
     },
     {
       "label": "Med Spread K/P",
-      "value": "1.0\u00a2 / 1.0\u00a2"
+      "value": "2.0\u00a2 / 1.0\u00a2"
     }
   ],
-  "last_updated": "2026-12-17T02:21:07Z",
+  "last_updated": "2026-12-17T13:59:31Z",
   "detail_url": "markets/cross_venue.html"
 }

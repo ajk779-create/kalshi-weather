@@ -11,17 +11,17 @@
     },
     {
       "label": "Settled",
-      "value": "288"
+      "value": "306"
     },
     {
       "label": "Paper Record",
-      "value": "29W-51L"
+      "value": "35W-52L"
     },
     {
       "label": "1-Lot Net P&L",
-      "value": "$-6.07"
+      "value": "$-2.56"
     }
   ],
-  "last_updated": "2026-12-16T23:32:58Z",
+  "last_updated": "2026-12-17T13:59:18Z",
   "detail_url": "markets/weather.html"
 }
