@@ -61,7 +61,7 @@ def main():
   #linkCanvas {{
     position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2;
   }}
-  .brain-core {{
+  .brain-core {{ margin-top: -90px;
     position: relative; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center;
     pointer-events: none;
   }}
@@ -70,7 +70,7 @@ def main():
     filter: drop-shadow(0 0 28px rgba(56,189,248,0.35));
   }}
   .core-tag {{
-    margin-top: -18px; font-size: 11px; font-weight: 700; letter-spacing: .24em;
+    margin-top: -36px; font-size: 11px; font-weight: 700; letter-spacing: .24em;
     color: #38bdf8; text-transform: uppercase; text-shadow: 0 0 12px rgba(56,189,248,0.7);
   }}
 
