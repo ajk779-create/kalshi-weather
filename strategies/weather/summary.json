@@ -7,21 +7,21 @@
   "metrics": [
     {
       "label": "Days Logged",
-      "value": "10"
+      "value": "11"
     },
     {
       "label": "Settled",
-      "value": "318"
+      "value": "324"
     },
     {
       "label": "Paper Record",
-      "value": "35W-56L"
+      "value": "35W-58L"
     },
     {
       "label": "1-Lot Net P&L",
-      "value": "$-3.72"
+      "value": "$-4.57"
     }
   ],
-  "last_updated": "2026-12-17T13:59:18Z",
+  "last_updated": "2026-12-17T23:32:08Z",
   "detail_url": "markets/weather.html"
 }

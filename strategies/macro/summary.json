@@ -7,21 +7,21 @@
   "metrics": [
     {
       "label": "Open Contracts",
-      "value": "223"
+      "value": "234"
     },
     {
       "label": "Snapshots",
-      "value": "4"
+      "value": "5"
     },
     {
       "label": "Median Spread",
-      "value": "1.0\u00a2"
+      "value": "2.0\u00a2"
     },
     {
       "label": "Open Interest",
-      "value": "3,886,461"
+      "value": "3,923,522"
     }
   ],
-  "last_updated": "2026-12-17T16:44:23Z",
+  "last_updated": "2026-12-17T23:32:21Z",
   "detail_url": "markets/macro.html"
 }
