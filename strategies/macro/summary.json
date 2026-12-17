@@ -11,17 +11,17 @@
     },
     {
       "label": "Snapshots",
-      "value": "3"
+      "value": "4"
     },
     {
       "label": "Median Spread",
-      "value": "2.0\u00a2"
+      "value": "1.0\u00a2"
     },
     {
       "label": "Open Interest",
-      "value": "3,784,145"
+      "value": "3,886,461"
     }
   ],
-  "last_updated": "2026-12-17T13:59:30Z",
+  "last_updated": "2026-12-17T16:44:23Z",
   "detail_url": "markets/macro.html"
 }

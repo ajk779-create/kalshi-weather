@@ -11,17 +11,17 @@
     },
     {
       "label": "Poly Tracked",
-      "value": "34"
+      "value": "37"
     },
     {
       "label": "Snapshots",
-      "value": "3"
+      "value": "4"
     },
     {
       "label": "Med Spread K/P",
-      "value": "2.0\u00a2 / 1.0\u00a2"
+      "value": "1.0\u00a2 / 1.0\u00a2"
     }
   ],
-  "last_updated": "2026-12-17T13:59:31Z",
+  "last_updated": "2026-12-17T16:44:24Z",
   "detail_url": "markets/cross_venue.html"
 }
