@@ -1,70 +1,136 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Macro & Econ — Brain Control Center</title>
+<title>MACRO & ECON — Control Room</title>
 <style>
-  body { margin:0; background:#050b14; color:#e2e8f0; font-family:system-ui,-apple-system,sans-serif; padding:24px; }
-  a.back { color:#38bdf8; text-decoration:none; border:1px solid #38bdf8; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:600; }
-  h1 { margin:18px 0 4px; font-size:24px; color:#f8fafc; }
-  .sub { color:#94a3b8; font-size:13px; margin-bottom:20px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:24px; }
-  .card { background:#0f172a; border:1px solid #1e293b; border-radius:10px; padding:14px; }
-  .card .k { color:#94a3b8; font-size:11px; text-transform:uppercase; letter-spacing:.06em; }
-  .card .v { color:#38bdf8; font-size:22px; font-weight:700; margin-top:4px; }
-  table { width:100%; border-collapse:collapse; background:#0f172a; border-radius:10px; overflow:hidden; font-size:13px; }
-  th, td { padding:10px 12px; border-bottom:1px solid #1e293b; text-align:left; }
-  th { background:#111c33; color:#94a3b8; font-size:11px; text-transform:uppercase; }
-  tr:hover { background:#162238; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:radial-gradient(circle at 50% 0%, #0d2240 0%, #030712 65%); color:#e2e8f0; font-family:system-ui,-apple-system,sans-serif; padding:20px 28px 48px; }
+  .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:1px solid rgba(56,189,248,0.2); padding-bottom:14px; }
+  a.back { color:#38bdf8; text-decoration:none; border:1px solid #38bdf8; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:700; letter-spacing:.05em; }
+  a.back:hover { background:rgba(56,189,248,0.15); }
+  .title { font-size:20px; font-weight:800; letter-spacing:.14em; color:#38bdf8; }
+  .sub { font-size:12px; color:#94a3b8; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:20px; }
+  .kpi { background:rgba(15,23,42,0.82); border:1px solid rgba(56,189,248,0.28); border-radius:12px; padding:14px; }
+  .kpi .k { font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:#94a3b8; }
+  .kpi .v { font-size:24px; font-weight:800; color:#38bdf8; margin-top:4px; }
+  .panels { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:18px; }
+  .panel { background:rgba(10,18,36,0.86); border:1px solid rgba(56,189,248,0.28); border-radius:14px; padding:16px; cursor:pointer; transition:border-color .18s, box-shadow .18s; overflow:auto; max-height:380px; }
+  .panel:hover { border-color:#38bdf8; box-shadow:0 0 24px rgba(56,189,248,0.2); }
+  .panel.full { grid-column:1 / -1; max-height:460px; }
+  .phead { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .phead h3 { margin:0; font-size:13px; letter-spacing:.1em; text-transform:uppercase; color:#f8fafc; }
+  .phead span { font-size:10px; color:#38bdf8; border:1px solid rgba(56,189,248,0.4); padding:2px 7px; border-radius:999px; }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th, td { padding:8px 10px; border-bottom:1px solid #1e293b; text-align:left; }
+  th { color:#94a3b8; font-size:10px; text-transform:uppercase; letter-spacing:.06em; position:sticky; top:0; background:#0b152b; }
+  tr:hover { background:rgba(56,189,248,0.08); }
+  #screenModal { display:none; position:fixed; inset:0; background:rgba(2,6,23,0.88); z-index:999; padding:32px; overflow:auto; backdrop-filter:blur(6px); }
+  .modal-box { max-width:1200px; margin:0 auto; background:#0a1224; border:1px solid #38bdf8; border-radius:16px; padding:22px; box-shadow:0 0 40px rgba(56,189,248,0.3); }
+  .modal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid #1e293b; padding-bottom:10px; }
+  .close-btn { background:#1e293b; color:#f8fafc; border:1px solid #38bdf8; padding:6px 14px; border-radius:8px; cursor:pointer; font-weight:700; }
+  @media (max-width: 900px) { .panels { grid-template-columns:1fr; } }
 </style></head><body>
-<a class="back" href="../index.html">← BRAIN CONTROL CENTER</a>
-<h1>Track 2: Macro &amp; Econ Tracker</h1>
-<div class="sub">Series: KXFEDDECISION, KXJOBLESSCLAIMS, KXCPI • Last Updated: 2026-12-17T01:34:45Z</div>
-<div class="grid">
-  <div class="card"><div class="k">Open Contracts</div><div class="v">234</div></div>
-  <div class="card"><div class="k">Snapshots Logged</div><div class="v">1</div></div>
-  <div class="card"><div class="k">Median Spread</div><div class="v">1.0¢</div></div>
-  <div class="card"><div class="k">Total Open Interest</div><div class="v">3,452,256</div></div>
+<div class="topbar">
+  <a class="back" href="../index.html">← BRAIN CONTROL CENTER</a>
+  <div class="title">MACRO &amp; ECON // CONTROL ROOM</div>
+  <div class="sub">UPDATED 2026-12-17T02:21:05Z</div>
 </div>
-<table>
-  <thead><tr><th>Series</th><th>Ticker</th><th>Contract</th><th>Bid / Ask</th><th>Spread</th><th>24h Vol</th><th>Open Int</th></tr></thead>
-  <tbody><tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27JAN-H25</td><td>Will the Federal Reserve Hike rates by 25bps at their January 2027 mee</td><td>77¢ / 78¢</td><td>1.0¢</td><td>46,704</td><td>768,856</td></tr>
-<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27JAN-H0</td><td>Will the Federal Reserve Hike rates by 0bps at their January 2027 meet</td><td>20¢ / 21¢</td><td>1.0¢</td><td>129,094</td><td>593,541</td></tr>
-<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27JAN-H26</td><td>Will the Federal Reserve Hike rates by >25bps at their January 2027 me</td><td>1¢ / 2¢</td><td>1.0¢</td><td>27,455</td><td>416,151</td></tr>
-<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27JAN-C25</td><td>Will the Federal Reserve Cut rates by 25bps at their January 2027 meet</td><td>0¢ / 1¢</td><td>1.0¢</td><td>22,299</td><td>232,392</td></tr>
-<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27APR-H25</td><td>Will the Federal Reserve Hike rates by 25bps at their April 2027 meeti</td><td>18¢ / 19¢</td><td>1.0¢</td><td>0</td><td>121,416</td></tr>
-<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27JAN-C26</td><td>Will the Federal Reserve Cut rates by >25bps at their January 2027 mee</td><td>0¢ / 1¢</td><td>1.0¢</td><td>10,595</td><td>114,226</td></tr>
-<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27APR-C25</td><td>Will the Federal Reserve Cut rates by 25bps at their April 2027 meetin</td><td>10¢ / 13¢</td><td>3.0¢</td><td>1,830</td><td>95,462</td></tr>
-<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27JUL-H0</td><td>Will the Federal Reserve Hike rates by 0bps at their July 2027 meeting</td><td>80¢ / 83¢</td><td>3.0¢</td><td>0</td><td>80,294</td></tr>
+<div class="kpis">
+  <div class="kpi"><div class="k">Open Contracts</div><div class="v">234</div></div>
+  <div class="kpi"><div class="k">Snapshots Logged</div><div class="v">2</div></div>
+  <div class="kpi"><div class="k">Median Spread</div><div class="v">1.0¢</div></div>
+  <div class="kpi"><div class="k">Total Open Interest</div><div class="v">3,453,567</div></div>
+</div>
+<div class="panels">
+  <div class="panel" onclick="openScreen(this)" data-title="Series Telemetry Breakdown">
+    <div class="phead"><h3>Series Telemetry</h3><span>CLICK TO EXPAND</span></div>
+    <table><thead><tr><th>Series</th><th>Contracts</th><th>Med Spread</th><th>24h Vol</th><th>Open Int</th></tr></thead><tbody><tr><td><b style='color:#38bdf8'>KXCPI</b></td><td>178</td><td>1.0¢</td><td>46,638</td><td>388,147</td></tr>
+<tr><td><b style='color:#38bdf8'>KXFEDDECISION</b></td><td>45</td><td>1.0¢</td><td>245,246</td><td>3,052,525</td></tr>
+<tr><td><b style='color:#38bdf8'>KXJOBLESSCLAIMS</b></td><td>11</td><td>5.0¢</td><td>4,757</td><td>12,895</td></tr>
+</tbody></table>
+  </div>
+  <div class="panel" onclick="openScreen(this)" data-title="Wide-Spread Opportunity Radar (&ge;3¢ Spread)">
+    <div class="phead"><h3>Wide-Spread Radar (&ge;3¢)</h3><span>CLICK TO EXPAND</span></div>
+    <table><thead><tr><th>Series</th><th>Contract</th><th>Bid / Ask</th><th>Spread</th><th>Open Int</th></tr></thead><tbody><tr><td>KXCPI</td><td>Will CPI rise more than -0.1% in January 2027?</td><td>71¢ / 89¢</td><td style='color:#f59e0b;font-weight:700'>18.0¢</td><td>1,057</td></tr>
+<tr><td>KXCPI</td><td>Will CPI rise more than 0.1% in June 2027?</td><td>40¢ / 58¢</td><td style='color:#f59e0b;font-weight:700'>18.0¢</td><td>14,555</td></tr>
+<tr><td>KXCPI</td><td>Will CPI rise more than 0.0% in January 2027?</td><td>71¢ / 81¢</td><td style='color:#f59e0b;font-weight:700'>10.0¢</td><td>790</td></tr>
+<tr><td>KXCPI</td><td>Will CPI rise more than 0.3% in May 2027?</td><td>26¢ / 36¢</td><td style='color:#f59e0b;font-weight:700'>10.0¢</td><td>1</td></tr>
+<tr><td>KXCPI</td><td>Will CPI rise more than 0.1% in May 2027?</td><td>58¢ / 67¢</td><td style='color:#f59e0b;font-weight:700'>9.0¢</td><td>1,982</td></tr>
+<tr><td>KXFEDDECISION</td><td>Will the Federal Reserve Cut rates by 25bps at their July 20</td><td>6¢ / 15¢</td><td style='color:#f59e0b;font-weight:700'>9.0¢</td><td>10,518</td></tr>
+<tr><td>KXCPI</td><td>Will CPI rise more than 0.4% in May 2027?</td><td>14¢ / 23¢</td><td style='color:#f59e0b;font-weight:700'>9.0¢</td><td>1</td></tr>
+<tr><td>KXCPI</td><td>Will CPI rise more than 0.3% in March 2027?</td><td>34¢ / 42¢</td><td style='color:#f59e0b;font-weight:700'>8.0¢</td><td>586</td></tr>
+<tr><td>KXJOBLESSCLAIMS</td><td>How many initial jobless claims will there be the week endin</td><td>86¢ / 94¢</td><td style='color:#f59e0b;font-weight:700'>8.0¢</td><td>468</td></tr>
+<tr><td>KXCPI</td><td>Will CPI rise more than 0.0% in November 2027?</td><td>71¢ / 78¢</td><td style='color:#f59e0b;font-weight:700'>7.0¢</td><td>1</td></tr>
+<tr><td>KXCPI</td><td>Will CPI rise more than 0.4% in September 2027?</td><td>19¢ / 26¢</td><td style='color:#f59e0b;font-weight:700'>7.0¢</td><td>1</td></tr>
+<tr><td>KXJOBLESSCLAIMS</td><td>How many initial jobless claims will there be the week endin</td><td>28¢ / 35¢</td><td style='color:#f59e0b;font-weight:700'>7.0¢</td><td>720</td></tr>
+<tr><td>KXCPI</td><td>Will CPI rise more than -0.1% in June 2027?</td><td>80¢ / 87¢</td><td style='color:#f59e0b;font-weight:700'>7.0¢</td><td>1</td></tr>
+<tr><td>KXCPI</td><td>Will CPI rise more than 0.1% in February 2027?</td><td>60¢ / 66¢</td><td style='color:#f59e0b;font-weight:700'>6.0¢</td><td>569</td></tr>
+<tr><td>KXCPI</td><td>Will CPI rise more than 0.0% in June 2027?</td><td>70¢ / 76¢</td><td style='color:#f59e0b;font-weight:700'>6.0¢</td><td>1</td></tr>
+</tbody></table>
+  </div>
+  <div class="panel full" onclick="openScreen(this)" data-title="Live Macro Orderbook (Top 45 by Open Interest)">
+    <div class="phead"><h3>Live Macro Orderbook</h3><span>CLICK TO EXPAND</span></div>
+    <table><thead><tr><th>Series</th><th>Ticker</th><th>Contract</th><th>Bid / Ask</th><th>Spread</th><th>24h Vol</th><th>Open Int</th></tr></thead><tbody><tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27JAN-H25</td><td>Will the Federal Reserve Hike rates by 25bps at their January 2027 m</td><td>78¢ / 79¢</td><td>1.0¢</td><td>47,583</td><td>769,845</td></tr>
+<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27JAN-H0</td><td>Will the Federal Reserve Hike rates by 0bps at their January 2027 me</td><td>20¢ / 21¢</td><td>1.0¢</td><td>128,767</td><td>593,586</td></tr>
+<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27JAN-H26</td><td>Will the Federal Reserve Hike rates by >25bps at their January 2027 </td><td>1¢ / 2¢</td><td>1.0¢</td><td>28,598</td><td>416,151</td></tr>
+<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27JAN-C25</td><td>Will the Federal Reserve Cut rates by 25bps at their January 2027 me</td><td>0¢ / 1¢</td><td>1.0¢</td><td>22,392</td><td>232,485</td></tr>
+<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27APR-H25</td><td>Will the Federal Reserve Hike rates by 25bps at their April 2027 mee</td><td>18¢ / 19¢</td><td>1.0¢</td><td>0</td><td>121,416</td></tr>
+<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27JAN-C26</td><td>Will the Federal Reserve Cut rates by >25bps at their January 2027 m</td><td>0¢ / 1¢</td><td>1.0¢</td><td>10,595</td><td>114,226</td></tr>
+<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27APR-C25</td><td>Will the Federal Reserve Cut rates by 25bps at their April 2027 meet</td><td>10¢ / 13¢</td><td>3.0¢</td><td>1,830</td><td>95,462</td></tr>
+<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27JUL-H0</td><td>Will the Federal Reserve Hike rates by 0bps at their July 2027 meeti</td><td>80¢ / 83¢</td><td>3.0¢</td><td>0</td><td>80,294</td></tr>
 <tr><td>KXCPI</td><td>KXCPI-26DEC-T0.0</td><td>Will CPI rise more than 0.0% in December 2026?</td><td>11¢ / 12¢</td><td>1.0¢</td><td>6,128</td><td>80,066</td></tr>
-<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27APR-H0</td><td>Will the Federal Reserve Hike rates by 0bps at their April 2027 meetin</td><td>67¢ / 68¢</td><td>1.0¢</td><td>0</td><td>64,085</td></tr>
-<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27MAR-H25</td><td>Will the Federal Reserve Hike rates by 25bps at their March 2027 meeti</td><td>56¢ / 57¢</td><td>1.0¢</td><td>860</td><td>60,953</td></tr>
-<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27OCT-H0</td><td>Will the Federal Reserve Hike rates by 0bps at their October 2027 meet</td><td>92¢ / 93¢</td><td>1.0¢</td><td>0</td><td>58,752</td></tr>
-<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27DEC-H0</td><td>Will the Federal Reserve Hike rates by 0bps at their December 2027 mee</td><td>92¢ / 93¢</td><td>1.0¢</td><td>1</td><td>57,962</td></tr>
-<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27OCT-C26</td><td>Will the Federal Reserve Cut rates by >25bps at their October 2027 mee</td><td>0¢ / 1¢</td><td>1.0¢</td><td>0</td><td>56,824</td></tr>
-<tr><td>KXCPI</td><td>KXCPI-26DEC-T-0.1</td><td>Will CPI rise more than -0.1% in December 2026?</td><td>43¢ / 44¢</td><td>1.0¢</td><td>3,779</td><td>54,199</td></tr>
-<tr><td>KXCPI</td><td>KXCPI-26DEC-T0.1</td><td>Will CPI rise more than 0.1% in December 2026?</td><td>5¢ / 7¢</td><td>2.0¢</td><td>5,992</td><td>52,303</td></tr>
-<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27MAR-C25</td><td>Will the Federal Reserve Cut rates by 25bps at their March 2027 meetin</td><td>4¢ / 5¢</td><td>1.0¢</td><td>140</td><td>50,840</td></tr>
-<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27SEP-H0</td><td>Will the Federal Reserve Hike rates by 0bps at their September 2027 me</td><td>83¢ / 84¢</td><td>1.0¢</td><td>0</td><td>41,056</td></tr>
-<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27MAR-H0</td><td>Will the Federal Reserve Hike rates by 0bps at their March 2027 meetin</td><td>37¢ / 38¢</td><td>1.0¢</td><td>1,103</td><td>37,793</td></tr>
+<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27APR-H0</td><td>Will the Federal Reserve Hike rates by 0bps at their April 2027 meet</td><td>67¢ / 68¢</td><td>1.0¢</td><td>0</td><td>64,085</td></tr>
+<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27MAR-H25</td><td>Will the Federal Reserve Hike rates by 25bps at their March 2027 mee</td><td>56¢ / 57¢</td><td>1.0¢</td><td>850</td><td>60,953</td></tr>
+<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27OCT-H0</td><td>Will the Federal Reserve Hike rates by 0bps at their October 2027 me</td><td>92¢ / 93¢</td><td>1.0¢</td><td>0</td><td>58,752</td></tr>
+<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27DEC-H0</td><td>Will the Federal Reserve Hike rates by 0bps at their December 2027 m</td><td>92¢ / 93¢</td><td>1.0¢</td><td>1</td><td>57,962</td></tr>
+<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27OCT-C26</td><td>Will the Federal Reserve Cut rates by >25bps at their October 2027 m</td><td>0¢ / 1¢</td><td>1.0¢</td><td>0</td><td>56,824</td></tr>
+<tr><td>KXCPI</td><td>KXCPI-26DEC-T-0.1</td><td>Will CPI rise more than -0.1% in December 2026?</td><td>43¢ / 44¢</td><td>1.0¢</td><td>3,800</td><td>54,199</td></tr>
+<tr><td>KXCPI</td><td>KXCPI-26DEC-T0.1</td><td>Will CPI rise more than 0.1% in December 2026?</td><td>4¢ / 6¢</td><td>2.0¢</td><td>5,992</td><td>52,303</td></tr>
+<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27MAR-C25</td><td>Will the Federal Reserve Cut rates by 25bps at their March 2027 meet</td><td>4¢ / 5¢</td><td>1.0¢</td><td>140</td><td>50,840</td></tr>
+<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27SEP-H0</td><td>Will the Federal Reserve Hike rates by 0bps at their September 2027 </td><td>83¢ / 84¢</td><td>1.0¢</td><td>0</td><td>41,056</td></tr>
+<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27MAR-H0</td><td>Will the Federal Reserve Hike rates by 0bps at their March 2027 meet</td><td>37¢ / 38¢</td><td>1.0¢</td><td>1,103</td><td>37,793</td></tr>
 <tr><td>KXCPI</td><td>KXCPI-26DEC-T0.7</td><td>Will CPI rise more than 0.7% in December 2026?</td><td>0¢ / 1¢</td><td>1.0¢</td><td>0</td><td>37,700</td></tr>
-<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27OCT-C25</td><td>Will the Federal Reserve Cut rates by 25bps at their October 2027 meet</td><td>5¢ / 7¢</td><td>2.0¢</td><td>247</td><td>26,291</td></tr>
-<tr><td>KXCPI</td><td>KXCPI-26DEC-T0.2</td><td>Will CPI rise more than 0.2% in December 2026?</td><td>3¢ / 4¢</td><td>1.0¢</td><td>0</td><td>23,078</td></tr>
+<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27OCT-C25</td><td>Will the Federal Reserve Cut rates by 25bps at their October 2027 me</td><td>5¢ / 7¢</td><td>2.0¢</td><td>247</td><td>26,291</td></tr>
+<tr><td>KXCPI</td><td>KXCPI-26DEC-T0.2</td><td>Will CPI rise more than 0.2% in December 2026?</td><td>2¢ / 3¢</td><td>1.0¢</td><td>145</td><td>22,975</td></tr>
 <tr><td>KXCPI</td><td>KXCPI-26DEC-T0.6</td><td>Will CPI rise more than 0.6% in December 2026?</td><td>1¢ / 2¢</td><td>1.0¢</td><td>0</td><td>21,921</td></tr>
-<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27DEC-H25</td><td>Will the Federal Reserve Hike rates by 25bps at their December 2027 me</td><td>1¢ / 2¢</td><td>1.0¢</td><td>100</td><td>17,339</td></tr>
-<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27DEC-C25</td><td>Will the Federal Reserve Cut rates by 25bps at their December 2027 mee</td><td>6¢ / 9¢</td><td>3.0¢</td><td>341</td><td>17,128</td></tr>
-<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27JUN-C25</td><td>Will the Federal Reserve Cut rates by 25bps at their June 2027 meeting</td><td>11¢ / 13¢</td><td>2.0¢</td><td>264</td><td>16,715</td></tr>
+<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27DEC-H25</td><td>Will the Federal Reserve Hike rates by 25bps at their December 2027 </td><td>1¢ / 2¢</td><td>1.0¢</td><td>100</td><td>17,339</td></tr>
+<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27DEC-C25</td><td>Will the Federal Reserve Cut rates by 25bps at their December 2027 m</td><td>6¢ / 9¢</td><td>3.0¢</td><td>341</td><td>17,128</td></tr>
+<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27JUN-C25</td><td>Will the Federal Reserve Cut rates by 25bps at their June 2027 meeti</td><td>11¢ / 13¢</td><td>2.0¢</td><td>264</td><td>16,715</td></tr>
 <tr><td>KXCPI</td><td>KXCPI-26DEC-T0.5</td><td>Will CPI rise more than 0.5% in December 2026?</td><td>1¢ / 2¢</td><td>1.0¢</td><td>1,000</td><td>15,685</td></tr>
-<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27JUL-H25</td><td>Will the Federal Reserve Hike rates by 25bps at their July 2027 meetin</td><td>5¢ / 9¢</td><td>4.0¢</td><td>0</td><td>14,776</td></tr>
-<tr><td>KXCPI</td><td>KXCPI-27JUN-T0.1</td><td>Will CPI rise more than 0.1% in June 2027?</td><td>36¢ / 58¢</td><td>22.0¢</td><td>14,555</td><td>14,555</td></tr>
-<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27OCT-H25</td><td>Will the Federal Reserve Hike rates by 25bps at their October 2027 mee</td><td>2¢ / 3¢</td><td>1.0¢</td><td>100</td><td>14,429</td></tr>
-<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27MAR-C26</td><td>Will the Federal Reserve Cut rates by >25bps at their March 2027 meeti</td><td>2¢ / 3¢</td><td>1.0¢</td><td>50</td><td>14,033</td></tr>
+<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27JUL-H25</td><td>Will the Federal Reserve Hike rates by 25bps at their July 2027 meet</td><td>5¢ / 9¢</td><td>4.0¢</td><td>0</td><td>14,776</td></tr>
+<tr><td>KXCPI</td><td>KXCPI-27JUN-T0.1</td><td>Will CPI rise more than 0.1% in June 2027?</td><td>40¢ / 58¢</td><td>18.0¢</td><td>14,555</td><td>14,555</td></tr>
+<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27OCT-H25</td><td>Will the Federal Reserve Hike rates by 25bps at their October 2027 m</td><td>2¢ / 3¢</td><td>1.0¢</td><td>100</td><td>14,429</td></tr>
+<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27MAR-C26</td><td>Will the Federal Reserve Cut rates by >25bps at their March 2027 mee</td><td>2¢ / 3¢</td><td>1.0¢</td><td>50</td><td>14,033</td></tr>
 <tr><td>KXCPI</td><td>KXCPI-26DEC-T0.8</td><td>Will CPI rise more than 0.8% in December 2026?</td><td>0¢ / 1¢</td><td>1.0¢</td><td>0</td><td>13,968</td></tr>
-<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27MAR-H26</td><td>Will the Federal Reserve Hike rates by >25bps at their March 2027 meet</td><td>1¢ / 2¢</td><td>1.0¢</td><td>272</td><td>13,514</td></tr>
+<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27MAR-H26</td><td>Will the Federal Reserve Hike rates by >25bps at their March 2027 me</td><td>1¢ / 2¢</td><td>1.0¢</td><td>272</td><td>13,514</td></tr>
 <tr><td>KXCPI</td><td>KXCPI-26DEC-T-0.2</td><td>Will CPI rise more than -0.2% in December 2026?</td><td>78¢ / 80¢</td><td>2.0¢</td><td>19</td><td>12,594</td></tr>
 <tr><td>KXCPI</td><td>KXCPI-26DEC-T0.9</td><td>Will CPI rise more than 0.9% in December 2026?</td><td>0¢ / 1¢</td><td>1.0¢</td><td>0</td><td>12,321</td></tr>
-<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27JUL-C25</td><td>Will the Federal Reserve Cut rates by 25bps at their July 2027 meeting</td><td>6¢ / 15¢</td><td>9.0¢</td><td>82</td><td>10,518</td></tr>
-<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27DEC-C26</td><td>Will the Federal Reserve Cut rates by >25bps at their December 2027 me</td><td>0¢ / 2¢</td><td>2.0¢</td><td>0</td><td>9,690</td></tr>
-<tr><td>KXCPI</td><td>KXCPI-26DEC-T0.3</td><td>Will CPI rise more than 0.3% in December 2026?</td><td>2¢ / 3¢</td><td>1.0¢</td><td>2,000</td><td>9,594</td></tr>
-<tr><td>KXCPI</td><td>KXCPI-26DEC-T-0.3</td><td>Will CPI rise more than -0.3% in December 2026?</td><td>94¢ / 97¢</td><td>3.0¢</td><td>1,612</td><td>9,569</td></tr>
+<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27JUL-C25</td><td>Will the Federal Reserve Cut rates by 25bps at their July 2027 meeti</td><td>6¢ / 15¢</td><td>9.0¢</td><td>82</td><td>10,518</td></tr>
+<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27DEC-C26</td><td>Will the Federal Reserve Cut rates by >25bps at their December 2027 </td><td>0¢ / 2¢</td><td>2.0¢</td><td>0</td><td>9,690</td></tr>
+<tr><td>KXCPI</td><td>KXCPI-26DEC-T0.3</td><td>Will CPI rise more than 0.3% in December 2026?</td><td>1¢ / 3¢</td><td>2.0¢</td><td>2,000</td><td>9,594</td></tr>
+<tr><td>KXCPI</td><td>KXCPI-26DEC-T-0.3</td><td>Will CPI rise more than -0.3% in December 2026?</td><td>94¢ / 97¢</td><td>3.0¢</td><td>1,611</td><td>9,569</td></tr>
 <tr><td>KXCPI</td><td>KXCPI-26DEC-T0.4</td><td>Will CPI rise more than 0.4% in December 2026?</td><td>1¢ / 2¢</td><td>1.0¢</td><td>0</td><td>8,990</td></tr>
-</tbody>
-</table></body></html>
+<tr><td>KXCPI</td><td>KXCPI-27JAN-T0.1</td><td>Will CPI rise more than 0.1% in January 2027?</td><td>59¢ / 61¢</td><td>2.0¢</td><td>8,403</td><td>7,173</td></tr>
+<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27APR-C26</td><td>Will the Federal Reserve Cut rates by >25bps at their April 2027 mee</td><td>2¢ / 3¢</td><td>1.0¢</td><td>0</td><td>6,115</td></tr>
+<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27JUN-H25</td><td>Will the Federal Reserve Hike rates by 25bps at their June 2027 meet</td><td>21¢ / 23¢</td><td>2.0¢</td><td>1,561</td><td>5,165</td></tr>
+<tr><td>KXFEDDECISION</td><td>KXFEDDECISION-27JUN-H0</td><td>Will the Federal Reserve Hike rates by 0bps at their June 2027 meeti</td><td>61¢ / 62¢</td><td>1.0¢</td><td>0</td><td>4,824</td></tr>
+<tr><td>KXJOBLESSCLAIMS</td><td>KXJOBLESSCLAIMS-26DEC17-185000</td><td>How many initial jobless claims will there be the week ending Dec 12</td><td>69¢ / 70¢</td><td>1.0¢</td><td>909</td><td>4,502</td></tr>
+</tbody></table>
+  </div>
+</div>
+<div id="screenModal" onclick="if(event.target===this) closeScreen()">
+  <div class="modal-box">
+    <div class="modal-head"><h2 id="modalTitle" style="margin:0;color:#38bdf8;font-size:16px;letter-spacing:.08em;text-transform:uppercase;"></h2><button class="close-btn" onclick="closeScreen()">ESC / CLOSE</button></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+<script>
+function openScreen(el) {
+  document.getElementById("modalTitle").textContent = el.dataset.title || "Panel View";
+  document.getElementById("modalBody").innerHTML = el.querySelector("table").outerHTML;
+  document.getElementById("screenModal").style.display = "block";
+}
+function closeScreen() { document.getElementById("screenModal").style.display = "none"; }
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeScreen(); });
+</script>
+</body></html>

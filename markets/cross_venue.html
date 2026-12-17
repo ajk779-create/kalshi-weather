@@ -1,74 +1,128 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cross-Venue Oracle — Brain Control Center</title>
+<title>CROSS-VENUE ORACLE — Control Room</title>
 <style>
-  body { margin:0; background:#050b14; color:#e2e8f0; font-family:system-ui,-apple-system,sans-serif; padding:24px; }
-  a.back { color:#38bdf8; text-decoration:none; border:1px solid #38bdf8; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:600; }
-  h1 { margin:18px 0 4px; font-size:24px; color:#f8fafc; }
-  .sub { color:#94a3b8; font-size:13px; margin-bottom:20px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:24px; }
-  .card { background:#0f172a; border:1px solid #1e293b; border-radius:10px; padding:14px; }
-  .card .k { color:#94a3b8; font-size:11px; text-transform:uppercase; letter-spacing:.06em; }
-  .card .v { color:#a855f7; font-size:22px; font-weight:700; margin-top:4px; }
-  table { width:100%; border-collapse:collapse; background:#0f172a; border-radius:10px; overflow:hidden; font-size:13px; }
-  th, td { padding:10px 12px; border-bottom:1px solid #1e293b; text-align:left; }
-  th { background:#111c33; color:#94a3b8; font-size:11px; text-transform:uppercase; }
-  tr:hover { background:#162238; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:radial-gradient(circle at 50% 0%, #24103a 0%, #030712 65%); color:#e2e8f0; font-family:system-ui,-apple-system,sans-serif; padding:20px 28px 48px; }
+  .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:1px solid rgba(168,85,247,0.28); padding-bottom:14px; }
+  a.back { color:#a855f7; text-decoration:none; border:1px solid #a855f7; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:700; letter-spacing:.05em; }
+  a.back:hover { background:rgba(168,85,247,0.15); }
+  .title { font-size:20px; font-weight:800; letter-spacing:.14em; color:#c084fc; }
+  .sub { font-size:12px; color:#94a3b8; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:20px; }
+  .kpi { background:rgba(15,23,42,0.82); border:1px solid rgba(168,85,247,0.32); border-radius:12px; padding:14px; }
+  .kpi .k { font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:#94a3b8; }
+  .kpi .v { font-size:24px; font-weight:800; color:#c084fc; margin-top:4px; }
+  .panels { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:18px; }
+  .panel { background:rgba(10,18,36,0.86); border:1px solid rgba(168,85,247,0.3); border-radius:14px; padding:16px; cursor:pointer; transition:border-color .18s, box-shadow .18s; overflow:auto; max-height:380px; }
+  .panel:hover { border-color:#c084fc; box-shadow:0 0 24px rgba(168,85,247,0.24); }
+  .panel.full { grid-column:1 / -1; max-height:460px; }
+  .phead { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .phead h3 { margin:0; font-size:13px; letter-spacing:.1em; text-transform:uppercase; color:#f8fafc; }
+  .phead span { font-size:10px; color:#c084fc; border:1px solid rgba(168,85,247,0.45); padding:2px 7px; border-radius:999px; }
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th, td { padding:8px 10px; border-bottom:1px solid #1e293b; text-align:left; }
+  th { color:#94a3b8; font-size:10px; text-transform:uppercase; letter-spacing:.06em; position:sticky; top:0; background:#0b152b; }
+  tr:hover { background:rgba(168,85,247,0.08); }
+  #screenModal { display:none; position:fixed; inset:0; background:rgba(2,6,23,0.88); z-index:999; padding:32px; overflow:auto; backdrop-filter:blur(6px); }
+  .modal-box { max-width:1200px; margin:0 auto; background:#0a1224; border:1px solid #a855f7; border-radius:16px; padding:22px; box-shadow:0 0 40px rgba(168,85,247,0.3); }
+  .modal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid #1e293b; padding-bottom:10px; }
+  .close-btn { background:#1e293b; color:#f8fafc; border:1px solid #a855f7; padding:6px 14px; border-radius:8px; cursor:pointer; font-weight:700; }
+  @media (max-width: 900px) { .panels { grid-template-columns:1fr; } }
 </style></head><body>
-<a class="back" href="../index.html">← BRAIN CONTROL CENTER</a>
-<h1>Track 3: Cross-Venue Oracle (Kalshi vs. Polymarket)</h1>
-<div class="sub">Tracking overlapping Fed, NBA, and BTC markets • Last Updated: 2026-12-17T01:34:46Z</div>
-<div class="grid">
-  <div class="card"><div class="k">Kalshi Contracts</div><div class="v">235</div></div>
-  <div class="card"><div class="k">Polymarket Markets</div><div class="v">49</div></div>
-  <div class="card"><div class="k">Snapshots Logged</div><div class="v">1</div></div>
+<div class="topbar">
+  <a class="back" href="../index.html">← BRAIN CONTROL CENTER</a>
+  <div class="title">CROSS-VENUE ORACLE // CONTROL ROOM</div>
+  <div class="sub">UPDATED 2026-12-17T02:21:07Z</div>
 </div>
-<table>
-  <thead><tr><th>Venue</th><th>Group</th><th>Market</th><th>YES Mid</th><th>Spread</th><th>24h Vol</th></tr></thead>
-  <tbody><tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>POLY_OVERLAP</td><td>Clippers vs. Hornets</td><td>15.5¢</td><td>1.0¢</td><td>2,422,823</td></tr>
-<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>KXNBAGAME</td><td>Cleveland wins</td><td>90.5¢</td><td>1.0¢</td><td>2,330,281</td></tr>
-<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>KXNBAGAME</td><td>San Antonio wins</td><td>60.5¢</td><td>1.0¢</td><td>2,081,712</td></tr>
-<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>KXNBAGAME</td><td>Golden State wins</td><td>10.5¢</td><td>1.0¢</td><td>1,757,804</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>POLY_OVERLAP</td><td>Spurs vs. Raptors</td><td>65.5¢</td><td>1.0¢</td><td>1,663,272</td></tr>
-<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>KXNBAGAME</td><td>Washington wins</td><td>15.5¢</td><td>1.0¢</td><td>1,638,300</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>POLY_OVERLAP</td><td>Warriors vs. Pacers</td><td>5.5¢</td><td>1.0¢</td><td>1,390,728</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>POLY_OVERLAP</td><td>Heat vs. Grizzlies</td><td>67.5¢</td><td>1.0¢</td><td>1,352,339</td></tr>
-<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>KXNBAGAME</td><td>Indiana wins</td><td>89.5¢</td><td>1.0¢</td><td>1,240,875</td></tr>
-<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>KXNBAGAME</td><td>Miami wins</td><td>66.5¢</td><td>1.0¢</td><td>1,186,288</td></tr>
-<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>KXNBAGAME</td><td>Toronto wins</td><td>39.5¢</td><td>1.0¢</td><td>1,053,235</td></tr>
-<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>KXNBAGAME</td><td>Charlotte wins</td><td>87.5¢</td><td>1.0¢</td><td>984,765</td></tr>
-<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>KXNBAGAME</td><td>Chicago wins</td><td>56.5¢</td><td>1.0¢</td><td>958,900</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>POLY_OVERLAP</td><td>Cavaliers vs. Magic</td><td>92.5¢</td><td>1.0¢</td><td>844,206</td></tr>
-<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>KXNBAGAME</td><td>Orlando wins</td><td>9.5¢</td><td>1.0¢</td><td>826,180</td></tr>
-<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>KXNBAGAME</td><td>Los Angeles L wins</td><td>50.5¢</td><td>1.0¢</td><td>817,872</td></tr>
-<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>KXNBAGAME</td><td>Sacramento wins</td><td>15.5¢</td><td>1.0¢</td><td>811,437</td></tr>
-<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>KXNBAGAME</td><td>Boston wins</td><td>84.5¢</td><td>1.0¢</td><td>749,940</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>POLY_OVERLAP</td><td>Suns vs. Pistons</td><td>79.5¢</td><td>1.0¢</td><td>742,921</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>POLY_OVERLAP</td><td>South Alabama vs. Fresno State</td><td>13.5¢</td><td>1.0¢</td><td>741,720</td></tr>
-<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>KXNBAGAME</td><td>Los Angeles C wins</td><td>12.5¢</td><td>1.0¢</td><td>685,704</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>POLY_OVERLAP</td><td>Jazz vs. Bulls</td><td>47.5¢</td><td>1.0¢</td><td>656,367</td></tr>
-<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>KXNBAGAME</td><td>Detroit wins</td><td>28.5¢</td><td>1.0¢</td><td>606,754</td></tr>
-<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>KXNBAGAME</td><td>Phoenix wins</td><td>71.5¢</td><td>1.0¢</td><td>469,142</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>POLY_OVERLAP</td><td>Wizards vs. Celtics</td><td>15.5¢</td><td>1.0¢</td><td>459,766</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>POLY_OVERLAP</td><td>Lakers vs. Timberwolves</td><td>50.5¢</td><td>1.0¢</td><td>364,054</td></tr>
-<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>KXNBAGAME</td><td>Dallas wins</td><td>50.5¢</td><td>1.0¢</td><td>355,093</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>POLY_OVERLAP</td><td>Mavericks vs. Nets: O/U 223.5</td><td>59.5¢</td><td>1.0¢</td><td>345,986</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>POLY_OVERLAP</td><td>Kings vs. Thunder</td><td>13.5¢</td><td>1.0¢</td><td>336,404</td></tr>
-<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>KXNBAGAME</td><td>Memphis wins</td><td>33.5¢</td><td>1.0¢</td><td>295,381</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>POLY_OVERLAP</td><td>Will there be no change in Fed interest rates after the January 2027 mee</td><td>20.5¢</td><td>1.0¢</td><td>260,880</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>POLY_OVERLAP</td><td>Will Bitcoin dip to $30,000 by December 31, 2026?</td><td>5.6¢</td><td>0.4¢</td><td>248,847</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>POLY_OVERLAP</td><td>Suns vs. Pistons: O/U 213.5</td><td>62.5¢</td><td>1.0¢</td><td>239,495</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>POLY_OVERLAP</td><td>Will the Fed increase interest rates by 25 bps after the January 2027 me</td><td>78.5¢</td><td>1.0¢</td><td>239,091</td></tr>
-<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>KXNBAGAME</td><td>Minnesota wins</td><td>49.5¢</td><td>1.0¢</td><td>231,765</td></tr>
-<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>KXNBAGAME</td><td>Oklahoma City wins</td><td>85.5¢</td><td>1.0¢</td><td>224,782</td></tr>
-<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>KXNBAGAME</td><td>Utah wins</td><td>43.5¢</td><td>1.0¢</td><td>210,979</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>POLY_OVERLAP</td><td>Heat vs. Grizzlies: O/U 224.5</td><td>65.0¢</td><td>2.0¢</td><td>207,656</td></tr>
-<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>KXNBAGAME</td><td>Brooklyn wins</td><td>50.5¢</td><td>1.0¢</td><td>206,714</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>POLY_OVERLAP</td><td>Will the Fed decrease interest rates by 25 bps after the January 2027 me</td><td>0.4¢</td><td>0.1¢</td><td>197,769</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>POLY_OVERLAP</td><td>Mavericks vs. Nets</td><td>63.5¢</td><td>1.0¢</td><td>186,569</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>POLY_OVERLAP</td><td>Warriors vs. Pacers: O/U 226.5</td><td>36.5¢</td><td>1.0¢</td><td>180,942</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>POLY_OVERLAP</td><td>49ers vs. Chargers</td><td>84.5¢</td><td>1.0¢</td><td>173,990</td></tr>
-<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>KXNBAGAME</td><td>New Orleans wins</td><td>14.5¢</td><td>1.0¢</td><td>161,954</td></tr>
-<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>KXNBAGAME</td><td>New York wins</td><td>85.5¢</td><td>1.0¢</td><td>160,226</td></tr>
-</tbody>
-</table></body></html>
+<div class="kpis">
+  <div class="kpi"><div class="k">Kalshi Tracked</div><div class="v">233</div></div>
+  <div class="kpi"><div class="k">Polymarket Tracked</div><div class="v">53</div></div>
+  <div class="kpi"><div class="k">Snapshots Logged</div><div class="v">2</div></div>
+  <div class="kpi"><div class="k">Median Spread (K / P)</div><div class="v">1.0¢ / 1.0¢</div></div>
+</div>
+<div class="panels">
+  <div class="panel" onclick="openScreen(this)" data-title="Venue Comparison Telemetry">
+    <div class="phead"><h3>Venue Telemetry</h3><span>CLICK TO EXPAND</span></div>
+    <table><thead><tr><th>Venue</th><th>Markets</th><th>Med Spread</th><th>24h Vol</th></tr></thead><tbody><tr><td><b style='color:#38bdf8'>Kalshi</b></td><td>233</td><td>1.0¢</td><td>27,739,729</td></tr>
+<tr><td><b style='color:#a855f7'>Polymarket</b></td><td>53</td><td>1.0¢</td><td>19,893,435</td></tr>
+</tbody></table>
+  </div>
+  <div class="panel" onclick="openScreen(this)" data-title="Topic Overlap Matrix (Kalshi vs. Polymarket)">
+    <div class="phead"><h3>Topic Overlap Matrix</h3><span>CLICK TO EXPAND</span></div>
+    <table><thead><tr><th>Topic</th><th>Kalshi #</th><th>Poly #</th><th>Kalshi 24h Vol</th><th>Poly 24h Vol</th></tr></thead><tbody><tr><td><b>Bitcoin / Crypto</b></td><td>100</td><td>14</td><td>12,761</td><td>1,731,846</td></tr>
+<tr><td><b>Fed / Rates</b></td><td>45</td><td>3</td><td>245,246</td><td>697,585</td></tr>
+<tr><td><b>NBA / Sports</b></td><td>88</td><td>36</td><td>27,481,721</td><td>17,464,004</td></tr>
+</tbody></table>
+  </div>
+  <div class="panel full" onclick="openScreen(this)" data-title="Live Cross-Venue Tape (Top 50 by 24h Volume)">
+    <div class="phead"><h3>Live Cross-Venue Tape</h3><span>CLICK TO EXPAND</span></div>
+    <table><thead><tr><th>Venue</th><th>Topic</th><th>Market</th><th>YES Mid</th><th>Spread</th><th>24h Vol</th></tr></thead><tbody><tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>NBA / Sports</td><td>Cleveland wins</td><td>99.5¢</td><td>1.0¢</td><td>2,797,693</td></tr>
+<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>NBA / Sports</td><td>San Antonio wins</td><td>95.5¢</td><td>1.0¢</td><td>2,621,369</td></tr>
+<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>NBA / Sports</td><td>Washington wins</td><td>50.5¢</td><td>1.0¢</td><td>2,601,144</td></tr>
+<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>NBA / Sports</td><td>Clippers vs. Hornets</td><td>0.1¢</td><td>0.1¢</td><td>2,566,908</td></tr>
+<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>NBA / Sports</td><td>Golden State wins</td><td>0.5¢</td><td>1.0¢</td><td>2,282,551</td></tr>
+<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>NBA / Sports</td><td>Los Angeles L wins</td><td>51.5¢</td><td>1.0¢</td><td>1,882,830</td></tr>
+<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>NBA / Sports</td><td>Spurs vs. Raptors</td><td>92.5¢</td><td>1.0¢</td><td>1,810,159</td></tr>
+<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>NBA / Sports</td><td>Warriors vs. Pacers</td><td>0.1¢</td><td>0.1¢</td><td>1,508,868</td></tr>
+<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>NBA / Sports</td><td>Indiana wins</td><td>99.5¢</td><td>1.0¢</td><td>1,507,159</td></tr>
+<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>NBA / Sports</td><td>Heat vs. Grizzlies</td><td>59.5¢</td><td>1.0¢</td><td>1,421,985</td></tr>
+<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>NBA / Sports</td><td>Miami wins</td><td>59.5¢</td><td>1.0¢</td><td>1,403,093</td></tr>
+<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>NBA / Sports</td><td>Sacramento wins</td><td>9.5¢</td><td>1.0¢</td><td>1,354,717</td></tr>
+<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>NBA / Sports</td><td>Toronto wins</td><td>4.5¢</td><td>1.0¢</td><td>1,330,546</td></tr>
+<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>NBA / Sports</td><td>Orlando wins</td><td>0.5¢</td><td>1.0¢</td><td>1,254,079</td></tr>
+<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>NBA / Sports</td><td>Chicago wins</td><td>92.5¢</td><td>1.0¢</td><td>1,247,438</td></tr>
+<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>NBA / Sports</td><td>Kings vs. Thunder</td><td>9.5¢</td><td>1.0¢</td><td>1,213,873</td></tr>
+<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>NBA / Sports</td><td>Detroit wins</td><td>0.5¢</td><td>1.0¢</td><td>1,155,753</td></tr>
+<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>NBA / Sports</td><td>Jazz vs. Bulls</td><td>8.5¢</td><td>1.0¢</td><td>1,150,803</td></tr>
+<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>NBA / Sports</td><td>Boston wins</td><td>49.5¢</td><td>1.0¢</td><td>1,084,344</td></tr>
+<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>NBA / Sports</td><td>Lakers vs. Timberwolves</td><td>52.5¢</td><td>1.0¢</td><td>1,008,639</td></tr>
+<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>NBA / Sports</td><td>Suns vs. Pistons</td><td>99.6¢</td><td>0.5¢</td><td>968,009</td></tr>
+<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>NBA / Sports</td><td>Cavaliers vs. Magic</td><td>100.0¢</td><td>0.1¢</td><td>967,407</td></tr>
+<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>NBA / Sports</td><td>Dallas wins</td><td>65.5¢</td><td>1.0¢</td><td>957,910</td></tr>
+<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>NBA / Sports</td><td>Phoenix wins</td><td>99.5¢</td><td>1.0¢</td><td>894,011</td></tr>
+<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>NBA / Sports</td><td>South Alabama vs. Fresno State</td><td>9.5¢</td><td>1.0¢</td><td>790,099</td></tr>
+<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>NBA / Sports</td><td>Wizards vs. Celtics</td><td>30.5¢</td><td>1.0¢</td><td>584,600</td></tr>
+<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>NBA / Sports</td><td>Brooklyn wins</td><td>34.5¢</td><td>1.0¢</td><td>583,721</td></tr>
+<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>NBA / Sports</td><td>Memphis wins</td><td>40.5¢</td><td>1.0¢</td><td>498,668</td></tr>
+<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>NBA / Sports</td><td>Mavericks vs. Nets</td><td>63.5¢</td><td>1.0¢</td><td>369,035</td></tr>
+<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>NBA / Sports</td><td>Utah wins</td><td>7.5¢</td><td>1.0¢</td><td>362,108</td></tr>
+<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>NBA / Sports</td><td>Minnesota wins</td><td>48.5¢</td><td>1.0¢</td><td>355,135</td></tr>
+<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>NBA / Sports</td><td>Mavericks vs. Nets: O/U 223.5</td><td>66.5¢</td><td>1.0¢</td><td>349,641</td></tr>
+<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>NBA / Sports</td><td>Oklahoma City wins</td><td>90.5¢</td><td>1.0¢</td><td>339,299</td></tr>
+<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>NBA / Sports</td><td>Milwaukee wins</td><td>0.5¢</td><td>1.0¢</td><td>324,302</td></tr>
+<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>Bitcoin / Crypto</td><td>Will Bitcoin dip to $30,000 by December 31, 2026?</td><td>5.1¢</td><td>0.8¢</td><td>279,000</td></tr>
+<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>Fed / Rates</td><td>Will there be no change in Fed interest rates after the January 2027 m</td><td>20.5¢</td><td>1.0¢</td><td>260,914</td></tr>
+<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>Fed / Rates</td><td>Will the Fed increase interest rates by 25 bps after the January 2027 </td><td>78.5¢</td><td>1.0¢</td><td>239,380</td></tr>
+<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>NBA / Sports</td><td>New Orleans wins</td><td>16.5¢</td><td>1.0¢</td><td>238,901</td></tr>
+<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>NBA / Sports</td><td>Suns vs. Pistons: O/U 213.5</td><td>100.0¢</td><td>0.1¢</td><td>238,121</td></tr>
+<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>NBA / Sports</td><td>New York wins</td><td>83.5¢</td><td>1.0¢</td><td>222,390</td></tr>
+<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>NBA / Sports</td><td>Heat vs. Grizzlies: O/U 224.5</td><td>55.0¢</td><td>2.0¢</td><td>208,628</td></tr>
+<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>Fed / Rates</td><td>Will the Fed decrease interest rates by 25 bps after the January 2027 </td><td>0.4¢</td><td>0.1¢</td><td>197,292</td></tr>
+<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>NBA / Sports</td><td>Warriors vs. Pacers: O/U 226.5</td><td>94.5¢</td><td>1.0¢</td><td>187,212</td></tr>
+<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>Bitcoin / Crypto</td><td>Will Bitcoin dip to $35,000 by December 31, 2026?</td><td>13.2¢</td><td>0.1¢</td><td>176,926</td></tr>
+<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>NBA / Sports</td><td>49ers vs. Chargers</td><td>84.5¢</td><td>1.0¢</td><td>174,046</td></tr>
+<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>Bitcoin / Crypto</td><td>Will Bitcoin dip to $40,000 by December 31, 2026?</td><td>42.3¢</td><td>1.0¢</td><td>163,762</td></tr>
+<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>NBA / Sports</td><td>Houston wins</td><td>99.5¢</td><td>1.0¢</td><td>153,218</td></tr>
+<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>NBA / Sports</td><td>Wizards vs. Celtics: O/U 217.5</td><td>97.6¢</td><td>2.8¢</td><td>152,440</td></tr>
+<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>NBA / Sports</td><td>Clippers vs. Hornets: O/U 211.5</td><td>0.1¢</td><td>0.1¢</td><td>148,798</td></tr>
+<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>Bitcoin / Crypto</td><td>Will Bitcoin dip to $42,500 in December?</td><td>67.0¢</td><td>0.5¢</td><td>145,665</td></tr>
+</tbody></table>
+  </div>
+</div>
+<div id="screenModal" onclick="if(event.target===this) closeScreen()">
+  <div class="modal-box">
+    <div class="modal-head"><h2 id="modalTitle" style="margin:0;color:#c084fc;font-size:16px;letter-spacing:.08em;text-transform:uppercase;"></h2><button class="close-btn" onclick="closeScreen()">ESC / CLOSE</button></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+<script>
+function openScreen(el) {
+  document.getElementById("modalTitle").textContent = el.dataset.title || "Panel View";
+  document.getElementById("modalBody").innerHTML = el.querySelector("table").outerHTML;
+  document.getElementById("screenModal").style.display = "block";
+}
+function closeScreen() { document.getElementById("screenModal").style.display = "none"; }
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeScreen(); });
+</script>
+</body></html>
