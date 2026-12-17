@@ -61,7 +61,7 @@ def main():
   #linkCanvas {{
     position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2;
   }}
-  .brain-core {{ margin-top: -90px;
+  .brain-core {{ margin-top: -130px;
     position: relative; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center;
     pointer-events: none;
   }}
@@ -120,7 +120,7 @@ def main():
   <canvas id="linkCanvas"></canvas>
   <div class="brain-core" id="brainCore">
     <canvas id="brainCanvas"></canvas>
-    <div class="core-tag">CENTRAL INTELLIGENCE CORE • CLICK ANY NODE</div>
+    
   </div>
   {cards_html}
 </div>
