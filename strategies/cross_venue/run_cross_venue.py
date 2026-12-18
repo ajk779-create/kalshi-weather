@@ -1,6 +1,7 @@
 import datetime as dt
 import json
 import os
+import re
 import time
 import numpy as np
 import pandas as pd
@@ -47,43 +48,80 @@ def classify_topic(title: str, cat: str) -> str:
     return "NBA / Sports"
 
 
+def parse_event_date(event_ticker: str):
+    m = re.search(r"-(\d{2}[A-Z]{3}\d{2})", event_ticker or "")
+    if not m:
+        return None
+    try:
+        return dt.datetime.strptime(m.group(1), "%y%b%d").date()
+    except Exception:
+        return None
+
+
+def find_mascot(title: str):
+    t = title.lower()
+    for city, msc in NBA_TEAMS.items():
+        if city in t or msc in t:
+            return msc
+    return None
+
+
 def match_venues(k_rows: list, p_rows: list) -> list:
     matches = []
+
     p_nba = [p for p in p_rows if " vs. " in p["title"] and pd.notna(p["yes_mid"])]
+    nba_events = {}
     for k in k_rows:
-        if k["category"] != "KXNBAGAME" or pd.isna(k["yes_mid"]):
+        if k["category"] == "KXNBAGAME" and pd.notna(k["yes_mid"]):
+            nba_events.setdefault(k["event_ticker"], []).append(k)
+
+    for ev, contracts in nba_events.items():
+        ev_date = parse_event_date(ev)
+        mascots = {c["id"]: find_mascot(c["title"]) for c in contracts}
+        team_set = {m for m in mascots.values() if m}
+        if len(team_set) != 2:
             continue
-        kt = k["title"].lower()
-        mascot = None
-        for city, msc in NBA_TEAMS.items():
-            if city in kt or msc in kt:
-                mascot = msc
-                break
-        if not mascot:
-            continue
+        t1, t2 = sorted(team_set)
+
+        matched_p = None
         for p in p_nba:
             parts = [x.strip().lower() for x in p["title"].split(" vs. ")]
             if len(parts) != 2:
                 continue
-            if mascot in parts[0]:
-                p_prob = p["yes_mid"]
-            elif mascot in parts[1]:
-                p_prob = 1.0 - p["yes_mid"]
-            else:
+            both_match = (t1 in parts[0] and t2 in parts[1]) or (t2 in parts[0] and t1 in parts[1])
+            if not both_match:
                 continue
+            if ev_date and p.get("end_date"):
+                try:
+                    p_date = dt.date.fromisoformat(p["end_date"][:10])
+                    if abs((p_date - ev_date).days) > 2:
+                        continue
+                except Exception:
+                    pass
+            matched_p = (p, parts)
+            break
+
+        if not matched_p:
+            continue
+        p, parts = matched_p
+        for k in contracts:
+            msc = mascots.get(k["id"])
+            if not msc:
+                continue
+            p_prob = p["yes_mid"] if msc in parts[0] else (1.0 - p["yes_mid"])
             matches.append({
-                "topic": "NBA", "ticker": k["id"], "kalshi_title": k["title"],
+                "topic": "NBA", "ticker": k["id"], "kalshi_title": f"{k['title']} ({ev_date or ''})",
                 "poly_title": p["title"], "kalshi_bid": k["yes_bid"], "kalshi_ask": k["yes_ask"],
                 "kalshi_mid": k["yes_mid"], "poly_mid": round(p_prob, 4),
                 "gap": round(p_prob - k["yes_mid"], 4),
             })
-            break
 
     months = ["january", "march", "april", "may", "june", "july", "september", "october", "november", "december"]
     def fed_key(text: str):
         t = text.lower()
+        yr = re.search(r"\b(202\d)\b", t)
         mo = next((m for m in months if m in t), None)
-        if not mo:
+        if not yr or not mo:
             return None
         if "no change" in t or "0bps" in t:
             act = "hold"
@@ -93,7 +131,7 @@ def match_venues(k_rows: list, p_rows: list) -> list:
             act = "hike25"
         else:
             return None
-        return (mo, act)
+        return (yr.group(1), mo, act)
 
     p_fed = {}
     for p in p_rows:
@@ -161,10 +199,12 @@ def main():
                 mid = 0.5 * (yb + ya) if (pd.notna(yb) and pd.notna(ya) and ya > 0) else np.nan
                 k_rows.append({
                     "snapshot_utc": now_utc, "venue": "Kalshi", "category": s,
+                    "event_ticker": m.get("event_ticker", ""),
                     "id": m.get("ticker", ""), "title": m.get("title", ""),
                     "yes_bid": yb, "yes_ask": ya, "yes_mid": mid,
                     "spread": (ya - yb) if (pd.notna(yb) and pd.notna(ya) and ya > 0) else np.nan,
                     "volume_24h": fnum(m.get("volume_24h_fp") or m.get("volume_24h")) or 0.0,
+                    "end_date": str(m.get("close_time", ""))[:10],
                 })
         except Exception as e:
             print(f"  [Cross-Venue Kalshi WARN] {s}: {e}")
@@ -186,10 +226,12 @@ def main():
                         pass
                     p_rows.append({
                         "snapshot_utc": now_utc, "venue": "Polymarket", "category": "POLY_OVERLAP",
+                        "event_ticker": "",
                         "id": m.get("slug", "")[:40], "title": q,
                         "yes_bid": np.nan, "yes_ask": np.nan, "yes_mid": mid,
                         "spread": fnum(m.get("spread")),
                         "volume_24h": fnum(m.get("volume24hr")) or 0.0,
+                        "end_date": str(m.get("endDate", ""))[:10],
                     })
     except Exception as e:
         print(f"  [Cross-Venue Poly WARN] {e}")
@@ -244,7 +286,6 @@ def main():
     if not latest.empty:
         latest["topic"] = [classify_topic(r.title, r.category) for r in latest.itertuples()]
 
-    runs = int(full["snapshot_utc"].nunique()) if not full.empty else 0
     open_n = int((trades["status"] == "OPEN").sum()) if not trades.empty else 0
     settled_df = trades[trades["status"] == "SETTLED"] if not trades.empty else pd.DataFrame()
     wins = int(settled_df["won"].sum()) if not settled_df.empty else 0
@@ -279,7 +320,7 @@ def main():
             f"<td style='color:{gcol};font-weight:700'>{m['gap']*100:+.1f}¢</td></tr>\n"
         )
     if not match_rows:
-        match_rows = "<tr><td colspan='6' style='color:#64748b'>No direct Fed/NBA pair overlap found in current snapshot.</td></tr>"
+        match_rows = "<tr><td colspan='6' style='color:#64748b'>No exact Fed/NBA pair overlap found in current snapshot.</td></tr>"
 
     trade_rows = ""
     if not trades.empty:
@@ -377,7 +418,9 @@ document.addEventListener("keydown", e => {{ if (e.key === "Escape") closeScreen
 </script>
 </body></html>"""
     open("markets/cross_venue.html", "w").write(html)
-    print(f"Track 3 (Cross-Venue): {len(matches)} matched pairs | {len(new_trades)} new trades | Total trades: {len(trades)}")
+    print(f"Track 3 (Cross-Venue): {len(matches)} exact pairs | {len(new_trades)} new trades | Total trades: {len(trades)}")
+    for m in matches[:10]:
+        print(f"  [{m['topic']}] {m['kalshi_title'][:38]:38s} | K={m['kalshi_mid']:.3f} vs P={m['poly_mid']:.3f} | gap={m['gap']:+.3f}")
 
 
 if __name__ == "__main__":
