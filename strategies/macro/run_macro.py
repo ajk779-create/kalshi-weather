@@ -100,13 +100,22 @@ def main():
     existing_tickers = set(trades["ticker"].astype(str)) if not trades.empty else set()
     new_trades = []
     if not latest.empty:
-        cands = latest[
-            (latest["spread"] >= MIN_SPREAD)
+        claims_cands = latest[
+            (latest["series"] == "KXJOBLESSCLAIMS")
+            & (latest["spread"] >= 0.02)
+            & (latest["open_interest"] >= 100.0)
+            & (latest["yes_mid"] >= MIN_MID)
+            & (latest["yes_mid"] <= MAX_MID)
+        ].sort_values(["spread", "open_interest"], ascending=False).head(4)
+        other_cands = latest[
+            (latest["series"] != "KXJOBLESSCLAIMS")
+            & (latest["spread"] >= MIN_SPREAD)
             & (latest["open_interest"] >= MIN_OI)
             & (latest["yes_mid"] >= MIN_MID)
             & (latest["yes_mid"] <= MAX_MID)
-        ].sort_values(["spread", "open_interest"], ascending=False)
-        for r in cands.head(10).itertuples():
+        ].sort_values(["spread", "open_interest"], ascending=False).head(10)
+        cands = pd.concat([claims_cands, other_cands], ignore_index=True)
+        for r in cands.itertuples():
             if r.ticker in existing_tickers:
                 continue
             if r.yes_mid <= 0.50:
