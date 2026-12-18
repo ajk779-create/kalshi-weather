@@ -1,27 +1,27 @@
 {
   "id": "macro",
   "name": "Macro & Econ",
-  "subtitle": "Fed \u2022 Jobless Claims \u2022 CPI",
-  "status": "COLLECTING",
+  "subtitle": "Fed \u2022 Jobless Claims \u2022 CPI \u2022 Maker Engine",
+  "status": "PAPER LIVE",
   "status_color": "#38bdf8",
   "metrics": [
     {
-      "label": "Open Contracts",
-      "value": "234"
+      "label": "Open / Settled",
+      "value": "10 / 0"
+    },
+    {
+      "label": "Record",
+      "value": "0W-0L"
+    },
+    {
+      "label": "MTM / Realized",
+      "value": "$+0.64 / $+0.00"
     },
     {
       "label": "Snapshots",
-      "value": "6"
-    },
-    {
-      "label": "Median Spread",
-      "value": "2.0\u00a2"
-    },
-    {
-      "label": "Open Interest",
-      "value": "3,935,245"
+      "value": "7"
     }
   ],
-  "last_updated": "2026-12-18T02:26:22Z",
+  "last_updated": "2026-12-18T15:58:26Z",
   "detail_url": "markets/macro.html"
 }

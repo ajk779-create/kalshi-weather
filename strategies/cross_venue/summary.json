@@ -1,27 +1,27 @@
 {
   "id": "cross_venue",
   "name": "Cross-Venue Oracle",
-  "subtitle": "Kalshi vs. Polymarket \u2022 Fed / NBA / BTC",
-  "status": "COLLECTING",
+  "subtitle": "Kalshi vs. Polymarket \u2022 Lag Engine",
+  "status": "PAPER LIVE",
   "status_color": "#a855f7",
   "metrics": [
     {
-      "label": "Kalshi Tracked",
-      "value": "225"
+      "label": "Matched Pairs",
+      "value": "29"
     },
     {
-      "label": "Poly Tracked",
-      "value": "45"
+      "label": "Open / Settled",
+      "value": "17 / 0"
     },
     {
-      "label": "Snapshots",
-      "value": "6"
+      "label": "Record",
+      "value": "0W-0L"
     },
     {
-      "label": "Med Spread K/P",
-      "value": "1.0\u00a2 / 1.0\u00a2"
+      "label": "MTM / Realized",
+      "value": "$-0.53 / $+0.00"
     }
   ],
-  "last_updated": "2026-12-18T02:26:23Z",
+  "last_updated": "2026-12-18T15:58:27Z",
   "detail_url": "markets/cross_venue.html"
 }

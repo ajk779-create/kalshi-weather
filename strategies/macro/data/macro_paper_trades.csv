@@ -1,0 +1,11 @@
+opened_utc,series,ticker,title,side,entry_price,spread_at_entry,current_mid,mtm_pnl,status,won,pnl
+2026-12-18T15:58:26Z,KXCPI,KXCPI-27MAY-T-0.1,Will CPI rise more than -0.1% in May 2027?,NO,0.29,0.23,0.395,0.105,OPEN,,
+2026-12-18T15:58:26Z,KXCPI,KXCPI-27APR-T0.1,Will CPI rise more than 0.1% in April 2027?,YES,0.22,0.16,0.29,0.07,OPEN,,
+2026-12-18T15:58:26Z,KXCPI,KXCPI-27JUN-T0.1,Will CPI rise more than 0.1% in June 2027?,YES,0.32,0.15,0.385,0.065,OPEN,,
+2026-12-18T15:58:26Z,KXCPI,KXCPI-27APR-T0.0,Will CPI rise more than 0.0% in April 2027?,YES,0.41,0.15,0.475,0.065,OPEN,,
+2026-12-18T15:58:26Z,KXCPI,KXCPI-27JUN-T0.3,Will CPI rise more than 0.3% in June 2027?,YES,0.16,0.15,0.225,0.065,OPEN,,
+2026-12-18T15:58:26Z,KXCPI,KXCPI-27MAY-T0.2,Will CPI rise more than 0.2% in May 2027?,YES,0.2,0.14,0.26,0.06,OPEN,,
+2026-12-18T15:58:26Z,KXCPI,KXCPI-27MAY-T0.1,Will CPI rise more than 0.1% in May 2027?,YES,0.25,0.14,0.31,0.06,OPEN,,
+2026-12-18T15:58:26Z,KXCPI,KXCPI-27JAN-T-0.1,Will CPI rise more than -0.1% in January 2027?,NO,0.07,0.14,0.13,0.06,OPEN,,
+2026-12-18T15:58:26Z,KXCPI,KXCPI-27MAY-T0.0,Will CPI rise more than 0.0% in May 2027?,NO,0.42,0.12,0.47,0.05,OPEN,,
+2026-12-18T15:58:26Z,KXCPI,KXCPI-27FEB-T0.1,Will CPI rise more than 0.1% in February 2027?,NO,0.43,0.1,0.47,0.04,OPEN,,

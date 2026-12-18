@@ -9,12 +9,47 @@ import requests
 KALSHI_BASE = "https://external-api.kalshi.com/trade-api/v2"
 SERIES = ["KXFEDDECISION", "KXJOBLESSCLAIMS", "KXCPI"]
 CSV_PATH = "strategies/macro/data/macro_snapshots.csv"
+TRADES_PATH = "strategies/macro/data/macro_paper_trades.csv"
+
+MIN_SPREAD = 0.04
+MIN_OI = 500.0
+MIN_MID, MAX_MID = 0.12, 0.88
+
 
 def fnum(v):
     try:
         return float(v) if v is not None and v != "" else np.nan
     except Exception:
         return np.nan
+
+
+def settle_open_trades(trades: pd.DataFrame, latest_map: dict) -> pd.DataFrame:
+    if trades.empty:
+        return trades
+    for idx, r in trades.iterrows():
+        tkr = r["ticker"]
+        if r["status"] == "OPEN":
+            if tkr in latest_map and pd.notna(latest_map[tkr]):
+                mid = latest_map[tkr]
+                cur_val = mid if r["side"] == "YES" else (1.0 - mid)
+                trades.at[idx, "current_mid"] = round(cur_val, 4)
+                trades.at[idx, "mtm_pnl"] = round(cur_val - float(r["entry_price"]), 4)
+            try:
+                res = requests.get(f"{KALSHI_BASE}/markets/{tkr}", timeout=10)
+                if res.status_code == 200:
+                    m = res.json().get("market", {})
+                    result = m.get("result")
+                    if result in ("yes", "no"):
+                        won = int((result == "yes" and r["side"] == "YES") or (result == "no" and r["side"] == "NO"))
+                        trades.at[idx, "status"] = "SETTLED"
+                        trades.at[idx, "won"] = won
+                        trades.at[idx, "pnl"] = round(won - float(r["entry_price"]), 4)
+                        trades.at[idx, "mtm_pnl"] = trades.at[idx, "pnl"]
+                time.sleep(0.08)
+            except Exception:
+                pass
+    return trades
+
 
 def main():
     os.makedirs("strategies/macro/data", exist_ok=True)
@@ -56,21 +91,64 @@ def main():
         full = pd.read_csv(CSV_PATH) if os.path.exists(CSV_PATH) else pd.DataFrame()
 
     latest = full[full["snapshot_utc"] == full["snapshot_utc"].max()].copy() if not full.empty else pd.DataFrame()
+    latest_map = dict(zip(latest["ticker"], latest["yes_mid"])) if not latest.empty else {}
+
+    cols = ["opened_utc", "series", "ticker", "title", "side", "entry_price", "spread_at_entry", "current_mid", "mtm_pnl", "status", "won", "pnl"]
+    trades = pd.read_csv(TRADES_PATH) if os.path.exists(TRADES_PATH) else pd.DataFrame(columns=cols)
+    trades = settle_open_trades(trades, latest_map)
+
+    existing_tickers = set(trades["ticker"].astype(str)) if not trades.empty else set()
+    new_trades = []
+    if not latest.empty:
+        cands = latest[
+            (latest["spread"] >= MIN_SPREAD)
+            & (latest["open_interest"] >= MIN_OI)
+            & (latest["yes_mid"] >= MIN_MID)
+            & (latest["yes_mid"] <= MAX_MID)
+        ].sort_values(["spread", "open_interest"], ascending=False)
+        for r in cands.head(10).itertuples():
+            if r.ticker in existing_tickers:
+                continue
+            if r.yes_mid <= 0.50:
+                side = "YES"
+                entry = round(min(r.yes_bid + 0.01, r.yes_mid), 4)
+                cur_val = r.yes_mid
+            else:
+                side = "NO"
+                entry = round(min((1.0 - r.yes_ask) + 0.01, 1.0 - r.yes_mid), 4)
+                cur_val = 1.0 - r.yes_mid
+            new_trades.append({
+                "opened_utc": now_utc, "series": r.series, "ticker": r.ticker, "title": r.title[:65],
+                "side": side, "entry_price": entry, "spread_at_entry": round(r.spread, 4),
+                "current_mid": round(cur_val, 4), "mtm_pnl": round(cur_val - entry, 4),
+                "status": "OPEN", "won": np.nan, "pnl": np.nan,
+            })
+            existing_tickers.add(r.ticker)
+
+    if new_trades:
+        trades = pd.concat([trades, pd.DataFrame(new_trades)], ignore_index=True)
+    trades.to_csv(TRADES_PATH, index=False)
+
     med_spread = float(latest["spread"].median()) if not latest.empty and latest["spread"].notna().any() else 0.0
-    total_oi = float(latest["open_interest"].sum()) if not latest.empty else 0.0
     runs = int(full["snapshot_utc"].nunique()) if not full.empty else 0
+    open_n = int((trades["status"] == "OPEN").sum()) if not trades.empty else 0
+    settled_df = trades[trades["status"] == "SETTLED"] if not trades.empty else pd.DataFrame()
+    wins = int(settled_df["won"].sum()) if not settled_df.empty else 0
+    settled_n = len(settled_df)
+    mtm_total = float(trades["mtm_pnl"].fillna(0).sum()) if not trades.empty else 0.0
+    realized = float(settled_df["pnl"].fillna(0).sum()) if not settled_df.empty else 0.0
 
     summary = {
         "id": "macro",
         "name": "Macro & Econ",
-        "subtitle": "Fed • Jobless Claims • CPI",
-        "status": "COLLECTING",
+        "subtitle": "Fed • Jobless Claims • CPI • Maker Engine",
+        "status": "PAPER LIVE",
         "status_color": "#38bdf8",
         "metrics": [
-            {"label": "Open Contracts", "value": str(len(latest))},
+            {"label": "Open / Settled", "value": f"{open_n} / {settled_n}"},
+            {"label": "Record", "value": f"{wins}W-{settled_n - wins}L"},
+            {"label": "MTM / Realized", "value": f"${mtm_total:+.2f} / ${realized:+.2f}"},
             {"label": "Snapshots", "value": str(runs)},
-            {"label": "Median Spread", "value": f"{med_spread*100:.1f}¢"},
-            {"label": "Open Interest", "value": f"{total_oi:,.0f}"},
         ],
         "last_updated": now_utc,
         "detail_url": "markets/macro.html",
@@ -87,13 +165,19 @@ def main():
             sp = f"{r.med_sp*100:.1f}¢" if pd.notna(r.med_sp) else "—"
             series_rows += f"<tr><td><b style='color:#38bdf8'>{r.series}</b></td><td>{r.n}</td><td>{sp}</td><td>{r.vol:,.0f}</td><td>{r.oi:,.0f}</td></tr>\n"
 
-    radar_rows = ""
-    if not latest.empty:
-        wide = latest[(latest["spread"] >= 0.03) & (latest["open_interest"] > 0)].sort_values(["spread", "open_interest"], ascending=False).head(15)
-        for r in wide.itertuples():
-            radar_rows += f"<tr><td>{r.series}</td><td>{r.title[:60]}</td><td>{r.yes_bid*100:.0f}¢ / {r.yes_ask*100:.0f}¢</td><td style='color:#f59e0b;font-weight:700'>{r.spread*100:.1f}¢</td><td>{r.open_interest:,.0f}</td></tr>\n"
-    if not radar_rows:
-        radar_rows = "<tr><td colspan='5' style='color:#64748b'>No wide-spread (&ge;3¢) contracts with active OI right now.</td></tr>"
+    trade_rows = ""
+    if not trades.empty:
+        for r in trades.sort_values("opened_utc", ascending=False).head(30).itertuples():
+            pcol = "#22c55e" if (pd.notna(r.mtm_pnl) and r.mtm_pnl >= 0) else "#ef4444"
+            st_col = "#38bdf8" if r.status == "OPEN" else "#22c55e"
+            trade_rows += (
+                f"<tr><td>{r.series}</td><td>{r.title[:52]}</td><td><b>{r.side}</b></td>"
+                f"<td>{r.entry_price*100:.1f}¢</td><td>{r.current_mid*100:.1f}¢</td>"
+                f"<td style='color:{pcol};font-weight:700'>${r.mtm_pnl:+.3f}</td>"
+                f"<td style='color:{st_col};font-weight:700'>{r.status}</td></tr>\n"
+            )
+    else:
+        trade_rows = "<tr><td colspan='7' style='color:#64748b'>No maker signals triggered yet (requires spread &ge;4¢ &amp; OI &ge;500).</td></tr>"
 
     book_rows = ""
     if not latest.empty:
@@ -117,9 +201,9 @@ def main():
   .kpis {{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:20px; }}
   .kpi {{ background:rgba(15,23,42,0.82); border:1px solid rgba(56,189,248,0.28); border-radius:12px; padding:14px; }}
   .kpi .k {{ font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:#94a3b8; }}
-  .kpi .v {{ font-size:24px; font-weight:800; color:#38bdf8; margin-top:4px; }}
-  .panels {{ display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:18px; }}
-  .panel {{ background:rgba(10,18,36,0.86); border:1px solid rgba(56,189,248,0.28); border-radius:14px; padding:16px; cursor:pointer; transition:border-color .18s, box-shadow .18s; overflow:auto; max-height:380px; }}
+  .kpi .v {{ font-size:22px; font-weight:800; color:#38bdf8; margin-top:4px; }}
+  .panels {{ display:grid; grid-template-columns:1fr 1.4fr; gap:18px; margin-bottom:18px; }}
+  .panel {{ background:rgba(10,18,36,0.86); border:1px solid rgba(56,189,248,0.28); border-radius:14px; padding:16px; cursor:pointer; transition:border-color .18s, box-shadow .18s; overflow:auto; max-height:390px; }}
   .panel:hover {{ border-color:#38bdf8; box-shadow:0 0 24px rgba(56,189,248,0.2); }}
   .panel.full {{ grid-column:1 / -1; max-height:460px; }}
   .phead {{ display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }}
@@ -141,19 +225,19 @@ def main():
   <div class="sub">UPDATED {now_utc}</div>
 </div>
 <div class="kpis">
-  <div class="kpi"><div class="k">Open Contracts</div><div class="v">{len(latest)}</div></div>
-  <div class="kpi"><div class="k">Snapshots Logged</div><div class="v">{runs}</div></div>
+  <div class="kpi"><div class="k">Open / Settled Trades</div><div class="v">{open_n} / {settled_n}</div></div>
+  <div class="kpi"><div class="k">Paper Record</div><div class="v">{wins}W-{settled_n - wins}L</div></div>
+  <div class="kpi"><div class="k">MTM / Realized P&amp;L</div><div class="v">${mtm_total:+.2f} / ${realized:+.2f}</div></div>
   <div class="kpi"><div class="k">Median Spread</div><div class="v">{med_spread*100:.1f}¢</div></div>
-  <div class="kpi"><div class="k">Total Open Interest</div><div class="v">{total_oi:,.0f}</div></div>
 </div>
 <div class="panels">
   <div class="panel" onclick="openScreen(this)" data-title="Series Telemetry Breakdown">
     <div class="phead"><h3>Series Telemetry</h3><span>CLICK TO EXPAND</span></div>
     <table><thead><tr><th>Series</th><th>Contracts</th><th>Med Spread</th><th>24h Vol</th><th>Open Int</th></tr></thead><tbody>{series_rows}</tbody></table>
   </div>
-  <div class="panel" onclick="openScreen(this)" data-title="Wide-Spread Opportunity Radar (&ge;3¢ Spread)">
-    <div class="phead"><h3>Wide-Spread Radar (&ge;3¢)</h3><span>CLICK TO EXPAND</span></div>
-    <table><thead><tr><th>Series</th><th>Contract</th><th>Bid / Ask</th><th>Spread</th><th>Open Int</th></tr></thead><tbody>{radar_rows}</tbody></table>
+  <div class="panel" onclick="openScreen(this)" data-title="Macro Maker Paper-Trade Ledger (1-Lot, Spread &ge;4¢)">
+    <div class="phead"><h3>Maker Paper-Trade Ledger</h3><span>CLICK TO EXPAND</span></div>
+    <table><thead><tr><th>Series</th><th>Contract</th><th>Side</th><th>Entry</th><th>Mid</th><th>MTM P&amp;L</th><th>Status</th></tr></thead><tbody>{trade_rows}</tbody></table>
   </div>
   <div class="panel full" onclick="openScreen(this)" data-title="Live Macro Orderbook (Top 45 by Open Interest)">
     <div class="phead"><h3>Live Macro Orderbook</h3><span>CLICK TO EXPAND</span></div>
@@ -177,7 +261,8 @@ document.addEventListener("keydown", e => {{ if (e.key === "Escape") closeScreen
 </script>
 </body></html>"""
     open("markets/macro.html", "w").write(html)
-    print(f"Track 2 (Macro & Econ) upgraded with {len(snap)} contracts.")
+    print(f"Track 2 (Macro): {len(snap)} contracts | {len(new_trades)} new trades | Total trades: {len(trades)}")
+
 
 if __name__ == "__main__":
     main()
