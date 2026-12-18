@@ -1,2 +1,4 @@
 opened_utc,topic,ticker,kalshi_title,side,poly_prob,entry_cost,edge,current_mid,mtm_pnl,status,won,pnl
 2026-12-18T16:01:27Z,NBA,KXNBAGAME-26DEC18OKCCHA-CHA,Charlotte wins (2026-12-18),YES,0.435,0.41,0.025,0.385,-0.025,OPEN,,
+2026-12-18T16:40:33Z,NBA,KXNBAGAME-26DEC18NYKWAS-WAS,Washington wins (2026-12-18),YES,0.505,0.33,0.175,0.305,-0.025,OPEN,,
+2026-12-18T16:40:33Z,NBA,KXNBAGAME-26DEC18NYKWAS-NYK,New York wins (2026-12-18),NO,0.505,0.33,0.175,0.305,-0.025,OPEN,,
