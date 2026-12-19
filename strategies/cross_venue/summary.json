@@ -7,7 +7,7 @@
   "metrics": [
     {
       "label": "Matched Pairs",
-      "value": "5"
+      "value": "4"
     },
     {
       "label": "Open / Settled",
@@ -22,6 +22,6 @@
       "value": "$+3.35 / $+3.35"
     }
   ],
-  "last_updated": "2026-12-19T13:42:23Z",
+  "last_updated": "2026-12-19T16:38:35Z",
   "detail_url": "markets/cross_venue.html"
 }
