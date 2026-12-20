@@ -7,7 +7,7 @@
   "metrics": [
     {
       "label": "Days Logged",
-      "value": "13"
+      "value": "14"
     },
     {
       "label": "Settled",
@@ -22,6 +22,6 @@
       "value": "$-8.18"
     }
   ],
-  "last_updated": "2026-12-20T13:55:47Z",
+  "last_updated": "2026-12-20T23:40:44Z",
   "detail_url": "markets/weather.html"
 }
