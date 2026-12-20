@@ -7,11 +7,11 @@
   "metrics": [
     {
       "label": "Matched Pairs",
-      "value": "2"
+      "value": "6"
     },
     {
       "label": "Open / Settled",
-      "value": "2 / 7"
+      "value": "4 / 7"
     },
     {
       "label": "Record",
@@ -19,9 +19,9 @@
     },
     {
       "label": "MTM / Realized",
-      "value": "$+2.37 / $+2.47"
+      "value": "$+2.32 / $+2.47"
     }
   ],
-  "last_updated": "2026-12-20T13:56:04Z",
+  "last_updated": "2026-12-20T16:57:15Z",
   "detail_url": "markets/cross_venue.html"
 }
