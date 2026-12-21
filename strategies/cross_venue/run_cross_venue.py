@@ -69,7 +69,13 @@ def find_mascot(title: str):
 def match_venues(k_rows: list, p_rows: list) -> list:
     matches = []
 
-    p_nba = [p for p in p_rows if " vs. " in p["title"] and pd.notna(p["yes_mid"])]
+    p_nba = [
+        p for p in p_rows
+        if " vs. " in p["title"]
+        and ":" not in p["title"]
+        and re.match(r"^nba-[a-z]{3}-[a-z]{3}-\d{4}-\d{2}-\d{2}$", str(p.get("id", "")))
+        and pd.notna(p["yes_mid"])
+    ]
     nba_events = {}
     for k in k_rows:
         if k["category"] == "KXNBAGAME" and pd.notna(k["yes_mid"]):
@@ -256,9 +262,16 @@ def main():
     trades = settle_trades(trades, latest_k_mid)
 
     existing = set(trades["ticker"].astype(str)) if not trades.empty else set()
+    existing_nba_events = {
+        "-".join(str(t).split("-")[:-1])
+        for t in trades.loc[trades["topic"] == "NBA", "ticker"].astype(str)
+    } if not trades.empty else set()
     new_trades = []
     for m in matches:
+        ev_key = "-".join(str(m["ticker"]).split("-")[:-1])
         if m["ticker"] in existing:
+            continue
+        if m["topic"] == "NBA" and ev_key in existing_nba_events:
             continue
         yb, ya, pm = m["kalshi_bid"], m["kalshi_ask"], m["poly_mid"]
         if pd.isna(yb) or pd.isna(ya) or pd.isna(pm):
@@ -276,6 +289,8 @@ def main():
                         "mtm_pnl": round(cur_val - cost, 4), "status": "OPEN", "won": np.nan, "pnl": np.nan,
                     })
                     existing.add(m["ticker"])
+                    if m["topic"] == "NBA":
+                        existing_nba_events.add(ev_key)
                     break
 
     if new_trades:

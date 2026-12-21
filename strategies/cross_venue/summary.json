@@ -11,17 +11,17 @@
     },
     {
       "label": "Open / Settled",
-      "value": "2 / 9"
+      "value": "0 / 0"
     },
     {
       "label": "Record",
-      "value": "7W-2L"
+      "value": "0W-0L"
     },
     {
       "label": "MTM / Realized",
-      "value": "$+3.80 / $+3.89"
+      "value": "$+0.00 / $+0.00"
     }
   ],
-  "last_updated": "2026-12-21T14:05:09Z",
+  "last_updated": "2026-12-21T15:23:27Z",
   "detail_url": "markets/cross_venue.html"
 }
