@@ -15,13 +15,13 @@
     },
     {
       "label": "MTM / Realized",
-      "value": "$+1.87 / $+0.00"
+      "value": "$+1.76 / $+0.00"
     },
     {
       "label": "Snapshots",
-      "value": "21"
+      "value": "22"
     }
   ],
-  "last_updated": "2026-12-22T16:51:25Z",
+  "last_updated": "2026-12-22T23:36:38Z",
   "detail_url": "markets/macro.html"
 }
