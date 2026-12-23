@@ -30,12 +30,11 @@ Every downloader skips what it already has, so rerunning a command resumes it.
 | Polymarket taker bets, 22 categories, 88,747 markets | No edge. Favourites are +1.7c at the midpoint, but the real half-spread is 2c (median, 2,708 live books), so nothing is left. Other winners vanish where people really traded |
 | Buying NO on news questions, Polymarket | Loses |
 
-## Status, Dec 23 2026, 03:10 Eastern
+## Status, Dec 23 2026, 05:30 Eastern
 Every planned test is finished. Results are in `research/README.md`, which replaces the table above where they differ.
 Built: `strategies/fuel` (diesel only), its scheduled runs (02:07 and 03:07 UTC), and the hub card.
+All 10 workflow steps pass in a clean checkout, and GitHub's tests pass on the branch.
+Data files changed by local test runs are back to their committed versions.
 
 ## To do
-1. Check that GitHub's test run on the branch is green.
-2. Full pipeline once more in a clean copy, including the weather steps (diesel, macro, cross-venue, hub and digest already pass).
-3. Restore the locally regenerated data files listed under Rules to HEAD, after copying them to `$S`.
-4. Merging to main is the user's decision. Scheduled runs only start after that.
+Merging to main is the user's decision. Scheduled runs only start after that.
