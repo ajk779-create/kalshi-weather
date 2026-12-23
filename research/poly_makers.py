@@ -16,6 +16,7 @@ import requests
 from calibration import event_t, load
 
 SPLIT = pd.Timestamp("2026-10-20").timestamp()
+PAGES = 5
 
 
 def get(url, params):
@@ -24,8 +25,8 @@ def get(url, params):
             r = requests.get(url, params=params, timeout=30)
             if r.status_code == 200:
                 return r.json()
-            if r.status_code in (400, 404, 422):
-                return None
+            if r.status_code not in (408, 425, 429, 500, 502, 503, 504):
+                raise SystemExit(f"{url} refused the request: {r.status_code} {r.text[:200]}")
         except (requests.RequestException, ValueError):
             pass
         time.sleep(0.7 * 2**i)
@@ -36,14 +37,23 @@ def trades(r):
     m = get("https://gamma-api.polymarket.com/markets", {"id": r.id, "closed": "true"})
     if not m:
         return []
-    t = get("https://data-api.polymarket.com/trades", {"market": m[0]["conditionId"], "limit": 500, "takerOnly": "true"}) or []
     cut = r.game if r.game == r.game and r.game else r.sched
+    t, cursor = [], None
+    for _ in range(PAGES):  # newest first, so keep going until the page reaches back before the game
+        q = {"condition": m[0]["conditionId"], "limit": 1000, "taker_only": "true"}
+        d = get("https://data-api.polymarket.com/v2/trades", dict(q, cursor=cursor) if cursor else q)
+        if not d or not d["data"]:
+            break
+        t += d["data"]
+        cursor = d["pagination"].get("next_cursor")
+        if not cursor:
+            break
     out = []
     for x in t:
         # turn every trade into the first outcome's price and the taker's direction on it
-        first = x.get("outcomeIndex") == 0
+        first = x["outcome_index"] == 0
         p, buys = (x["price"], x["side"] == "BUY") if first else (1 - x["price"], x["side"] == "SELL")
-        out.append((r.tag, r.event, r.id, x["timestamp"], cut, p, buys, float(x["size"]), r.y, r.close, len(t) == 500))
+        out.append((r.tag, r.event, r.id, x["timestamp"], cut, p, buys, float(x["size"]), r.y, r.close, bool(cursor)))
     return out
 
 
@@ -52,8 +62,12 @@ def main():
     d = load(src).drop_duplicates("id")
     d = d[d.vol > 0]
     pick = d.groupby("tag", group_keys=False).sample(frac=1, random_state=3).groupby("tag").head(n // d.tag.nunique())
+    rows = []
     with ThreadPoolExecutor(6) as ex:
-        rows = [x for r in ex.map(trades, pick.itertuples()) for x in r]
+        for i, r in enumerate(ex.map(trades, pick.itertuples()), 1):
+            rows += r
+            if i % 250 == 0:
+                print(i, "of", len(pick), "markets,", len(rows), "trades", flush=True)
     t = pd.DataFrame(rows, columns=["tag", "event", "id", "t", "cut", "p", "buys", "size", "y", "close", "truncated"])
     t.to_pickle(out)
     print(len(pick), "markets", len(t), "trades", t.event.nunique(), "events")

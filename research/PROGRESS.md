@@ -30,13 +30,12 @@ Every downloader skips what it already has, so rerunning a command resumes it.
 | Polymarket taker bets, 22 categories, 88,747 markets | No edge. Favourites are +1.7c at the midpoint, but the real half-spread is 2c (median, 2,708 live books), so nothing is left. Other winners vanish where people really traded |
 | Buying NO on news questions, Polymarket | Loses |
 
+## Status, Dec 23 2026, 03:10 Eastern
+Every planned test is finished. Results are in `research/README.md`, which replaces the table above where they differ.
+Built: `strategies/fuel` (diesel only), its scheduled runs (02:07 and 03:07 UTC), and the hub card.
+
 ## To do
-1. (done) State gas tested and left out. The strategy is diesel only.
-2. `research/all_kalshi.py $S/all 26 3500 $S/series.json` until all 51 days are done (`$S/all.log`).
-3. `research/find_edges.py $S/all 1 6` for every category. Rerun `research/favourites.py $S/all $S/seen_series.txt` once on the full data to confirm the failure.
-4. (done) `$S/flow2.py`: what makers and takers really earned.
-5. Polymarket scan and taker test done (`$S/poly_result.txt`). Still to do: resting orders from real trades (`research/poly_makers.py`).
-6. Read `$S/crypto2.log`.
-7. Put whatever passes into Kalshi Brain.
-8. Run all tests and the pipeline in a copy, look at the hub page, commit, push the branch, check GitHub.
-9. Write `research/README.md` with what won and what failed, then the final report.
+1. Check that GitHub's test run on the branch is green.
+2. Full pipeline once more in a clean copy, including the weather steps (diesel, macro, cross-venue, hub and digest already pass).
+3. Restore the locally regenerated data files listed under Rules to HEAD, after copying them to `$S`.
+4. Merging to main is the user's decision. Scheduled runs only start after that.
