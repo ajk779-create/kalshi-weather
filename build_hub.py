@@ -1,6 +1,10 @@
 import datetime as dt
 import glob
 import json
+from html import escape
+
+ORDER = ["fuel", "macro", "cross_venue", "weather"]  # strategies with evidence first
+
 
 def main():
     summaries = []
@@ -8,16 +12,15 @@ def main():
         with open(path) as f:
             summaries.append(json.load(f))
 
-    order = {"weather": 0, "macro": 1, "cross_venue": 2}
-    summaries.sort(key=lambda x: order.get(x.get("id", ""), 99))
+    summaries.sort(key=lambda x: ORDER.index(x["id"]) if x.get("id") in ORDER else 99)
     now_utc = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
 
-    pos_classes = ["pos-tl", "pos-tr", "pos-bc"]
+    pos_classes = ["pos-tl", "pos-tr", "pos-bl", "pos-br", "pos-bc"] if len(summaries) > 3 else ["pos-tl", "pos-tr", "pos-bc"]
     cards_html = ""
     for idx, s in enumerate(summaries):
         pcls = pos_classes[idx] if idx < len(pos_classes) else "pos-extra"
         metrics_html = "".join(
-            f'<div class="m"><span class="mk">{m["label"]}</span><span class="mv">{m["value"]}</span></div>'
+            f'<div class="m"><span class="mk">{escape(m["label"])}</span><span class="mv">{escape(m["value"])}</span></div>'
             for m in s.get("metrics", [])
         )
         cards_html += f"""
@@ -88,6 +91,8 @@ def main():
   }}
   .pos-tl {{ top: 36px; left: 36px; }}
   .pos-tr {{ top: 36px; right: 36px; }}
+  .pos-bl {{ bottom: 24px; left: 36px; }}
+  .pos-br {{ bottom: 24px; right: 36px; }}
   .pos-bc {{ bottom: 24px; left: 50%; transform: translateX(-50%); width: 350px; }}
   .pos-bc:hover {{ transform: translateX(-50%) scale(1.03); }}
 
@@ -105,7 +110,7 @@ def main():
   @media (max-width: 1080px) {{
     .stage {{ flex-direction: column; min-height: auto; gap: 18px; padding: 16px; }}
     #brainCanvas {{ width: 360px; height: 290px; }}
-    .node, .pos-tl, .pos-tr, .pos-bc {{ position: relative; top: auto; left: auto; right: auto; bottom: auto; transform: none; width: 100%; max-width: 440px; }}
+    .node, .pos-tl, .pos-tr, .pos-bl, .pos-br, .pos-bc {{ position: relative; top: auto; left: auto; right: auto; bottom: auto; transform: none; width: 100%; max-width: 440px; }}
     .pos-bc:hover {{ transform: scale(1.02); }}
     #linkCanvas {{ display: none; }}
   }}
