@@ -49,6 +49,7 @@ def main():
     except K.KalshiError as e:
         errors.append(f"{SERIES}: {e}")
     df = ledger.add(df, new)
+    os.makedirs(os.path.dirname(LEDGER), exist_ok=True)
     df.to_csv(LEDGER, index=False)
     st = ledger.stats(df)
     page.summary(f"{HERE}/summary.json", id="fuel", name="Diesel Favourites", subtitle="Daily AAA diesel price",

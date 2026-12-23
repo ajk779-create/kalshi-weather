@@ -32,3 +32,28 @@ def test_skips_what_was_not_tested():
     assert pick(mk(.78, .80, size="0")) == []             # nothing on offer
     assert pick(mk(.78, .80), now=AT - 3 * 3600) == []    # the 23:07 run, where the edge is weaker
     assert pick(mk(.78, .80), held={"KXDIESELD-26DEC24-T5.0"}) == []
+
+
+def test_whole_run_from_an_empty_folder(tmp_path, monkeypatch):
+    """Buys once, does not buy again on the next run, then books the result."""
+    m = dict(mk(.78, .80), event_ticker="KXDIESELD-26DEC24", title="Diesel above $5?", status="active")
+    monkeypatch.setattr(F, "HERE", str(tmp_path))
+    monkeypatch.setattr(F, "ROOT", str(tmp_path))
+    monkeypatch.setattr(F, "LEDGER", str(tmp_path / "data" / "ledger.csv"))
+    monkeypatch.setattr(F.time, "time", lambda: AT)
+    monkeypatch.setattr(F.K, "markets", lambda s: [m])
+    monkeypatch.setattr(F.K, "series_fee", lambda s: ("quadratic", 1.0))
+    update = F.ledger.update
+    monkeypatch.setattr(F.ledger, "update", lambda df: update(df, market=lambda t: m))
+    (tmp_path / "markets").mkdir()
+
+    assert F.main() == 0 and F.main() == 0
+    df = pd.read_csv(tmp_path / "data" / "ledger.csv")
+    assert len(df) == 1 and df.status[0] == "OPEN" and df.price[0] == .80
+    assert abs(df.mtm_pnl[0] - (.78 - .80 - .0112)) < 1e-9  # marked at the bid, after the fee
+
+    m.update(status="finalized", result="yes")
+    assert F.main() == 0
+    df = pd.read_csv(tmp_path / "data" / "ledger.csv")
+    assert len(df) == 1 and df.status[0] == "SETTLED" and abs(df.pnl[0] - (.20 - .0112)) < 1e-9
+    assert (tmp_path / "summary.json").exists() and (tmp_path / "markets" / "fuel.html").exists()

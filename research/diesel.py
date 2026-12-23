@@ -60,7 +60,7 @@ def add_fillable(x, cache):
     for r in x.itertuples():
         side = r.side.lower()
         n.append(sum(K.num(t["count_fp"]) for t in tr[r.ticker]
-                     if t["taker_side"] == side and r.t <= ts(t["created_time"]) <= r.close
+                     if t["taker_side"] == side and not t.get("is_block_trade") and r.t <= ts(t["created_time"]) <= r.close
                      and K.num(t[f"{side}_price_dollars"]) <= r.price + 0.0101))
     return x.assign(fillable=n)
 
