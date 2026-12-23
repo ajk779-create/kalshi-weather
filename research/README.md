@@ -52,6 +52,7 @@ sharp move in diesel makes several bets lose together. Reproduce with `research/
 | Every Kalshi category, price band and side | 310,175 markets, 3,220 series. The average bet loses about 2c. Patterns that passed the first half averaged about zero or less in the second |
 | Posting prices instead of taking them, Kalshi | 330,000 real trades: makers -0.02c, takers -1.2c |
 | Weather, by forecast or live readings | The market's prices are better than both |
+| Weather forecast with its bias and spread corrected daily | December 9-22: average bias 0.8F to 0.1F, error score 0.131 to 0.124, but the market scored 0.097. Its bets still lost 3.8c each. `research/weather_calibration.py` |
 | Jobless claims | The market's error is smaller than the model's |
 | Trump approval, TSA, weekly fuel | No reliable edge, or too few weeks |
 | Riskless combinations on Kalshi | About $3 across 16,079 open events |

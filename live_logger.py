@@ -170,7 +170,7 @@ def log_snapshot():
     header = not os.path.exists(SNAPSHOT_CSV)
     new_df.to_csv(SNAPSHOT_CSV, mode="a", header=header, index=False)
     print(f"\nSaved {len(new_df)} rows to {SNAPSHOT_CSV}")
-    print("\nTop 8 largest |p_ens - yes_mid| disagreements right now:")
+    print("\nTop 8 gaps between the raw, uncorrected ensemble and the market:")
     new_df["diff"] = (new_df["p_ens"] - new_df["yes_mid"]).abs()
     cols = ["ticker", "target_date", "yes_bid", "yes_ask", "p_ens", "ens_mean", "gem_f", "icon_f"]
     print(new_df.sort_values("diff", ascending=False)[cols].head(8).to_string(index=False))
