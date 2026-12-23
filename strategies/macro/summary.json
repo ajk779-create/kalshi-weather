@@ -1,27 +1,27 @@
 {
   "id": "macro",
   "name": "Macro & Econ",
-  "subtitle": "Fed \u2022 Jobless Claims \u2022 CPI \u2022 Maker Engine",
-  "status": "PAPER LIVE",
+  "subtitle": "Fed, CPI and claims log",
+  "status": "WINDING DOWN",
   "status_color": "#38bdf8",
   "metrics": [
     {
-      "label": "Open / Settled",
-      "value": "22 / 5"
+      "label": "Never filled",
+      "value": "19"
+    },
+    {
+      "label": "Open / settled",
+      "value": "3 / 5"
     },
     {
       "label": "Record",
       "value": "1W-4L"
     },
     {
-      "label": "MTM / Realized",
-      "value": "$+1.53 / $-0.12"
-    },
-    {
-      "label": "Snapshots",
-      "value": "24"
+      "label": "Realized P&L",
+      "value": "-$0.12"
     }
   ],
-  "last_updated": "2026-12-23T16:50:43Z",
+  "last_updated": "2026-12-23T23:38:08Z",
   "detail_url": "markets/macro.html"
 }

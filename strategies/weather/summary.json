@@ -1,17 +1,13 @@
 {
   "id": "weather",
   "name": "Weather Lab",
-  "subtitle": "6-City Daily Highs \u2022 Shadow Research",
-  "status": "SHADOW LAB",
+  "subtitle": "6-city daily highs, logging only",
+  "status": "NO EDGE",
   "status_color": "#f59e0b",
   "metrics": [
     {
       "label": "Days Logged",
-      "value": "16"
-    },
-    {
-      "label": "Settled",
-      "value": "540"
+      "value": "17"
     },
     {
       "label": "Paper Record",
@@ -19,9 +15,13 @@
     },
     {
       "label": "1-Lot Net P&L",
-      "value": "$-7.91"
+      "value": "-$7.91"
+    },
+    {
+      "label": "Verdict",
+      "value": "Market wins"
     }
   ],
-  "last_updated": "2026-12-23T14:01:54Z",
+  "last_updated": "2026-12-23T23:37:56Z",
   "detail_url": "markets/weather.html"
 }

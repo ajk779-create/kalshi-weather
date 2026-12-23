@@ -53,6 +53,8 @@
   }
   .pos-tl { top: 36px; left: 36px; }
   .pos-tr { top: 36px; right: 36px; }
+  .pos-bl { bottom: 24px; left: 36px; }
+  .pos-br { bottom: 24px; right: 36px; }
   .pos-bc { bottom: 24px; left: 50%; transform: translateX(-50%); width: 350px; }
   .pos-bc:hover { transform: translateX(-50%) scale(1.03); }
 
@@ -70,7 +72,7 @@
   @media (max-width: 1080px) {
     .stage { flex-direction: column; min-height: auto; gap: 18px; padding: 16px; }
     #brainCanvas { width: 360px; height: 290px; }
-    .node, .pos-tl, .pos-tr, .pos-bc { position: relative; top: auto; left: auto; right: auto; bottom: auto; transform: none; width: 100%; max-width: 440px; }
+    .node, .pos-tl, .pos-tr, .pos-bl, .pos-br, .pos-bc { position: relative; top: auto; left: auto; right: auto; bottom: auto; transform: none; width: 100%; max-width: 440px; }
     .pos-bc:hover { transform: scale(1.02); }
     #linkCanvas { display: none; }
   }
@@ -79,7 +81,7 @@
 <body>
 <header>
   <div class="brand">KALSHI BRAIN // CONTROL CENTER</div>
-  <div class="meta">ACTIVE NODES: 3 • LIVE NEURAL FEED • 2026-12-23 16:50 UTC</div>
+  <div class="meta">ACTIVE NODES: 4 • LIVE NEURAL FEED • 2026-12-23 23:38 UTC</div>
 </header>
 <div class="stage" id="stage">
   <canvas id="linkCanvas"></canvas>
@@ -88,38 +90,49 @@
     
   </div>
   
-        <a class="node pos-tl" data-color="#f59e0b" href="markets/weather.html">
+        <a class="node pos-tl" data-color="#22c55e" href="markets/fuel.html">
           <div class="node-head">
             <div>
-              <div class="node-title">Weather Lab</div>
-              <div class="node-sub">6-City Daily Highs • Shadow Research</div>
+              <div class="node-title">Diesel Favourites</div>
+              <div class="node-sub">Daily AAA diesel price</div>
             </div>
-            <span class="badge" style="color:#f59e0b;border-color:#f59e0b">SHADOW LAB</span>
+            <span class="badge" style="color:#22c55e;border-color:#22c55e">PAPER LIVE</span>
           </div>
-          <div class="metrics"><div class="m"><span class="mk">Days Logged</span><span class="mv">16</span></div><div class="m"><span class="mk">Settled</span><span class="mv">540</span></div><div class="m"><span class="mk">Paper Record</span><span class="mv">62W-106L</span></div><div class="m"><span class="mk">1-Lot Net P&L</span><span class="mv">$-7.91</span></div></div>
-          <div class="node-foot">Updated: 2026-12-23T14:01:54Z <span>ENTER NODE →</span></div>
+          <div class="metrics"><div class="m"><span class="mk">Open / settled</span><span class="mv">0 / 0</span></div><div class="m"><span class="mk">Record</span><span class="mv">0W-0L</span></div><div class="m"><span class="mk">Realized P&amp;L</span><span class="mv">+$0.00</span></div><div class="m"><span class="mk">Evidence (t, needs 2+)</span><span class="mv">too few</span></div></div>
+          <div class="node-foot">Updated: 2026-12-23T23:38:49Z <span>ENTER NODE →</span></div>
         </a>
         <a class="node pos-tr" data-color="#38bdf8" href="markets/macro.html">
           <div class="node-head">
             <div>
               <div class="node-title">Macro & Econ</div>
-              <div class="node-sub">Fed • Jobless Claims • CPI • Maker Engine</div>
+              <div class="node-sub">Fed, CPI and claims log</div>
             </div>
-            <span class="badge" style="color:#38bdf8;border-color:#38bdf8">PAPER LIVE</span>
+            <span class="badge" style="color:#38bdf8;border-color:#38bdf8">WINDING DOWN</span>
           </div>
-          <div class="metrics"><div class="m"><span class="mk">Open / Settled</span><span class="mv">22 / 5</span></div><div class="m"><span class="mk">Record</span><span class="mv">1W-4L</span></div><div class="m"><span class="mk">MTM / Realized</span><span class="mv">$+1.53 / $-0.12</span></div><div class="m"><span class="mk">Snapshots</span><span class="mv">24</span></div></div>
-          <div class="node-foot">Updated: 2026-12-23T16:50:43Z <span>ENTER NODE →</span></div>
+          <div class="metrics"><div class="m"><span class="mk">Never filled</span><span class="mv">19</span></div><div class="m"><span class="mk">Open / settled</span><span class="mv">3 / 5</span></div><div class="m"><span class="mk">Record</span><span class="mv">1W-4L</span></div><div class="m"><span class="mk">Realized P&amp;L</span><span class="mv">-$0.12</span></div></div>
+          <div class="node-foot">Updated: 2026-12-23T23:38:08Z <span>ENTER NODE →</span></div>
         </a>
-        <a class="node pos-bc" data-color="#a855f7" href="markets/cross_venue.html">
+        <a class="node pos-bl" data-color="#a855f7" href="markets/cross_venue.html">
           <div class="node-head">
             <div>
               <div class="node-title">Cross-Venue Oracle</div>
-              <div class="node-sub">Kalshi vs. Polymarket • Lag Engine</div>
+              <div class="node-sub">Kalshi vs Polymarket, identical contracts</div>
             </div>
             <span class="badge" style="color:#a855f7;border-color:#a855f7">PAPER LIVE</span>
           </div>
-          <div class="metrics"><div class="m"><span class="mk">Matched Pairs</span><span class="mv">9</span></div><div class="m"><span class="mk">Open / Settled</span><span class="mv">0 / 0</span></div><div class="m"><span class="mk">Record</span><span class="mv">0W-0L</span></div><div class="m"><span class="mk">MTM / Realized</span><span class="mv">$+0.00 / $+0.00</span></div></div>
-          <div class="node-foot">Updated: 2026-12-23T16:50:51Z <span>ENTER NODE →</span></div>
+          <div class="metrics"><div class="m"><span class="mk">Matched pairs</span><span class="mv">68</span></div><div class="m"><span class="mk">Open / settled</span><span class="mv">0 / 0</span></div><div class="m"><span class="mk">Record</span><span class="mv">0W-0L</span></div><div class="m"><span class="mk">Realized P&amp;L</span><span class="mv">+$0.00</span></div></div>
+          <div class="node-foot">Updated: 2026-12-23T23:38:48Z <span>ENTER NODE →</span></div>
+        </a>
+        <a class="node pos-br" data-color="#f59e0b" href="markets/weather.html">
+          <div class="node-head">
+            <div>
+              <div class="node-title">Weather Lab</div>
+              <div class="node-sub">6-city daily highs, logging only</div>
+            </div>
+            <span class="badge" style="color:#f59e0b;border-color:#f59e0b">NO EDGE</span>
+          </div>
+          <div class="metrics"><div class="m"><span class="mk">Days Logged</span><span class="mv">17</span></div><div class="m"><span class="mk">Paper Record</span><span class="mv">62W-106L</span></div><div class="m"><span class="mk">1-Lot Net P&amp;L</span><span class="mv">-$7.91</span></div><div class="m"><span class="mk">Verdict</span><span class="mv">Market wins</span></div></div>
+          <div class="node-foot">Updated: 2026-12-23T23:37:56Z <span>ENTER NODE →</span></div>
         </a>
 </div>
 <script>

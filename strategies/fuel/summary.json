@@ -1,0 +1,27 @@
+{
+  "id": "fuel",
+  "name": "Diesel Favourites",
+  "subtitle": "Daily AAA diesel price",
+  "status": "PAPER LIVE",
+  "status_color": "#22c55e",
+  "metrics": [
+    {
+      "label": "Open / settled",
+      "value": "0 / 0"
+    },
+    {
+      "label": "Record",
+      "value": "0W-0L"
+    },
+    {
+      "label": "Realized P&L",
+      "value": "+$0.00"
+    },
+    {
+      "label": "Evidence (t, needs 2+)",
+      "value": "too few"
+    }
+  ],
+  "last_updated": "2026-12-23T23:38:49Z",
+  "detail_url": "markets/fuel.html"
+}

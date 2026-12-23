@@ -1,127 +1,26 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CROSS-VENUE ORACLE — Control Room</title>
-<style>
-  * { box-sizing: border-box; }
-  body { margin:0; background:radial-gradient(circle at 50% 0%, #24103a 0%, #030712 65%); color:#e2e8f0; font-family:system-ui,-apple-system,sans-serif; padding:20px 28px 48px; }
-  .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:1px solid rgba(168,85,247,0.28); padding-bottom:14px; }
-  a.back { color:#a855f7; text-decoration:none; border:1px solid #a855f7; padding:6px 12px; border-radius:6px; font-size:12px; font-weight:700; letter-spacing:.05em; }
-  a.back:hover { background:rgba(168,85,247,0.15); }
-  .title { font-size:20px; font-weight:800; letter-spacing:.14em; color:#c084fc; }
-  .sub { font-size:12px; color:#94a3b8; }
-  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:20px; }
-  .kpi { background:rgba(15,23,42,0.82); border:1px solid rgba(168,85,247,0.32); border-radius:12px; padding:14px; }
-  .kpi .k { font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:#94a3b8; }
-  .kpi .v { font-size:22px; font-weight:800; color:#c084fc; margin-top:4px; }
-  .panels { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:18px; }
-  .panel { background:rgba(10,18,36,0.86); border:1px solid rgba(168,85,247,0.3); border-radius:14px; padding:16px; cursor:pointer; transition:border-color .18s, box-shadow .18s; overflow:auto; max-height:390px; }
-  .panel:hover { border-color:#c084fc; box-shadow:0 0 24px rgba(168,85,247,0.24); }
-  .panel.full { grid-column:1 / -1; max-height:460px; }
-  .phead { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
-  .phead h3 { margin:0; font-size:13px; letter-spacing:.1em; text-transform:uppercase; color:#f8fafc; }
-  .phead span { font-size:10px; color:#c084fc; border:1px solid rgba(168,85,247,0.45); padding:2px 7px; border-radius:999px; }
-  table { width:100%; border-collapse:collapse; font-size:12px; }
-  th, td { padding:8px 10px; border-bottom:1px solid #1e293b; text-align:left; }
-  th { color:#94a3b8; font-size:10px; text-transform:uppercase; letter-spacing:.06em; position:sticky; top:0; background:#0b152b; }
-  tr:hover { background:rgba(168,85,247,0.08); }
-  #screenModal { display:none; position:fixed; inset:0; background:rgba(2,6,23,0.88); z-index:999; padding:32px; overflow:auto; backdrop-filter:blur(6px); }
-  .modal-box { max-width:1200px; margin:0 auto; background:#0a1224; border:1px solid #a855f7; border-radius:16px; padding:22px; box-shadow:0 0 40px rgba(168,85,247,0.3); }
-  .modal-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid #1e293b; padding-bottom:10px; }
-  .close-btn { background:#1e293b; color:#f8fafc; border:1px solid #a855f7; padding:6px 14px; border-radius:8px; cursor:pointer; font-weight:700; }
-  @media (max-width: 900px) { .panels { grid-template-columns:1fr; } }
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cross-Venue Oracle</title><style>:root{--c:#c084fc}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 50% 0%,#0d2240 0%,#030712 65%) fixed;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;padding:20px 28px 48px}
+.topbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:20px;border-bottom:1px solid #1e293b;padding-bottom:14px}
+a.back{color:var(--c);text-decoration:none;border:1px solid var(--c);padding:6px 12px;border-radius:6px;font-size:12px;font-weight:700;letter-spacing:.05em}
+.title{font-size:20px;font-weight:800;letter-spacing:.14em;color:var(--c)}
+.sub{font-size:12px;color:#94a3b8}
+.note{font-size:13px;line-height:1.55;color:#cbd5e1;max-width:900px;margin:0 0 20px}
+.warn{border-left:3px solid #f59e0b;padding:8px 12px;color:#fde68a;font-size:13px;margin:0 0 20px;background:rgba(245,158,11,.08)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:rgba(15,23,42,.82);border:1px solid #1e3a5f;border-radius:12px;padding:14px}
+.kpi .k{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#94a3b8}
+.kpi .v{font-size:22px;font-weight:800;color:var(--c);margin-top:4px}
+.panel{background:rgba(10,18,36,.86);border:1px solid #1e3a5f;border-radius:14px;padding:16px;margin-bottom:18px;overflow:auto;max-height:480px}
+.panel h3{margin:0 0 10px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#f8fafc}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:8px 10px;border-bottom:1px solid #1e293b;text-align:left;font-variant-numeric:tabular-nums}
+th{color:#94a3b8;font-size:10px;text-transform:uppercase;letter-spacing:.06em;position:sticky;top:-16px;background:#0b152b}
+.pos{color:#22c55e;font-weight:700}.neg{color:#ef4444;font-weight:700}.dim{color:#94a3b8}
 </style></head><body>
-<div class="topbar">
-  <a class="back" href="../index.html">← BRAIN CONTROL CENTER</a>
-  <div class="title">CROSS-VENUE ORACLE // CONTROL ROOM</div>
-  <div class="sub">UPDATED 2026-12-23T16:50:51Z</div>
-</div>
-<div class="kpis">
-  <div class="kpi"><div class="k">Matched Pairs</div><div class="v">9</div></div>
-  <div class="kpi"><div class="k">Open / Settled Trades</div><div class="v">0 / 0</div></div>
-  <div class="kpi"><div class="k">Paper Record</div><div class="v">0W-0L</div></div>
-  <div class="kpi"><div class="k">MTM / Realized P&amp;L</div><div class="v">$+0.00 / $+0.00</div></div>
-</div>
-<div class="panels">
-  <div class="panel" onclick="openScreen(this)" data-title="Matched Kalshi vs. Polymarket Pairs (Sorted by Price Gap)">
-    <div class="phead"><h3>Matched Pair Divergences</h3><span>CLICK TO EXPAND</span></div>
-    <table><thead><tr><th>Topic</th><th>Kalshi</th><th>Polymarket</th><th>K Mid</th><th>P Mid</th><th>Gap</th></tr></thead><tbody><tr><td><b>NBA</b></td><td>Cleveland wins (2026-12-23)</td><td>Cavaliers vs. Wizards</td><td>71.5¢</td><td>70.5¢</td><td style='color:#94a3b8;font-weight:700'>-1.0¢</td></tr>
-<tr><td><b>Fed</b></td><td>Will the Federal Reserve Hike rates by 25b</td><td>Will the Fed increase interest rates</td><td>86.5¢</td><td>87.5¢</td><td style='color:#94a3b8;font-weight:700'>+1.0¢</td></tr>
-<tr><td><b>Fed</b></td><td>Will the Federal Reserve Hike rates by 0bp</td><td>Will there be no change in Fed inter</td><td>12.5¢</td><td>11.5¢</td><td style='color:#94a3b8;font-weight:700'>-1.0¢</td></tr>
-<tr><td><b>Fed</b></td><td>Will the Federal Reserve Cut rates by 25bp</td><td>Will the Fed decrease interest rates</td><td>0.5¢</td><td>0.4¢</td><td style='color:#94a3b8;font-weight:700'>-0.1¢</td></tr>
-<tr><td><b>NBA</b></td><td>Los Angeles C wins (2026-12-23)</td><td>Warriors vs. Clippers</td><td>39.5¢</td><td>39.5¢</td><td style='color:#94a3b8;font-weight:700'>+0.0¢</td></tr>
-<tr><td><b>NBA</b></td><td>Golden State wins (2026-12-23)</td><td>Warriors vs. Clippers</td><td>60.5¢</td><td>60.5¢</td><td style='color:#94a3b8;font-weight:700'>+0.0¢</td></tr>
-<tr><td><b>NBA</b></td><td>Orlando wins (2026-12-23)</td><td>Hornets vs. Magic</td><td>60.5¢</td><td>60.5¢</td><td style='color:#94a3b8;font-weight:700'>+0.0¢</td></tr>
-<tr><td><b>NBA</b></td><td>Charlotte wins (2026-12-23)</td><td>Hornets vs. Magic</td><td>39.5¢</td><td>39.5¢</td><td style='color:#94a3b8;font-weight:700'>+0.0¢</td></tr>
-<tr><td><b>NBA</b></td><td>Washington wins (2026-12-23)</td><td>Cavaliers vs. Wizards</td><td>29.5¢</td><td>29.5¢</td><td style='color:#94a3b8;font-weight:700'>+0.0¢</td></tr>
-</tbody></table>
-  </div>
-  <div class="panel" onclick="openScreen(this)" data-title="Cross-Venue Lag Paper-Trade Ledger (1-Lot Net After Fees)">
-    <div class="phead"><h3>Lag Paper-Trade Ledger</h3><span>CLICK TO EXPAND</span></div>
-    <table><thead><tr><th>Topic</th><th>Kalshi Contract</th><th>Side</th><th>Poly</th><th>Entry</th><th>MTM P&amp;L</th><th>Status</th></tr></thead><tbody><tr><td colspan='7' style='color:#64748b'>No lag signals triggered yet (requires &ge;2¢ net edge after Kalshi taker fee).</td></tr></tbody></table>
-  </div>
-  <div class="panel full" onclick="openScreen(this)" data-title="Live Cross-Venue Tape (Top 45 by 24h Volume)">
-    <div class="phead"><h3>Live Cross-Venue Tape</h3><span>CLICK TO EXPAND</span></div>
-    <table><thead><tr><th>Venue</th><th>Topic</th><th>Market</th><th>YES Mid</th><th>Spread</th><th>24h Vol</th></tr></thead><tbody><tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>NBA / Sports</td><td>OFI vs. AGS Astéras Trípolis: O/U 3.5</td><td>8.0¢</td><td>4.0¢</td><td>530,467</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>NBA / Sports</td><td>Boxing: Jake Paul vs. Cédric Doumbé</td><td>69.5¢</td><td>1.0¢</td><td>400,629</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>Bitcoin / Crypto</td><td>Will Bitcoin dip to $25,000 by December 31, 2026?</td><td>0.4¢</td><td>0.1¢</td><td>362,248</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>Bitcoin / Crypto</td><td>Will Bitcoin dip to $40,000 by December 31, 2026?</td><td>14.6¢</td><td>0.3¢</td><td>344,929</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>Fed / Rates</td><td>Will the Fed increase interest rates by 25 bps after the January 2027 </td><td>87.5¢</td><td>1.0¢</td><td>299,929</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>Fed / Rates</td><td>Will there be no change in Fed interest rates after the January 2027 m</td><td>11.5¢</td><td>1.0¢</td><td>293,121</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>Fed / Rates</td><td>Will the Fed decrease interest rates by 25 bps after the January 2027 </td><td>0.4¢</td><td>0.1¢</td><td>197,819</td></tr>
-<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>Fed / Rates</td><td>Will the Federal Reserve Cut rates by 25bps at their January 2027 meet</td><td>0.5¢</td><td>1.0¢</td><td>192,692</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>NBA / Sports</td><td>OFI vs. AGS Astéras Trípolis: O/U 2.5</td><td>100.0¢</td><td>0.1¢</td><td>173,943</td></tr>
-<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>NBA / Sports</td><td>Philadelphia wins</td><td>34.5¢</td><td>1.0¢</td><td>165,710</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>Bitcoin / Crypto</td><td>Will Bitcoin dip to $32,500 in December?</td><td>1.6¢</td><td>0.4¢</td><td>149,578</td></tr>
-<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>Fed / Rates</td><td>Will the Federal Reserve Hike rates by 25bps at their January 2027 mee</td><td>86.5¢</td><td>1.0¢</td><td>146,783</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>Bitcoin / Crypto</td><td>Will Bitcoin reach $50,000 in December?</td><td>42.5¢</td><td>1.0¢</td><td>142,368</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>Bitcoin / Crypto</td><td>Will Bitcoin dip to $42,000 December 21-27?</td><td>12.0¢</td><td>2.0¢</td><td>129,096</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>Bitcoin / Crypto</td><td>Will Bitcoin dip to $35,000 by December 31, 2026?</td><td>4.0¢</td><td>0.1¢</td><td>128,576</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>Bitcoin / Crypto</td><td>Will the price of Bitcoin be above $48,000 on December 23?</td><td>0.1¢</td><td>0.1¢</td><td>127,536</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>Bitcoin / Crypto</td><td>Will Bitcoin dip to $30,000 by December 31, 2026?</td><td>1.5¢</td><td>0.3¢</td><td>125,030</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>Bitcoin / Crypto</td><td>Will the price of Bitcoin be above $50,000 on December 23?</td><td>0.1¢</td><td>0.1¢</td><td>124,504</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>Bitcoin / Crypto</td><td>Will the price of Bitcoin be above $46,000 on December 23?</td><td>100.0¢</td><td>0.1¢</td><td>121,177</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>Bitcoin / Crypto</td><td>Will Bitcoin reach $55,000 by December 31, 2026?</td><td>7.3¢</td><td>0.2¢</td><td>114,066</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>Bitcoin / Crypto</td><td>Will the price of Bitcoin be above $44,000 on December 23?</td><td>100.0¢</td><td>0.1¢</td><td>105,664</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>NBA / Sports</td><td>BC Dubai vs. Panathinaikos</td><td>67.5¢</td><td>1.0¢</td><td>99,539</td></tr>
-<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>NBA / Sports</td><td>San Antonio wins</td><td>82.5¢</td><td>1.0¢</td><td>91,519</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>Bitcoin / Crypto</td><td>Will the price of Bitcoin be above $52,000 on December 23?</td><td>0.1¢</td><td>0.1¢</td><td>90,153</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>Bitcoin / Crypto</td><td>Bitcoin Up or Down on December 23?</td><td>100.0¢</td><td>0.1¢</td><td>87,110</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>Bitcoin / Crypto</td><td>Will Bitcoin dip to $42,500 in December?</td><td>28.1¢</td><td>0.7¢</td><td>85,073</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>Bitcoin / Crypto</td><td>Will Bitcoin dip to $40,000 in December?</td><td>15.0¢</td><td>0.1¢</td><td>79,050</td></tr>
-<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>Fed / Rates</td><td>Will the Federal Reserve Hike rates by 0bps at their January 2027 meet</td><td>12.5¢</td><td>1.0¢</td><td>78,627</td></tr>
-<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>NBA / Sports</td><td>Orlando wins</td><td>60.5¢</td><td>1.0¢</td><td>70,010</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>Bitcoin / Crypto</td><td>Will Bitcoin reach $65,000 by December 31, 2026?</td><td>1.1¢</td><td>0.5¢</td><td>68,679</td></tr>
-<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>NBA / Sports</td><td>Golden State wins</td><td>60.5¢</td><td>1.0¢</td><td>66,399</td></tr>
-<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>NBA / Sports</td><td>Brooklyn wins</td><td>17.5¢</td><td>1.0¢</td><td>66,174</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>Bitcoin / Crypto</td><td>Will Bitcoin reach $50,000 December 21-27?</td><td>23.5¢</td><td>1.0¢</td><td>64,794</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>Bitcoin / Crypto</td><td>Will Bitcoin reach $60,000 by December 31, 2026?</td><td>2.4¢</td><td>0.4¢</td><td>64,602</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>Bitcoin / Crypto</td><td>Will Bitcoin reach $52,500 in December?</td><td>18.5¢</td><td>1.0¢</td><td>61,251</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>Bitcoin / Crypto</td><td>Will Bitcoin reach $52,000 December 21-27?</td><td>8.8¢</td><td>0.5¢</td><td>59,053</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>Bitcoin / Crypto</td><td>Will Bitcoin reach $55,000 in December?</td><td>7.5¢</td><td>1.0¢</td><td>54,683</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>NBA / Sports</td><td>Cavaliers vs. Wizards</td><td>70.5¢</td><td>1.0¢</td><td>54,509</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>Bitcoin / Crypto</td><td>Will Satoshi move any Bitcoin by June 30, 2027?</td><td>18.5¢</td><td>1.0¢</td><td>53,658</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>Bitcoin / Crypto</td><td>Will Bitcoin dip to $44,000 December 21-27?</td><td>29.0¢</td><td>2.0¢</td><td>53,280</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>NBA / Sports</td><td>Warriors vs. Clippers</td><td>60.5¢</td><td>1.0¢</td><td>52,636</td></tr>
-<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>NBA / Sports</td><td>Cleveland wins</td><td>71.5¢</td><td>1.0¢</td><td>52,363</td></tr>
-<tr><td><span style='color:#a855f7;font-weight:700'>Polymarket</span></td><td>NBA / Sports</td><td>Hornets vs. Magic</td><td>39.5¢</td><td>1.0¢</td><td>50,623</td></tr>
-<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>NBA / Sports</td><td>Washington wins</td><td>29.5¢</td><td>1.0¢</td><td>50,345</td></tr>
-<tr><td><span style='color:#38bdf8;font-weight:700'>Kalshi</span></td><td>NBA / Sports</td><td>Houston wins</td><td>65.5¢</td><td>1.0¢</td><td>48,394</td></tr>
-</tbody></table>
-  </div>
-</div>
-<div id="screenModal" onclick="if(event.target===this) closeScreen()">
-  <div class="modal-box">
-    <div class="modal-head"><h2 id="modalTitle" style="margin:0;color:#c084fc;font-size:16px;letter-spacing:.08em;text-transform:uppercase;"></h2><button class="close-btn" onclick="closeScreen()">ESC / CLOSE</button></div>
-    <div id="modalBody"></div>
-  </div>
-</div>
-<script>
-function openScreen(el) {
-  document.getElementById("modalTitle").textContent = el.dataset.title || "Panel View";
-  document.getElementById("modalBody").innerHTML = el.querySelector("table").outerHTML;
-  document.getElementById("screenModal").style.display = "block";
-}
-function closeScreen() { document.getElementById("screenModal").style.display = "none"; }
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeScreen(); });
-</script>
+<div class="topbar"><a class="back" href="../index.html">← BRAIN CONTROL CENTER</a><div class="title">CROSS-VENUE ORACLE</div><div class="sub">UPDATED 2026-12-23T23:38:48Z</div></div>
+<p class="note">Compares the same contract on Kalshi and Polymarket, matched by exact teams and date. It buys on Kalshi only when Polymarket&#x27;s bid beats Kalshi&#x27;s ask by 2¢ after fees. Games already under way are skipped.</p>
+<div class="kpis"><div class="kpi"><div class="k">Matched pairs</div><div class="v">68</div></div><div class="kpi"><div class="k">Open / settled</div><div class="v">0 / 0</div></div><div class="kpi"><div class="k">Record</div><div class="v">0W-0L</div></div><div class="kpi"><div class="k">Realized P&amp;L</div><div class="v">+$0.00</div></div><div class="kpi"><div class="k">Evidence (t, needs 2+)</div><div class="v">too few</div></div></div>
+<div class="panel"><h3>Identical contracts, best edge first</h3><table><thead><tr><th>Topic</th><th>Kalshi</th><th>Polymarket</th><th>Kalshi bid / ask</th><th>Polymarket bid / ask</th><th>Net edge</th></tr></thead><tbody><tr><td>Fed</td><td>KXFEDDECISION-27JUN-H25</td><td>Will the Fed increase interest rates by 25 bps after the June 2027 meeting?</td><td>35.0¢ / 36.0¢</td><td>32.0¢ / 33.0¢</td><td>0.4¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC26MEMLAC-LAC</td><td>Grizzlies vs. Clippers</td><td>32.0¢ / 36.0¢</td><td>38.0¢ / 39.0¢</td><td>0.4¢</td></tr><tr><td>Fed</td><td>KXFEDDECISION-27APR-H25</td><td>Will the Fed increase interest rates by 25 bps after the April 2027 meeting?</td><td>23.0¢ / 24.0¢</td><td>25.0¢ / 26.0¢</td><td>-0.3¢</td></tr><tr><td>Fed</td><td>KXFEDDECISION-27APR-C25</td><td>Will the Fed decrease interest rates by 25 bps after the April 2027 meeting?</td><td>7.0¢ / 8.0¢</td><td>8.0¢ / 9.0¢</td><td>-0.5¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC26MEMLAC-MEM</td><td>Grizzlies vs. Clippers</td><td>63.0¢ / 67.0¢</td><td>61.0¢ / 62.0¢</td><td>-0.6¢</td></tr><tr><td>Fed</td><td>KXFEDDECISION-27APR-H0</td><td>Will there be no change in Fed interest rates after the April 2027 meeting?</td><td>62.0¢ / 63.0¢</td><td>64.0¢ / 65.0¢</td><td>-0.6¢</td></tr><tr><td>Fed</td><td>KXFEDDECISION-27JAN-H0</td><td>Will there be no change in Fed interest rates after the January 2027 meeting?</td><td>12.0¢ / 13.0¢</td><td>11.0¢ / 12.0¢</td><td>-0.7¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC23MINMIL-MIN</td><td>Timberwolves vs. Bucks</td><td>82.0¢ / 83.0¢</td><td>81.0¢ / 82.0¢</td><td>-1.0¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC23MINMIL-MIL</td><td>Timberwolves vs. Bucks</td><td>17.0¢ / 18.0¢</td><td>18.0¢ / 19.0¢</td><td>-1.0¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC23CLEWAS-WAS</td><td>Cavaliers vs. Wizards</td><td>22.0¢ / 23.0¢</td><td>21.0¢ / 22.0¢</td><td>-1.2¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC23CLEWAS-CLE</td><td>Cavaliers vs. Wizards</td><td>77.0¢ / 78.0¢</td><td>78.0¢ / 79.0¢</td><td>-1.2¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC23CHIMIA-MIA</td><td>Bulls vs. Heat</td><td>75.0¢ / 76.0¢</td><td>74.0¢ / 75.0¢</td><td>-1.3¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC23CHIMIA-CHI</td><td>Bulls vs. Heat</td><td>24.0¢ / 25.0¢</td><td>25.0¢ / 26.0¢</td><td>-1.3¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC25PHILAL-PHI</td><td>76ers vs. Lakers</td><td>29.0¢ / 30.0¢</td><td>28.0¢ / 29.0¢</td><td>-1.5¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC25PHILAL-LAL</td><td>76ers vs. Lakers</td><td>70.0¢ / 71.0¢</td><td>71.0¢ / 72.0¢</td><td>-1.5¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC23TORMEM-MEM</td><td>Raptors vs. Grizzlies</td><td>69.0¢ / 70.0¢</td><td>68.0¢ / 69.0¢</td><td>-1.5¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC23HOUPHI-PHI</td><td>Rockets vs. 76ers</td><td>33.0¢ / 34.0¢</td><td>32.0¢ / 33.0¢</td><td>-1.6¢</td></tr><tr><td>Fed</td><td>KXFEDDECISION-27MAR-H0</td><td>Will there be no change in Fed interest rates after the March 2027 meeting?</td><td>35.0¢ / 36.0¢</td><td>33.0¢ / 35.0¢</td><td>-1.6¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC23GSWLAC-GSW</td><td>Warriors vs. Clippers</td><td>63.0¢ / 64.0¢</td><td>62.0¢ / 63.0¢</td><td>-1.6¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC26PORWAS-POR</td><td>Trail Blazers vs. Wizards</td><td>62.0¢ / 64.0¢</td><td>61.0¢ / 62.0¢</td><td>-1.7¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC25OKCMIN-OKC</td><td>Thunder vs. Timberwolves</td><td>39.0¢ / 40.0¢</td><td>38.0¢ / 39.0¢</td><td>-1.7¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC25SASNYK-SAS</td><td>Spurs vs. Knicks</td><td>61.0¢ / 62.0¢</td><td>60.0¢ / 61.0¢</td><td>-1.7¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC25SASNYK-NYK</td><td>Spurs vs. Knicks</td><td>38.0¢ / 39.0¢</td><td>39.0¢ / 40.0¢</td><td>-1.7¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC23CHAORL-CHA</td><td>Hornets vs. Magic</td><td>38.0¢ / 39.0¢</td><td>39.0¢ / 40.0¢</td><td>-1.7¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC26PHXDAL-PHX</td><td>Suns vs. Mavericks</td><td>38.0¢ / 40.0¢</td><td>40.0¢ / 41.0¢</td><td>-1.7¢</td></tr><tr><td>Fed</td><td>KXFEDDECISION-27JUN-H0</td><td>Will there be no change in Fed interest rates after the June 2027 meeting?</td><td>58.0¢ / 60.0¢</td><td>60.0¢ / 61.0¢</td><td>-1.7¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC26INDUTA-IND</td><td>Pacers vs. Jazz</td><td>56.0¢ / 57.0¢</td><td>54.0¢ / 56.0¢</td><td>-1.7¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC23INDPHX-PHX</td><td>Pacers vs. Suns</td><td>54.0¢ / 55.0¢</td><td>53.0¢ / 54.0¢</td><td>-1.7¢</td></tr><tr><td>Fed</td><td>KXFEDDECISION-27JAN-H25</td><td>Will the Fed increase interest rates by 25 bps after the January 2027 meeting?</td><td>87.0¢ / 88.0¢</td><td>87.0¢ / 88.0¢</td><td>-1.7¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC23SASBKN-SAS</td><td>Spurs vs. Nets</td><td>81.0¢ / 82.0¢</td><td>81.0¢ / 82.0¢</td><td>-2.0¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC23SASBKN-BKN</td><td>Spurs vs. Nets</td><td>18.0¢ / 19.0¢</td><td>18.0¢ / 19.0¢</td><td>-2.0¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC23PORBOS-POR</td><td>Trail Blazers vs. Celtics</td><td>20.0¢ / 21.0¢</td><td>20.0¢ / 21.0¢</td><td>-2.1¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC23PORBOS-BOS</td><td>Trail Blazers vs. Celtics</td><td>79.0¢ / 81.0¢</td><td>79.0¢ / 80.0¢</td><td>-2.2¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC23UTANYK-UTA</td><td>Jazz vs. Knicks</td><td>25.0¢ / 26.0¢</td><td>25.0¢ / 26.0¢</td><td>-2.3¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC23UTANYK-NYK</td><td>Jazz vs. Knicks</td><td>74.0¢ / 75.0¢</td><td>74.0¢ / 75.0¢</td><td>-2.3¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC23DALSAC-SAC</td><td>Mavericks vs. Kings</td><td>29.0¢ / 30.0¢</td><td>29.0¢ / 30.0¢</td><td>-2.5¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC23DALSAC-DAL</td><td>Mavericks vs. Kings</td><td>70.0¢ / 71.0¢</td><td>70.0¢ / 71.0¢</td><td>-2.5¢</td></tr><tr><td>Fed</td><td>KXFEDDECISION-27JUN-C25</td><td>Will the Fed decrease interest rates by 25 bps after the June 2027 meeting?</td><td>4.0¢ / 7.0¢</td><td>5.0¢ / 6.0¢</td><td>-2.5¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC23TORMEM-TOR</td><td>Raptors vs. Grizzlies</td><td>31.0¢ / 32.0¢</td><td>31.0¢ / 32.0¢</td><td>-2.5¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC23HOUPHI-HOU</td><td>Rockets vs. 76ers</td><td>67.0¢ / 68.0¢</td><td>67.0¢ / 68.0¢</td><td>-2.5¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC25MIABOS-MIA</td><td>Heat vs. Celtics</td><td>33.0¢ / 34.0¢</td><td>33.0¢ / 34.0¢</td><td>-2.5¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC25MIABOS-BOS</td><td>Heat vs. Celtics</td><td>66.0¢ / 67.0¢</td><td>66.0¢ / 67.0¢</td><td>-2.5¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC23GSWLAC-LAC</td><td>Warriors vs. Clippers</td><td>37.0¢ / 38.0¢</td><td>37.0¢ / 38.0¢</td><td>-2.6¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC25OKCMIN-MIN</td><td>Thunder vs. Timberwolves</td><td>61.0¢ / 62.0¢</td><td>61.0¢ / 62.0¢</td><td>-2.6¢</td></tr><tr><td>Fed</td><td>KXFEDDECISION-27MAR-H25</td><td>Will the Fed increase interest rates by 25 bps after the March 2027 meeting?</td><td>61.0¢ / 62.0¢</td><td>61.0¢ / 62.0¢</td><td>-2.6¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC26CHAATL-CHA</td><td>Hornets vs. Hawks</td><td>39.0¢ / 40.0¢</td><td>38.0¢ / 40.0¢</td><td>-2.7¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC26CHAATL-ATL</td><td>Hornets vs. Hawks</td><td>60.0¢ / 61.0¢</td><td>60.0¢ / 62.0¢</td><td>-2.7¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC23CHAORL-ORL</td><td>Hornets vs. Magic</td><td>60.0¢ / 61.0¢</td><td>60.0¢ / 61.0¢</td><td>-2.7¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC23DENLAL-LAL</td><td>Nuggets vs. Lakers</td><td>59.0¢ / 60.0¢</td><td>59.0¢ / 60.0¢</td><td>-2.7¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC23DENLAL-DEN</td><td>Nuggets vs. Lakers</td><td>40.0¢ / 41.0¢</td><td>40.0¢ / 41.0¢</td><td>-2.7¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC26PHXDAL-DAL</td><td>Suns vs. Mavericks</td><td>59.0¢ / 62.0¢</td><td>59.0¢ / 60.0¢</td><td>-2.7¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC26NOPBKN-NOP</td><td>Pelicans vs. Nets</td><td>40.0¢ / 43.0¢</td><td>42.0¢ / 43.0¢</td><td>-2.7¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC26NOPBKN-BKN</td><td>Pelicans vs. Nets</td><td>57.0¢ / 60.0¢</td><td>57.0¢ / 58.0¢</td><td>-2.7¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC23OKCNOP-OKC</td><td>Thunder vs. Pelicans</td><td>56.0¢ / 57.0¢</td><td>56.0¢ / 57.0¢</td><td>-2.7¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC23OKCNOP-NOP</td><td>Thunder vs. Pelicans</td><td>43.0¢ / 44.0¢</td><td>43.0¢ / 44.0¢</td><td>-2.7¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC23DETATL-DET</td><td>Pistons vs. Hawks</td><td>43.0¢ / 44.0¢</td><td>43.0¢ / 44.0¢</td><td>-2.7¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC23DETATL-ATL</td><td>Pistons vs. Hawks</td><td>56.0¢ / 57.0¢</td><td>56.0¢ / 57.0¢</td><td>-2.7¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC26INDUTA-UTA</td><td>Pacers vs. Jazz</td><td>44.0¢ / 45.0¢</td><td>44.0¢ / 46.0¢</td><td>-2.7¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC25DENGSW-GSW</td><td>Nuggets vs. Warriors</td><td>46.0¢ / 47.0¢</td><td>45.0¢ / 47.0¢</td><td>-2.7¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC25DENGSW-DEN</td><td>Nuggets vs. Warriors</td><td>54.0¢ / 55.0¢</td><td>53.0¢ / 55.0¢</td><td>-2.7¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC23INDPHX-IND</td><td>Pacers vs. Suns</td><td>46.0¢ / 47.0¢</td><td>46.0¢ / 47.0¢</td><td>-2.7¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC26PORWAS-WAS</td><td>Trail Blazers vs. Wizards</td><td>36.0¢ / 40.0¢</td><td>38.0¢ / 39.0¢</td><td>-3.7¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC26TORORL-TOR</td><td>Raptors vs. Magic</td><td>40.0¢ / 45.0¢</td><td>43.0¢ / 45.0¢</td><td>-3.7¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC26DETCHI-DET</td><td>Pistons vs. Bulls</td><td>60.0¢ / 63.0¢</td><td>59.0¢ / 64.0¢</td><td>-5.6¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC26DETCHI-CHI</td><td>Pistons vs. Bulls</td><td>36.0¢ / 40.0¢</td><td>36.0¢ / 41.0¢</td><td>-5.7¢</td></tr><tr><td>NBA</td><td>KXNBAGAME-26DEC26TORORL-ORL</td><td>Raptors vs. Magic</td><td>53.0¢ / 59.0¢</td><td>55.0¢ / 57.0¢</td><td>-5.7¢</td></tr><tr><td>Fed</td><td>KXFEDDECISION-27MAR-C25</td><td>Will the Fed decrease interest rates by 25 bps after the March 2027 meeting?</td><td>2.0¢ / 4.0¢</td><td>3.0¢ / 3.1¢</td><td>—</td></tr><tr><td>Fed</td><td>KXFEDDECISION-27JAN-C25</td><td>Will the Fed decrease interest rates by 25 bps after the January 2027 meeting?</td><td>— / 1.0¢</td><td>0.3¢ / 0.4¢</td><td>—</td></tr></tbody></table></div><div class="panel"><h3>Trades</h3><p class='dim'>No trades yet.</p></div>
 </body></html>

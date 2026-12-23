@@ -1,0 +1,28 @@
+opened_utc,strategy,series,event,ticker,title,side,kind,price,fee,fair,status,filled_utc,mark,mtm_pnl,won,pnl,note
+2026-12-18T15:58:26Z,old maker,KXCPI,KXCPI-27MAY-T,KXCPI-27MAY-T-0.1,Will CPI rise more than -0.1% in May 2027?,NO,maker,0.29,0.0037,,OPEN,2026-12-20T01:38:05.621171Z,0.29,-0.0037,,,spread was 0.23
+2026-12-18T15:58:26Z,old maker,KXCPI,KXCPI-27APR,KXCPI-27APR-T0.1,Will CPI rise more than 0.1% in April 2027?,YES,maker,0.22,0.0031,,RESTING,,,,,,spread was 0.16
+2026-12-18T15:58:26Z,old maker,KXCPI,KXCPI-27JUN,KXCPI-27JUN-T0.1,Will CPI rise more than 0.1% in June 2027?,YES,maker,0.32,0.0039,,RESTING,,,,,,spread was 0.15
+2026-12-18T15:58:26Z,old maker,KXCPI,KXCPI-27APR,KXCPI-27APR-T0.0,Will CPI rise more than 0.0% in April 2027?,YES,maker,0.41,0.0043,,RESTING,,,,,,spread was 0.15
+2026-12-18T15:58:26Z,old maker,KXCPI,KXCPI-27JUN,KXCPI-27JUN-T0.3,Will CPI rise more than 0.3% in June 2027?,YES,maker,0.16,0.0024,,RESTING,,,,,,spread was 0.15
+2026-12-18T15:58:26Z,old maker,KXCPI,KXCPI-27MAY,KXCPI-27MAY-T0.2,Will CPI rise more than 0.2% in May 2027?,YES,maker,0.2,0.0028,,RESTING,,,,,,spread was 0.14
+2026-12-18T15:58:26Z,old maker,KXCPI,KXCPI-27MAY,KXCPI-27MAY-T0.1,Will CPI rise more than 0.1% in May 2027?,YES,maker,0.25,0.0033,,OPEN,2026-12-21T04:53:18.486064Z,0.38,0.1267,,,spread was 0.14
+2026-12-18T15:58:26Z,old maker,KXCPI,KXCPI-27JAN-T,KXCPI-27JAN-T-0.1,Will CPI rise more than -0.1% in January 2027?,NO,maker,0.07,0.0012,,RESTING,,,,,,spread was 0.14
+2026-12-18T15:58:26Z,old maker,KXCPI,KXCPI-27MAY,KXCPI-27MAY-T0.0,Will CPI rise more than 0.0% in May 2027?,NO,maker,0.42,0.0043,,RESTING,,,,,,spread was 0.12
+2026-12-18T15:58:26Z,old maker,KXCPI,KXCPI-27FEB,KXCPI-27FEB-T0.1,Will CPI rise more than 0.1% in February 2027?,NO,maker,0.43,0.0043,,RESTING,,,,,,spread was 0.10
+2026-12-18T16:05:00Z,old maker,KXJOBLESSCLAIMS,KXJOBLESSCLAIMS-26DEC23,KXJOBLESSCLAIMS-26DEC23-190000,How many initial jobless claims will there be the week ending Dec,YES,maker,0.22,0.0,,SETTLED,2026-12-22T19:32:17.418419Z,0.0,-0.22,0.0,-0.22,spread was 0.19
+2026-12-18T16:05:00Z,old maker,KXJOBLESSCLAIMS,KXJOBLESSCLAIMS-26DEC23,KXJOBLESSCLAIMS-26DEC23-185000,How many initial jobless claims will there be the week ending Dec,NO,maker,0.4,0.0,,SETTLED,2026-12-19T03:27:53.754973Z,1.0,0.6,1.0,0.6,spread was 0.16
+2026-12-18T16:05:00Z,old maker,KXJOBLESSCLAIMS,KXJOBLESSCLAIMS-26DEC23,KXJOBLESSCLAIMS-26DEC23-180000,How many initial jobless claims will there be the week ending Dec,NO,maker,0.2,0.0,,SETTLED,2026-12-19T04:14:14.380534Z,0.0,-0.2,0.0,-0.2,spread was 0.14
+2026-12-18T23:29:29Z,old maker,KXJOBLESSCLAIMS,KXJOBLESSCLAIMS-26DEC23,KXJOBLESSCLAIMS-26DEC23-195000,How many initial jobless claims will there be the week ending Dec,YES,maker,0.11,0.0,,SETTLED,2026-12-19T06:00:40.477565Z,0.0,-0.11,0.0,-0.11,spread was 0.04
+2026-12-18T23:29:29Z,old maker,KXCPI,KXCPI-27OCT,KXCPI-27OCT-T0.2,Will CPI rise more than 0.2% in October 2027?,YES,maker,0.25,0.0033,,RESTING,,,,,,spread was 0.21
+2026-12-18T23:29:29Z,old maker,KXCPI,KXCPI-27OCT,KXCPI-27OCT-T0.1,Will CPI rise more than 0.1% in October 2027?,NO,maker,0.39,0.0042,,RESTING,,,,,,spread was 0.14
+2026-12-18T23:29:29Z,old maker,KXCPI,KXCPI-27JAN,KXCPI-27JAN-T0.1,Will CPI rise more than 0.1% in January 2027?,NO,maker,0.29,0.0037,,RESTING,,,,,,spread was 0.11
+2026-12-19T23:28:11Z,old maker,KXCPI,KXCPI-27SEP,KXCPI-27SEP-T0.0,Will CPI rise more than 0.0% in September 2027?,NO,maker,0.25,0.0033,,RESTING,,,,,,spread was 0.09
+2026-12-20T13:55:58Z,old maker,KXJOBLESSCLAIMS,KXJOBLESSCLAIMS-26DEC23,KXJOBLESSCLAIMS-26DEC23-175000,How many initial jobless claims will there be the week ending Dec,NO,maker,0.19,0.0,,SETTLED,2026-12-21T19:40:42.717926Z,0.0,-0.19,0.0,-0.19,spread was 0.05
+2026-12-20T13:55:58Z,old maker,KXCPI,KXCPI-27JAN,KXCPI-27JAN-T0.0,Will CPI rise more than 0.0% in January 2027?,NO,maker,0.24,0.0032,,RESTING,,,,,,spread was 0.07
+2026-12-20T16:57:11Z,old maker,KXFEDDECISION,KXFEDDECISION-27JUL,KXFEDDECISION-27JUL-C25,Will the Federal Reserve Cut rates by 25bps at their July 2027 me,YES,maker,0.11,0.0018,,OPEN,2026-12-21T01:45:24.984183Z,0.11,-0.0018,,,spread was 0.05
+2026-12-21T23:36:38Z,old maker,KXCPI,KXCPI-27MAR,KXCPI-27MAR-T0.3,Will CPI rise more than 0.3% in March 2027?,YES,maker,0.28,0.0036,,RESTING,,,,,,spread was 0.08
+2026-12-21T23:36:38Z,old maker,KXFEDDECISION,KXFEDDECISION-27JUN,KXFEDDECISION-27JUN-H0,Will the Federal Reserve Hike rates by 0bps at their June 2027 me,NO,maker,0.37,0.0041,,RESTING,,,,,,spread was 0.04
+2026-12-22T14:04:16Z,old maker,KXFEDDECISION,KXFEDDECISION-28JAN,KXFEDDECISION-28JAN-C25,Will the Federal Reserve Cut rates by 25bps at their January 2028,YES,maker,0.12,0.0019,,RESTING,,,,,,spread was 0.07
+2026-12-22T14:04:16Z,old maker,KXFEDDECISION,KXFEDDECISION-28JAN,KXFEDDECISION-28JAN-H0,Will the Federal Reserve Hike rates by 0bps at their January 2028,NO,maker,0.35,0.004,,RESTING,,,,,,spread was 0.05
+2026-12-23T14:02:04Z,old maker,KXFEDDECISION,KXFEDDECISION-27JUL,KXFEDDECISION-27JUL-H0,Will the Federal Reserve Hike rates by 0bps at their July 2027 me,NO,maker,0.14,0.0022,,RESTING,,,,,,spread was 0.05
+2026-12-23T16:50:43Z,old maker,KXCPI,KXCPI-27APR,KXCPI-27APR-T0.2,Will CPI rise more than 0.2% in April 2027?,YES,maker,0.15,0.0023,,RESTING,,,,,,spread was 0.05

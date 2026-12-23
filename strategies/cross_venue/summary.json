@@ -1,16 +1,16 @@
 {
   "id": "cross_venue",
   "name": "Cross-Venue Oracle",
-  "subtitle": "Kalshi vs. Polymarket \u2022 Lag Engine",
+  "subtitle": "Kalshi vs Polymarket, identical contracts",
   "status": "PAPER LIVE",
   "status_color": "#a855f7",
   "metrics": [
     {
-      "label": "Matched Pairs",
-      "value": "9"
+      "label": "Matched pairs",
+      "value": "68"
     },
     {
-      "label": "Open / Settled",
+      "label": "Open / settled",
       "value": "0 / 0"
     },
     {
@@ -18,10 +18,10 @@
       "value": "0W-0L"
     },
     {
-      "label": "MTM / Realized",
-      "value": "$+0.00 / $+0.00"
+      "label": "Realized P&L",
+      "value": "+$0.00"
     }
   ],
-  "last_updated": "2026-12-23T16:50:51Z",
+  "last_updated": "2026-12-23T23:38:48Z",
   "detail_url": "markets/cross_venue.html"
 }
