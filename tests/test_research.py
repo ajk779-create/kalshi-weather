@@ -69,3 +69,18 @@ def test_one_of_buys_no_on_everything_only_above_a_dollar():
     no, yes = arbitrage.one_of(e)
     assert no[0] == pytest.approx(.10 - 2 * .0174, abs=1e-3) and yes is None
     assert arbitrage.one_of(dict(e, mutually_exclusive=False)) == (None, None)
+
+
+def test_early_closing_markets_are_timed_from_the_scheduled_end():
+    """A market that closes the moment YES happens must not be entered 'one hour before close'."""
+    import find_edges
+    day, rows = 86400, []
+    for i in range(4):
+        end = (i + 1) * day
+        for ticker, own, y in ((f"E{i}-hit", end - 10 * 3600 - 7 * i, 1), (f"E{i}-miss", end, 0)):
+            for h in range(1, 20):
+                rows.append(dict(series="KXQ", category="Climate and Weather", event=f"E{i}", ticker=ticker, cut=own, t=end - h * 3600, bid=.3, ask=.32, y=y))
+    d = find_edges.scheduled(pd.DataFrame(rows))
+    assert (d.groupby("event").cut.nunique() == 1).all() and (d.cut % day == 0).all()
+    assert set(find_edges.snapshot(d, 1).ticker) == {f"E{i}-miss" for i in range(4)}   # the hit had already closed
+    assert find_edges.snapshot(d, 12).ticker.nunique() == 8                            # both were still open

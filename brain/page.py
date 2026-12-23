@@ -4,7 +4,7 @@ from html import escape
 
 CSS = """
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at 50% 0%,#0d2240 0%,#030712 65%);color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;padding:20px 28px 48px}
+body{margin:0;background:radial-gradient(circle at 50% 0%,#0d2240 0%,#030712 65%) fixed;color:#e2e8f0;font-family:system-ui,-apple-system,sans-serif;padding:20px 28px 48px}
 .topbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:20px;border-bottom:1px solid #1e293b;padding-bottom:14px}
 a.back{color:var(--c);text-decoration:none;border:1px solid var(--c);padding:6px 12px;border-radius:6px;font-size:12px;font-weight:700;letter-spacing:.05em}
 .title{font-size:20px;font-weight:800;letter-spacing:.14em;color:var(--c)}

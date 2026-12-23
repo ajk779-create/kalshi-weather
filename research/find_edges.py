@@ -19,8 +19,28 @@ SPLIT = pd.Timestamp("2026-11-27T05:00:00Z").timestamp()
 BANDS = [0, .05, .12, .3, .5, .7, .88, .95, 1]
 
 
-def load(folder):
-    return pd.concat([pd.read_pickle(f) for f in sorted(glob.glob(f"{folder}/quotes_*.pkl"))], ignore_index=True)
+def load(folder, fix_timing=True):
+    d = pd.concat([pd.read_pickle(f) for f in sorted(glob.glob(f"{folder}/quotes_*.pkl"))], ignore_index=True)
+    return scheduled(d) if fix_timing else d
+
+
+def scheduled(d):
+    """Time every non-sports bet from the event's scheduled end, not from when its own market closed.
+
+    Many markets close the moment the answer is known: a big earthquake closes its YES markets at once
+    and leaves the NO markets open until midnight. "One hour before close" then gives the answer away
+    (it showed +30 cents on earthquakes, where the real edge is zero). An event's end counts as
+    scheduled only if at least 3 events, and 20% of its series, end at the same time of day.
+    """
+    sport = d.category == "Sports"
+    o = d[~sport].copy()
+    o["own"], o["cut"] = o.cut, o.groupby("event").cut.transform("max")
+    end = o.drop_duplicates("event")[["series", "event", "cut"]].copy()
+    end["clock"] = pd.to_datetime(end.cut, unit="s", utc=True).dt.tz_convert("US/Eastern").dt.strftime("%H:%M")
+    n = end.groupby(["series", "clock"]).event.transform("size")
+    good = end[(n >= 3) & (n >= .2 * end.groupby("series").event.transform("size"))].event
+    o = o[o.event.isin(set(good)) & (o.t < o.own)]
+    return pd.concat([d[sport], o.drop(columns="own")], ignore_index=True)
 
 
 def snapshot(d, lead, max_spread=.06):
