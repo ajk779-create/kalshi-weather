@@ -7,21 +7,21 @@
   "metrics": [
     {
       "label": "Open / Settled",
-      "value": "25 / 0"
+      "value": "21 / 5"
     },
     {
       "label": "Record",
-      "value": "0W-0L"
+      "value": "1W-4L"
     },
     {
       "label": "MTM / Realized",
-      "value": "$+1.76 / $+0.00"
+      "value": "$+1.42 / $-0.12"
     },
     {
       "label": "Snapshots",
-      "value": "22"
+      "value": "23"
     }
   ],
-  "last_updated": "2026-12-22T23:36:38Z",
+  "last_updated": "2026-12-23T14:02:04Z",
   "detail_url": "markets/macro.html"
 }
