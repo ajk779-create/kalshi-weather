@@ -8,7 +8,7 @@ sys.path[:0] = [ROOT, f"{ROOT}/strategies/fuel"]
 import run_fuel as F
 
 CLOSE = "2026-12-24T04:59:00Z"
-AT = pd.Timestamp("2026-12-24T00:00:00Z").timestamp()  # five hours before the close
+AT = pd.Timestamp("2026-12-24T02:07:00Z").timestamp()  # the evening run, three hours before the close
 
 
 def mk(bid, ask, ticker="KXDIESELD-26DEC24-T5.0", size="50"):
@@ -30,5 +30,5 @@ def test_skips_what_was_not_tested():
     assert pick(mk(.98, .99)) == []                       # too expensive
     assert pick(mk(0, .90)) == []                         # empty side of the book
     assert pick(mk(.78, .80, size="0")) == []             # nothing on offer
-    assert pick(mk(.78, .80), now=AT - 6 * 3600) == []    # 11 hours early, where the edge is gone
+    assert pick(mk(.78, .80), now=AT - 3 * 3600) == []    # the 23:07 run, where the edge is weaker
     assert pick(mk(.78, .80), held={"KXDIESELD-26DEC24-T5.0"}) == []
