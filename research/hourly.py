@@ -27,7 +27,8 @@ def cutoff(m, sport):
     close = ts(m["close_time"])
     if not sport:
         return close
-    start, end = ts(m["latest_expiration_time"]), min(close, ts(m.get("occurrence_datetime") or m["close_time"]))
+    occ = m.get("occurrence_datetime")
+    start, end = ts(m["latest_expiration_time"]), min(close, ts(occ)) if isinstance(occ, str) and occ else close  # may be None or NaN
     return start - DAY * -(-(start - end) // DAY) if start > end else start
 
 

@@ -5,6 +5,7 @@ on:
     - cron: '7 13 * * *'
     - cron: '7 16 * * *'
     - cron: '7 23 * * *'
+    - cron: '7 2 * * *'   # last hours before the fuel markets close
   workflow_dispatch:
 
 permissions:
@@ -29,7 +30,7 @@ jobs:
       # Each step may fail without losing the others' data. The last step turns the run red if any did.
       - name: Weather - log prices
         id: weather_log
-        if: github.event.schedule != '7 16 * * *'
+        if: github.event.schedule != '7 16 * * *' && github.event.schedule != '7 2 * * *'
         continue-on-error: true
         run: python3 live_logger.py
 
@@ -55,6 +56,11 @@ jobs:
         id: cross_venue
         continue-on-error: true
         run: python3 strategies/cross_venue/run_cross_venue.py
+
+      - name: Fuel favourites
+        id: fuel
+        continue-on-error: true
+        run: python3 strategies/fuel/run_fuel.py
 
       - name: Hub
         id: hub

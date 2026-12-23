@@ -6,6 +6,7 @@ sys.path[:0] = [ROOT, f"{ROOT}/research"]
 import pandas as pd
 import pytest
 
+import arbitrage
 import hourly
 import maker_sim
 import poly_test
@@ -33,12 +34,38 @@ def test_sports_cutoff_is_the_start_of_play():
     m = dict(close_time="2026-12-23T03:41:43Z", occurrence_datetime="2026-12-23T04:00:00Z", latest_expiration_time="2026-12-25T01:00:00Z")
     assert hourly.cutoff(m, True) == hourly.ts("2026-12-23T01:00:00Z")
     assert hourly.cutoff(m, False) == hourly.ts("2026-12-23T03:41:43Z")
+    for missing in (None, float("nan"), ""):
+        assert hourly.cutoff(dict(m, occurrence_datetime=missing), True) == hourly.ts("2026-12-23T01:00:00Z")
 
 
 def test_empty_polymarket_book_is_not_a_price():
     base = dict(id="1", event="e", fee="sports_fees_v3", game=100 * H, sched=100 * H, close=104 * H, y=0)
-    flat = pd.DataFrame([dict(base, t=90 * H, p=.5, vol=9999), dict(base, t=95 * H, p=.505, vol=9999)])
-    assert poly_test.entries(flat, 2).empty
-    real = flat.assign(p=[.40, .42])
-    assert len(poly_test.entries(real, 2)) == 2
-    assert poly_test.entries(real.assign(vol=10), 2).empty
+    rows = lambda ps, vol: pd.DataFrame([dict(base, t=(90 + i) * H, p=p, vol=vol) for i, p in enumerate(ps)])
+    assert poly_test.entries(rows([.5, .505, .5, .495, .51], 9999), 2).empty
+    assert poly_test.entries(rows([.40, .40, .40, .40, .40], 9999), 2).empty
+    assert len(poly_test.entries(rows([.40, .42, .41, .43, .44], 1), 2)) == 2  # final volume must not matter
+
+
+def rung(strike, bid, ask, prefix="KXT-1", sub="Above", kind="greater"):
+    return dict(ticker=f"{prefix}-T{strike}", strike_type=kind, floor_strike=strike, yes_sub_title=f"{sub} {strike}", status="active",
+                yes_bid_dollars=str(bid), yes_ask_dollars=str(ask), yes_bid_size_fp="10", yes_ask_size_fp="20")
+
+
+def test_ladder_arbitrage_needs_a_real_contradiction():
+    assert arbitrage.ladders([rung(50, .58, .60), rung(60, .50, .52)]) == []
+    assert arbitrage.ladders([rung(50, .48, .50), rung(60, .50, .52)]) == []  # equal prices do not cover fees
+    (profit, size, wide, narrow), = arbitrage.ladders([rung(60, .60, .62), rung(50, .48, .50)])
+    assert (wide, narrow, size) == ("KXT-1-T50", "KXT-1-T60", 10) and 0 < profit < .10
+    assert arbitrage.ladders([rung(50, .48, .50, sub="Heat over"), rung(60, .60, .62, sub="Bulls over")]) == []
+
+
+def test_exactly_n_markets_are_not_a_ladder():
+    exact = [dict(rung(n, b, a, kind="less"), cap_strike=n) for n, b, a in ((5, .99, .995), (7, .005, .01))]
+    assert arbitrage.ladders(exact) == []
+
+
+def test_one_of_buys_no_on_everything_only_above_a_dollar():
+    e = dict(event_ticker="E", mutually_exclusive=True, markets=[rung(1, .55, .60), rung(2, .55, .60)])
+    no, yes = arbitrage.one_of(e)
+    assert no[0] == pytest.approx(.10 - 2 * .0174, abs=1e-3) and yes is None
+    assert arbitrage.one_of(dict(e, mutually_exclusive=False)) == (None, None)
