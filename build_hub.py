@@ -3,7 +3,7 @@ import glob
 import json
 from html import escape
 
-ORDER = ["fuel", "favourites", "macro", "cross_venue", "weather"]  # strategies with evidence first
+ORDER = ["fuel", "macro", "cross_venue", "weather"]  # strategies with evidence first
 
 
 def main():

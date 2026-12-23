@@ -4,7 +4,7 @@ Rule, fixed on 2026-12-23 before most of the data was downloaded: one hour befor
 play, buy whichever side costs 88 to 98 cents if the spread is 5 cents or less, pay the taker fee
 and hold to the end. Series listed in SEEN_FILE suggested the rule, so they are reported apart.
 
-    python3 research/favourites.py HOURLY_DIR SEEN_FILE
+    python3 research/favourites.py ALL_KALSHI_DIR SEEN_FILE
 """
 import sys
 
@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 
 from calibration import event_t, long_form
-from maker_sim import load
+from find_edges import load
 
 LO, HI, MAX_SPREAD = .88, .98, .05
 
@@ -48,5 +48,12 @@ if __name__ == "__main__":
     line("SPORTS, NEW SERIES", sp[~sp.seen])
     for a, b in ((.88, .91), (.91, .94), (.94, .96), (.96, .981)):
         line(f"  new, {a:.2f}-{b:.2f}", sp[~sp.seen & sp.price.between(a, b, inclusive="left")])
+    new = sp[~sp.seen]
+    for d, g in new.groupby(pd.to_datetime(new.cut, unit="s").dt.strftime("%Y-%m")):
+        line(f"  new, {d}", g)
+    for lead in (3, 6, 12):
+        y = entries(h[(h.category == "Sports") & ~h.seen], lead)
+        line(f"  new, {lead}h before instead", y)
+    print("Not sports, same rule:")
     for k, g in x[x.category != "Sports"].groupby("category"):
-        line(k, g)
+        line("  " + k, g)
