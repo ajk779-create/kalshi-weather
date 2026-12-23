@@ -5,14 +5,11 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 import numpy as np
 import pandas as pd
-from scipy.stats import norm
+
+from brain import weather
 
 SNAP_CSV = "data/live_snapshots.csv"
 SETTLED_CSV = "data/live_settled.csv"
-HIST_SETTLED_CSV = "data/kalshi_weather_settled.csv"
-HIRES_WX_CSV = "data/hires_forecasts.csv"
-ACTUALS_CSV = "data/actual_highs.csv"
-HOLDOUT_START = "2026-11-17"
 MIN_EDGE = 0.06
 MIN_PRICE = 0.05
 MAX_PRICE = 0.85
@@ -33,63 +30,15 @@ def fee_per_contract(price: float) -> float:
     return float(np.ceil(np.round(7.0 * price * (1.0 - price), 6)) / 100.0)
 
 
-def fit_model_params():
-    df = pd.read_csv(HIST_SETTLED_CSV)
-    df["target_date"] = df["event_ticker"].str.extract(r"-(\d{2}[A-Z]{3}\d{2})$")[0]
-    df["target_date"] = pd.to_datetime(df["target_date"], format="%y%b%d").dt.strftime("%Y-%m-%d")
-    df = df[df["target_date"] < HOLDOUT_START].copy()
-
-    actuals = pd.read_csv(ACTUALS_CSV)
-    hires = pd.read_csv(HIRES_WX_CSV)
-    df = df.merge(actuals, on="event_ticker", how="left")
-    df = df.merge(
-        hires[["series", "target_date", "gem_seamless_d1", "icon_seamless_d1"]],
-        on=["series", "target_date"],
-        how="left",
-    )
-    days = df.drop_duplicates("event_ticker").dropna(
-        subset=["actual", "gem_seamless_d1", "icon_seamless_d1"]
-    ).copy()
-    days["sig"] = 0.5 * (days["gem_seamless_d1"] + days["icon_seamless_d1"])
-    days["error"] = days["actual"] - days["sig"]
-    bias = days.groupby("series")["error"].mean().to_dict()
-    sigma = float((days["error"] - days["series"].map(bias)).std())
-    return bias, sigma
-
-
-def contract_prob(row, bias_map: dict, sigma: float) -> float:
-    if pd.isna(row.gem_f) or pd.isna(row.icon_f):
-        return float("nan")
-    mu = 0.5 * (float(row.gem_f) + float(row.icon_f)) + float(bias_map.get(row.series, 0.0))
-    st = row.strike_type
-    if st == "greater" and pd.notna(row.floor_strike):
-        fl = float(row.floor_strike)
-        cutoff = fl - 0.5 if abs(fl - round(fl)) < 1e-6 else fl
-        p = 1.0 - norm.cdf(cutoff, loc=mu, scale=sigma)
-    elif st == "less" and pd.notna(row.cap_strike):
-        ca = float(row.cap_strike)
-        cutoff = ca + 0.5 if abs(ca - round(ca)) < 1e-6 else ca
-        p = norm.cdf(cutoff, loc=mu, scale=sigma)
-    elif st == "between" and pd.notna(row.floor_strike) and pd.notna(row.cap_strike):
-        fl = float(row.floor_strike)
-        ca = float(row.cap_strike)
-        lo = fl - 0.5 if abs(fl - round(fl)) < 1e-6 else fl
-        hi = ca + 0.5 if abs(ca - round(ca)) < 1e-6 else ca
-        p = norm.cdf(hi, loc=mu, scale=sigma) - norm.cdf(lo, loc=mu, scale=sigma)
-    else:
-        return float("nan")
-    return float(np.clip(p, 0.01, 0.99))
-
-
 def strike_label(row) -> str:
     st = row.strike_type
     if st == "greater" and pd.notna(row.floor_strike):
         fl = float(row.floor_strike)
-        deg = int(round(fl)) if abs(fl - round(fl)) < 1e-6 else int(np.ceil(fl - 0.5))
+        deg = int(np.floor(fl)) + 1  # strictly above
         return f"&ge; {deg}&deg;F"
     if st == "less" and pd.notna(row.cap_strike):
         ca = float(row.cap_strike)
-        deg = int(round(ca)) if abs(ca - round(ca)) < 1e-6 else int(np.floor(ca + 0.5))
+        deg = int(np.ceil(ca)) - 1  # strictly below
         return f"&le; {deg}&deg;F"
     if st == "between" and pd.notna(row.floor_strike) and pd.notna(row.cap_strike):
         fl = float(row.floor_strike)
@@ -118,7 +67,7 @@ def signal_for_row(r):
     return ("PASS", "", max(yes_edge, no_edge))
 
 
-def active_day_slice(snaps: pd.DataFrame, target_date_str: str, settled_tickers: set, settled_events: set, bias_map: dict, sigma: float):
+def active_day_slice(snaps: pd.DataFrame, target_date_str: str, settled_tickers: set, settled_events: set):
     sub = snaps[snaps["target_date"].astype(str) == target_date_str].copy()
     if sub.empty:
         return pd.DataFrame(), 0, ""
@@ -140,7 +89,6 @@ def active_day_slice(snaps: pd.DataFrame, target_date_str: str, settled_tickers:
         return pd.DataFrame(), 0, ""
 
     out = pd.concat(frames, ignore_index=True)
-    out["p_model"] = [contract_prob(r, bias_map, sigma) for r in out.itertuples()]
     sig_info = [signal_for_row(r) for r in out.itertuples()]
     out["action"] = [x[0] for x in sig_info]
     out["edge_str"] = [x[1] for x in sig_info]
@@ -150,7 +98,7 @@ def active_day_slice(snaps: pd.DataFrame, target_date_str: str, settled_tickers:
     return out, sig_count, day_updated
 
 
-def render_city_cards(date_df: pd.DataFrame, target_date_str: str, bias_map: dict, sigma: float, day_tag: str) -> str:
+def render_city_cards(date_df: pd.DataFrame, target_date_str: str, day_tag: str) -> str:
     cards = []
     for series, (city_name, code) in CITY_META.items():
         cdf = date_df[date_df["series"] == series].copy() if not date_df.empty else pd.DataFrame()
@@ -168,7 +116,7 @@ def render_city_cards(date_df: pd.DataFrame, target_date_str: str, bias_map: dic
         gem_v = cdf["gem_f"].iloc[0]
         icon_v = cdf["icon_f"].iloc[0]
         has_wx = pd.notna(gem_v) and pd.notna(icon_v)
-        mu_v = (0.5 * float(gem_v) + 0.5 * float(icon_v) + float(bias_map.get(series, 0.0))) if has_wx else float("nan")
+        mu_v = float(cdf["mu"].iloc[0])
         mu_str = f"{mu_v:.1f}&deg;F" if pd.notna(mu_v) else "Not available yet"
         wx_sub = f"GEM {gem_v:.1f}&deg; &bull; ICON {icon_v:.1f}&deg;" if has_wx else "Not available yet"
         city_sig_n = int((cdf["action"] != "PASS").sum())
@@ -206,7 +154,6 @@ def main():
         print(f"Missing {SNAP_CSV}")
         return
 
-    bias_map, sigma = fit_model_params()
     snaps = pd.read_csv(SNAP_CSV)
     latest_ts = str(snaps["snapshot_utc"].max())
 
@@ -217,19 +164,23 @@ def main():
         settled_df = pd.read_csv(SETTLED_CSV).drop_duplicates("ticker")
         settled_tickers = set(settled_df["ticker"].astype(str))
         settled_events = set(settled_df["event_ticker"].astype(str))
+    known = settled_df if len(settled_df) else pd.DataFrame(columns=["event_ticker", "actual_high"])
+    snaps = weather.add_model(snaps, weather.past_errors(snaps, known))
+
+    sigma = float(snaps.sort_values("snapshot_utc")["sigma"].iloc[-1])
 
     now_ny = datetime.now(NY_TZ)
     today_str = now_ny.strftime("%Y-%m-%d")
     tomorrow_str = (now_ny + timedelta(days=1)).strftime("%Y-%m-%d")
 
     today_df, today_signals_n, today_updated = active_day_slice(
-        snaps, today_str, settled_tickers, settled_events, bias_map, sigma
+        snaps, today_str, settled_tickers, settled_events
     )
     tomorrow_df, tomorrow_signals_n, tomorrow_updated = active_day_slice(
-        snaps, tomorrow_str, settled_tickers, settled_events, bias_map, sigma
+        snaps, tomorrow_str, settled_tickers, settled_events
     )
 
-    today_cards_html = f'<div class="grid">{render_city_cards(today_df, today_str, bias_map, sigma, "TODAY")}</div>'
+    today_cards_html = f'<div class="grid">{render_city_cards(today_df, today_str, "TODAY")}</div>'
     if tomorrow_df.empty:
         tomorrow_section_html = ""
     else:
@@ -241,7 +192,7 @@ def main():
       </div>
       <div class="meta">Active Signals (&ge;6% Edge): <b>{tomorrow_signals_n}</b></div>
     </div>
-    <div class="grid">{render_city_cards(tomorrow_df, tomorrow_str, bias_map, sigma, "TOMORROW")}</div>
+    <div class="grid">{render_city_cards(tomorrow_df, tomorrow_str, "TOMORROW")}</div>
   </section>"""
 
     settled_n_str = "0"
@@ -252,7 +203,6 @@ def main():
 
     if not settled_df.empty:
         first_snaps = snaps.sort_values("snapshot_utc").groupby("ticker", as_index=False).first()
-        first_snaps["p_model"] = [contract_prob(r, bias_map, sigma) for r in first_snaps.itertuples()]
         ev = first_snaps.merge(settled_df[["ticker", "result", "actual_high"]], on="ticker", how="inner")
         ev = ev.dropna(subset=["p_model", "yes_mid", "result"]).copy()
         if not ev.empty:
@@ -509,7 +459,7 @@ def main():
         <div class="console-screen clickable-screen" onclick="openScreen(this)" data-title="Forecast Dispersion (&sigma;)">
           <div class="scr-tag">Dispersion (&sigma;)</div>
           <div class="scr-big">{sigma:.2f}&deg;F</div>
-          <div class="scr-sub">GEM + ICON Error Std Dev</div>
+          <div class="scr-sub">Expected Miss, Refitted Daily</div>
         </div>
         <div class="console-screen clickable-screen" onclick="openScreen(this)" data-title="Brier Delta (Model &minus; Mkt)">
           <div class="scr-tag">Brier Delta</div>

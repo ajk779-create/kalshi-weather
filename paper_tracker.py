@@ -1,46 +1,19 @@
 import os
 import re
-import numpy as np
 import pandas as pd
-from scipy.stats import norm
 
+from brain import weather
 from brain.fees import taker_fee as fee
 
-HOLDOUT_START = "2026-11-17"
+# The corrected model is scored from the first day whose results were unknown when it was written.
+# Earlier bets were made by the old model and stay in the file exactly as they were.
+MODEL_START = "2026-12-23"
 MIN_EDGE, MIN_PRICE, MAX_PRICE = 0.06, 0.05, 0.85
 SNAP_CSV = "data/live_snapshots.csv"
 SETTLED_CSV = "data/live_settled.csv"
 TRADES_CSV = "data/live_paper_trades.csv"
 DASH_HTML = "weather_brain.html"
 
-
-def fit_model_params():
-    df = pd.read_csv("data/backtest_dataset.csv")
-    df = df[df["target_date"] < HOLDOUT_START].copy()
-    actuals = pd.read_csv("data/actual_highs.csv")
-    hires = pd.read_csv("data/hires_forecasts.csv")
-    df = df.merge(actuals, on="event_ticker", how="left").merge(
-        hires[["series", "target_date", "gem_seamless_d1", "icon_seamless_d1"]],
-        on=["series", "target_date"],
-        how="left",
-    )
-    days = df.drop_duplicates("event_ticker").dropna(
-        subset=["actual", "gem_seamless_d1", "icon_seamless_d1"]
-    ).copy()
-    days["sig"] = 0.5 * (days["gem_seamless_d1"] + days["icon_seamless_d1"])
-    days["error"] = days["actual"] - days["sig"]
-    bias = days.groupby("series")["error"].mean().to_dict()
-    sigma = float((days["error"] - days["series"].map(bias)).std())
-    return bias, sigma
-
-def calc_prob(r, bias_map, sigma):
-    if pd.isna(r.gem_f) or pd.isna(r.icon_f):
-        return np.nan
-    mu = 0.5 * (r.gem_f + r.icon_f) + bias_map.get(r.series, 0.0)
-    st = r.strike_type
-    lo = r.floor_strike + 0.5 if st == "greater" else (r.floor_strike - 0.5 if st == "between" else -np.inf)
-    hi = r.cap_strike - 0.5 if st == "less" else (r.cap_strike + 0.5 if st == "between" else np.inf)
-    return float(np.clip(norm.cdf(hi, mu, sigma) - norm.cdf(lo, mu, sigma), 0.01, 0.99))
 
 def inject_dashboard(section_html):
     if not os.path.exists(DASH_HTML):
@@ -53,14 +26,30 @@ def inject_dashboard(section_html):
         html = html.replace("</body>", f"{block}\n</body>")
     open(DASH_HTML, "w").write(html)
 
+def old_trades():
+    if not os.path.exists(TRADES_CSV) or os.path.getsize(TRADES_CSV) < 10:
+        return pd.DataFrame()
+    df = pd.read_csv(TRADES_CSV)
+    df = df[df["target_date"] < MODEL_START].copy()
+    df["model"] = "old"
+    return df
+
+
+def record(df):
+    if df.empty:
+        return "no settled bets yet"
+    wins, pnl = int(df["won"].sum()), float(df["pnl"].sum())
+    return f"{wins}W&ndash;{len(df) - wins}L, {'-' if pnl < 0 else '+'}${abs(pnl):.2f}"
+
+
 def main():
     if not (os.path.exists(SNAP_CSV) and os.path.exists(SETTLED_CSV)):
         print("Waiting for live_snapshots.csv and live_settled.csv.")
         return
 
-    bias_map, sigma = fit_model_params()
     snaps = pd.read_csv(SNAP_CSV)
     settled = pd.read_csv(SETTLED_CSV).drop_duplicates("ticker")
+    snaps = weather.add_model(snaps, weather.past_errors(snaps, settled))
 
     snaps["ts_et"] = pd.to_datetime(snaps["snapshot_utc"], utc=True).dt.tz_convert("America/New_York")
     snaps["snap_date"] = snaps["ts_et"].dt.strftime("%Y-%m-%d")
@@ -82,10 +71,12 @@ def main():
         return
 
     m["win_yes"] = (m["result"] == "yes").astype(int)
-    m["p_model"] = [calc_prob(r, bias_map, sigma) for r in m.itertuples()]
+    m = m[m["target_date"] >= MODEL_START].dropna(subset=["p_model"])
 
-    brier_mod = float(((m["p_model"] - m["win_yes"]) ** 2).mean())
-    brier_mkt = float(((m["yes_mid"] - m["win_yes"]) ** 2).mean())
+    brier = "no settled contracts yet"
+    if len(m):
+        brier = (f"model <b>{((m['p_model'] - m['win_yes']) ** 2).mean():.4f}</b> vs "
+                 f"Kalshi <b>{((m['yes_mid'] - m['win_yes']) ** 2).mean():.4f}</b> on {len(m)} contracts")
 
     trades = []
     for r in m.itertuples():
@@ -116,7 +107,10 @@ def main():
                 "won": won, "pnl": round((1.0 if won else 0.0) - no_cost, 4),
             })
 
-    tdf = pd.DataFrame(trades)
+    new = pd.DataFrame(trades)
+    new["model"] = "corrected"
+    old = old_trades()
+    tdf = pd.concat([x for x in (old, new) if len(x)], ignore_index=True) if len(old) + len(new) else new
     tdf.to_csv(TRADES_CSV, index=False)
 
     if tdf.empty:
@@ -131,7 +125,7 @@ def main():
     avg_pnl = float(tdf["pnl"].mean())
     pnl_cls = "pos" if tot_pnl >= 0 else ""
 
-    print(f"Fair settled contracts: {len(m)} | Fair Model Brier: {brier_mod:.4f} vs Kalshi: {brier_mkt:.4f}")
+    print(f"Corrected model: {record(new)} | Old model: {record(old)}".replace("&ndash;", "-"))
     print(f"Paper Trades: {wins}W-{losses}L ({wins/len(tdf):.1%}) | Net 1-Lot P&L: ${tot_pnl:+.2f} (${avg_pnl:+.4f}/contract)")
 
     rows_html = []
@@ -149,7 +143,9 @@ def main():
   <div class="meta" style="margin-bottom:12px;">
     Record: <b>{wins}W&ndash;{losses}L ({wins/len(tdf):.1%})</b> &bull;
     Net P&amp;L: <b class="{pnl_cls}">${tot_pnl:+.2f}</b> (${avg_pnl:+.4f}/contract) &bull;
-    Fair Brier ({len(m)} contracts): Model <b>{brier_mod:.4f}</b> vs Kalshi <b>{brier_mkt:.4f}</b>
+    Old model, to Dec 22: <b>{record(old)}</b> &bull;
+    Corrected model, from Dec 23: <b>{record(new)}</b> &bull;
+    Error score since Dec 23 (lower is better): {brier}
   </div>
   <table>
     <thead><tr><th>Date</th><th>Entry (ET)</th><th>Ticker</th><th>Pick</th><th>Price</th><th>Model P</th><th>Actual</th><th>Result</th><th>Net P&amp;L</th></tr></thead>
