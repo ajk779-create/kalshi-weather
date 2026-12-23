@@ -6,7 +6,8 @@ import numpy as np
 import pandas as pd
 import requests
 
-KALSHI_BASE = "https://external-api.kalshi.com/trade-api/v2"
+from brain import kalshi as K
+
 SNAPSHOT_CSV = "data/live_snapshots.csv"
 SETTLED_CSV = "data/live_settled.csv"
 
@@ -96,18 +97,17 @@ def empirical_prob(members, strike_type, floor_s, cap_s):
 def log_snapshot():
     os.makedirs("data", exist_ok=True)
     ts_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    rows = []
+    rows, failed = [], []
 
     print(f"=== LIVE SNAPSHOT @ {ts_utc} ===")
     for series, cfg in CITIES.items():
-        det_by_date, ens_by_date = fetch_live_weather(cfg)
-        r = requests.get(
-            f"{KALSHI_BASE}/markets",
-            params={"series_ticker": series, "status": "open", "limit": 100},
-            timeout=20,
-        )
-        r.raise_for_status()
-        markets = r.json().get("markets", [])
+        try:  # one city's outage must not cost us the other five
+            det_by_date, ens_by_date = fetch_live_weather(cfg)
+            markets = K.markets(series)
+        except (K.KalshiError, requests.RequestException, ValueError) as e:
+            print(f"  ERROR {series}: {e}")
+            failed.append(series)
+            continue
         count = 0
 
         for m in markets:
@@ -145,8 +145,8 @@ def log_snapshot():
                 "yes_bid": yes_bid,
                 "yes_ask": yes_ask,
                 "yes_mid": yes_mid,
-                "volume": m.get("volume"),
-                "open_interest": m.get("open_interest"),
+                "volume": K.num(m.get("volume_fp")),
+                "open_interest": K.num(m.get("open_interest_fp")),
                 "gem_f": det.get("gem_seamless"),
                 "icon_f": det.get("icon_seamless"),
                 "gfs_f": det.get("gfs_seamless"),
@@ -165,7 +165,7 @@ def log_snapshot():
     new_df = pd.DataFrame(rows)
     if new_df.empty:
         print("No open contracts found.")
-        return
+        return failed or ["all cities"]
 
     header = not os.path.exists(SNAPSHOT_CSV)
     new_df.to_csv(SNAPSHOT_CSV, mode="a", header=header, index=False)
@@ -174,45 +174,43 @@ def log_snapshot():
     new_df["diff"] = (new_df["p_ens"] - new_df["yes_mid"]).abs()
     cols = ["ticker", "target_date", "yes_bid", "yes_ask", "p_ens", "ens_mean", "gem_f", "icon_f"]
     print(new_df.sort_values("diff", ascending=False)[cols].head(8).to_string(index=False))
+    return failed
 
 
 def settle_logged():
     if not os.path.exists(SNAPSHOT_CSV):
         print("No live_snapshots.csv found yet.")
-        return
+        return []
     snaps = pd.read_csv(SNAPSHOT_CSV)
     events = sorted(snaps["event_ticker"].unique())
     existing = pd.read_csv(SETTLED_CSV) if os.path.exists(SETTLED_CSV) else pd.DataFrame()
     done_tickers = set(existing["ticker"]) if not existing.empty else set()
 
-    new_rows = []
+    new_rows, failed = [], []
     for series in sorted(snaps["series"].unique()):
-        r = requests.get(
-            f"{KALSHI_BASE}/markets",
-            params={"series_ticker": series, "status": "settled", "limit": 200},
-            timeout=20,
-        )
-        r.raise_for_status()
-        for m in r.json().get("markets", []):
-            if m.get("event_ticker") in events and m.get("ticker") not in done_tickers:
+        try:
+            settled = K.markets(series, "settled")
+        except K.KalshiError as e:
+            print(f"  ERROR settling {series}: {e}")
+            failed.append(series)
+            continue
+        for m in settled:
+            if m.get("event_ticker") in events and m.get("ticker") not in done_tickers and m.get("result") in ("yes", "no"):
                 new_rows.append({
                     "event_ticker": m.get("event_ticker"),
                     "ticker": m.get("ticker"),
                     "result": m.get("result"),
                     "actual_high": m.get("expiration_value"),
                 })
-        time.sleep(0.15)
 
     if not new_rows:
         print("No newly settled contracts to record.")
-        return
+        return failed
     out = pd.concat([existing, pd.DataFrame(new_rows)], ignore_index=True)
     out.to_csv(SETTLED_CSV, index=False)
     print(f"Updated {SETTLED_CSV}: +{len(new_rows)} newly settled contracts (total {len(out)}).")
+    return failed
 
 
 if __name__ == "__main__":
-    if "--settle" in sys.argv:
-        settle_logged()
-    else:
-        log_snapshot()
+    sys.exit(1 if (settle_logged() if "--settle" in sys.argv else log_snapshot()) else 0)

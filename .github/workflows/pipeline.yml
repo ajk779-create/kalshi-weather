@@ -10,9 +10,15 @@ on:
 permissions:
   contents: write
 
+# Two runs at once would both append to the same CSV files.
+concurrency:
+  group: kalshi-brain
+  cancel-in-progress: false
+
 jobs:
   run-pipeline:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -20,28 +26,73 @@ jobs:
           python-version: '3.13'
       - run: pip install -r requirements.txt
 
-      - name: Track 1 - Weather Lab
+      # Each step may fail without losing the others' data. The last step turns the run red if any did.
+      - name: Weather - log prices
+        id: weather_log
+        if: github.event.schedule != '7 16 * * *'
+        continue-on-error: true
+        run: python3 live_logger.py
+
+      - name: Weather - settle
+        id: weather_settle
+        continue-on-error: true
+        run: python3 live_logger.py --settle
+
+      - name: Weather - pages
+        id: weather_pages
+        continue-on-error: true
         run: |
-          if [ "${{ github.event.schedule }}" != "7 16 * * *" ]; then
-            python3 live_logger.py || true
-          fi
-          python3 live_logger.py --settle || true
-          python3 build_dashboard.py --no-open || true
-          python3 paper_tracker.py || true
+          python3 build_dashboard.py --no-open
+          python3 paper_tracker.py
           python3 strategies/weather/export_summary.py
 
-      - name: Track 2 - Macro & Econ
-        run: python3 strategies/macro/run_macro.py || true
+      - name: Macro
+        id: macro
+        continue-on-error: true
+        run: python3 strategies/macro/run_macro.py
 
-      - name: Track 3 - Cross-Venue Oracle
-        run: python3 strategies/cross_venue/run_cross_venue.py || true
+      - name: Cross-venue
+        id: cross_venue
+        continue-on-error: true
+        run: python3 strategies/cross_venue/run_cross_venue.py
 
-      - name: Build Brain Control Center Hub
+      - name: Hub
+        id: hub
+        continue-on-error: true
         run: python3 build_hub.py
 
-      - name: Commit and push updates
+      - name: Commit and push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/ strategies/ markets/ weather_brain.html index.html
-          git diff --staged --quiet || (git commit -m "Brain auto-update $(date -u +'%Y-%m-%d %H:%M UTC')" && git push)
+          if git diff --staged --quiet; then exit 0; fi
+          git commit -m "Brain auto-update $(date -u +'%Y-%m-%d %H:%M UTC')"
+          for i in 1 2 3; do
+            git pull --rebase && git push && exit 0
+            sleep 10
+          done
+          exit 1
+
+      - name: Weekly email
+        id: digest
+        if: github.event.schedule == '7 13 * * *'
+        continue-on-error: true
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+        run: |
+          if [ "$(date -u +%u)" != 1 ]; then exit 0; fi  # Mondays
+          if [ -z "$GMAIL_USER" ] || [ -z "$GMAIL_APP_PASSWORD" ]; then
+            echo "::warning::Weekly email skipped: GMAIL_USER and GMAIL_APP_PASSWORD are not set in the repository secrets."
+            exit 0
+          fi
+          python3 send_digest.py
+
+      - name: Report failures
+        if: always()
+        env:
+          OUTCOMES: ${{ toJSON(steps.*.outcome) }}
+        run: |
+          echo "$OUTCOMES"
+          if echo "$OUTCOMES" | grep -q failure; then echo "::error::A step failed. Its log is above."; exit 1; fi

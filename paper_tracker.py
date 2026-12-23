@@ -4,6 +4,8 @@ import numpy as np
 import pandas as pd
 from scipy.stats import norm
 
+from brain.fees import taker_fee as fee
+
 HOLDOUT_START = "2026-11-17"
 MIN_EDGE, MIN_PRICE, MAX_PRICE = 0.06, 0.05, 0.85
 SNAP_CSV = "data/live_snapshots.csv"
@@ -11,8 +13,6 @@ SETTLED_CSV = "data/live_settled.csv"
 TRADES_CSV = "data/live_paper_trades.csv"
 DASH_HTML = "weather_brain.html"
 
-def fee(price):
-    return float(np.ceil(np.round(7 * price * (1 - price), 6)) / 100)
 
 def fit_model_params():
     df = pd.read_csv("data/backtest_dataset.csv")
