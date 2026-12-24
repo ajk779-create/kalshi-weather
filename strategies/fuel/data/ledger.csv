@@ -1,1 +1,3 @@
 opened_utc,strategy,series,event,ticker,title,side,kind,price,fee,fair,status,filled_utc,mark,mtm_pnl,won,pnl,note
+2026-12-24T02:53:30Z,diesel,KXDIESELD,KXDIESELD-26DEC24,KXDIESELD-26DEC24-T4.990,"Will Diesel Price on December 24, 2026 be above $4.990?",NO,taker,0.97,0.0021,0.999,OPEN,2026-12-24T02:53:30Z,,,,,"2.1h before close, 3,000 on offer"
+2026-12-24T02:53:30Z,diesel,KXDIESELD,KXDIESELD-26DEC24,KXDIESELD-26DEC24-T4.985,"Will Diesel Price on December 24, 2026 be above $4.985?",YES,taker,0.98,0.0014,0.999,OPEN,2026-12-24T02:53:30Z,,,,,"2.1h before close, 2,000 on offer"
