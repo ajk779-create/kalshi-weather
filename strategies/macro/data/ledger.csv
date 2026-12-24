@@ -5,7 +5,7 @@ opened_utc,strategy,series,event,ticker,title,side,kind,price,fee,fair,status,fi
 2026-12-18T15:58:26Z,old maker,KXCPI,KXCPI-27APR,KXCPI-27APR-T0.0,Will CPI rise more than 0.0% in April 2027?,YES,maker,0.41,0.0043,,RESTING,,,,,,spread was 0.15
 2026-12-18T15:58:26Z,old maker,KXCPI,KXCPI-27JUN,KXCPI-27JUN-T0.3,Will CPI rise more than 0.3% in June 2027?,YES,maker,0.16,0.0024,,RESTING,,,,,,spread was 0.15
 2026-12-18T15:58:26Z,old maker,KXCPI,KXCPI-27MAY,KXCPI-27MAY-T0.2,Will CPI rise more than 0.2% in May 2027?,YES,maker,0.2,0.0028,,RESTING,,,,,,spread was 0.14
-2026-12-18T15:58:26Z,old maker,KXCPI,KXCPI-27MAY,KXCPI-27MAY-T0.1,Will CPI rise more than 0.1% in May 2027?,YES,maker,0.25,0.0033,,OPEN,2026-12-21T04:53:18.486064Z,0.41,0.1567,,,spread was 0.14
+2026-12-18T15:58:26Z,old maker,KXCPI,KXCPI-27MAY,KXCPI-27MAY-T0.1,Will CPI rise more than 0.1% in May 2027?,YES,maker,0.25,0.0033,,OPEN,2026-12-21T04:53:18.486064Z,0.45,0.1967,,,spread was 0.14
 2026-12-18T15:58:26Z,old maker,KXCPI,KXCPI-27JAN-T,KXCPI-27JAN-T-0.1,Will CPI rise more than -0.1% in January 2027?,NO,maker,0.07,0.0012,,RESTING,,,,,,spread was 0.14
 2026-12-18T15:58:26Z,old maker,KXCPI,KXCPI-27MAY,KXCPI-27MAY-T0.0,Will CPI rise more than 0.0% in May 2027?,NO,maker,0.42,0.0043,,RESTING,,,,,,spread was 0.12
 2026-12-18T15:58:26Z,old maker,KXCPI,KXCPI-27FEB,KXCPI-27FEB-T0.1,Will CPI rise more than 0.1% in February 2027?,NO,maker,0.43,0.0043,,RESTING,,,,,,spread was 0.10
