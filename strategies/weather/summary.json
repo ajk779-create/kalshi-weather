@@ -7,7 +7,7 @@
   "metrics": [
     {
       "label": "Days Logged",
-      "value": "17"
+      "value": "18"
     },
     {
       "label": "Paper Record",
@@ -22,6 +22,6 @@
       "value": "Market wins"
     }
   ],
-  "last_updated": "2026-12-24T14:01:56Z",
+  "last_updated": "2026-12-24T23:38:00Z",
   "detail_url": "markets/weather.html"
 }
