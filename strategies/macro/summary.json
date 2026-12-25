@@ -7,11 +7,11 @@
   "metrics": [
     {
       "label": "Never filled",
-      "value": "18"
+      "value": "17"
     },
     {
       "label": "Open / settled",
-      "value": "4 / 5"
+      "value": "5 / 5"
     },
     {
       "label": "Record",
@@ -22,6 +22,6 @@
       "value": "-$0.12"
     }
   ],
-  "last_updated": "2026-12-25T03:56:18Z",
+  "last_updated": "2026-12-25T13:55:28Z",
   "detail_url": "markets/macro.html"
 }
