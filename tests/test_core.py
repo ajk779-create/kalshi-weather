@@ -8,7 +8,7 @@ sys.path[:0] = [ROOT, f"{ROOT}/strategies/cross_venue"]
 import pytest
 
 import match
-from brain import fees, ledger
+from brain import fees, ledger, page
 from brain import kalshi as K
 
 
@@ -110,3 +110,9 @@ def test_games_in_play_are_skipped():
 ])
 def test_fed_key(text, key):
     assert match.fed_key(text) == key
+
+
+@pytest.mark.parametrize("events,shown", [(0, "too few (0 of 30)"), (2, "too few (2 of 30)"), (29, "too few (29 of 30)"), (30, "+2.3")])
+def test_evidence_score_waits_for_enough_events(events, shown):
+    st = dict(open=0, settled=events, wins=events, losses=0, realized=0.07, events=events, t=2.3)
+    assert page.record(st)[-1][1] == shown

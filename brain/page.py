@@ -75,7 +75,13 @@ def summary(path, **kw):
         json.dump(kw, f, indent=2)
 
 
+MIN_EVENTS = 30  # a few small wins in a row give a high t before the first big loss has had a chance to show
+
+
 def record(st):
-    t = f"{st['t']:+.1f}" if st["t"] == st["t"] else "too few"
+    if st["events"] < MIN_EVENTS:
+        t = f"too few ({st['events']} of {MIN_EVENTS})"
+    else:
+        t = f"{st['t']:+.1f}" if st["t"] == st["t"] else "n/a"
     return [("Open / settled", f"{st['open']} / {st['settled']}"), ("Record", f"{st['wins']}W-{st['losses']}L"),
             ("Realized P&L", f"{'-' if st['realized'] < 0 else '+'}${abs(st['realized']):.2f}"), ("Evidence (t, needs 2+)", t)]
