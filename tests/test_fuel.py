@@ -12,7 +12,7 @@ AT = pd.Timestamp("2026-12-24T02:07:00Z").timestamp()  # the evening run, three 
 
 
 def mk(bid, ask, ticker="KXDIESELD-26DEC24-T5.0", size="50"):
-    return dict(ticker=ticker, close_time=CLOSE, yes_bid_dollars=str(bid), yes_ask_dollars=str(ask), yes_bid_size_fp=size, yes_ask_size_fp=size)
+    return dict(ticker=ticker, event_ticker=ticker.rsplit("-", 1)[0], close_time=CLOSE, yes_bid_dollars=str(bid), yes_ask_dollars=str(ask), yes_bid_size_fp=size, yes_ask_size_fp=size)
 
 
 def pick(m, now=AT, held=()):
@@ -30,8 +30,20 @@ def test_skips_what_was_not_tested():
     assert pick(mk(.98, .99)) == []                       # too expensive
     assert pick(mk(0, .90)) == []                         # empty side of the book
     assert pick(mk(.78, .80, size="0")) == []             # nothing on offer
-    assert pick(mk(.78, .80), now=AT - 3 * 3600) == []    # the 23:07 run, where the edge is weaker
-    assert pick(mk(.78, .80), held={"KXDIESELD-26DEC24-T5.0"}) == []
+    assert pick(mk(.78, .80), now=AT - 4 * 3600) == []    # seven hours early
+    assert pick(mk(.78, .80), now=AT + 2.6 * 3600) == []  # the last half hour
+
+
+def test_bets_from_the_six_pm_run():
+    assert pick(mk(.78, .80), now=AT - 3 * 3600) == [("YES", .80)]     # 23:07 UTC on time
+    assert pick(mk(.78, .80), now=AT - 2.5 * 3600) == [("YES", .80)]   # and half an hour late, as GitHub usually is
+
+
+def test_an_evening_is_bet_once():
+    """Later runs are a backup. Topping up an evening that already has bets made nothing in the backtest."""
+    other = mk(.88, .90, ticker="KXDIESELD-26DEC24-T4.9")
+    assert pick(other, held={"KXDIESELD-26DEC24"}) == []
+    assert pick(other, held={"KXDIESELD-26DEC23"}) == [("YES", .90)]
 
 
 def test_whole_run_from_an_empty_folder(tmp_path, monkeypatch):
