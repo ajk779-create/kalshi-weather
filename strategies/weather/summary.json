@@ -1,9 +1,9 @@
 {
   "id": "weather",
   "name": "Weather Lab",
-  "subtitle": "6-city daily highs, logging only",
-  "status": "NO EDGE",
-  "status_color": "#f59e0b",
+  "subtitle": "6-city daily highs",
+  "status": "RETIRED",
+  "status_color": "#64748b",
   "metrics": [
     {
       "label": "Days Logged",

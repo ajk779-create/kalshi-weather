@@ -3,7 +3,7 @@ import glob
 import json
 from html import escape
 
-ORDER = ["fuel", "macro", "cross_venue", "weather"]  # strategies with evidence first
+ORDER = ["fuel", "cross_venue", "weather", "macro"]  # strategies with evidence first
 
 
 def main():
@@ -119,7 +119,7 @@ def main():
 <body>
 <header>
   <div class="brand">KALSHI BRAIN // CONTROL CENTER</div>
-  <div class="meta">ACTIVE NODES: {len(summaries)} • LIVE NEURAL FEED • {now_utc}</div>
+  <div class="meta">ACTIVE NODES: {sum(s["status"] != "RETIRED" for s in summaries)} • LIVE NEURAL FEED • {now_utc}</div>
 </header>
 <div class="stage" id="stage">
   <canvas id="linkCanvas"></canvas>

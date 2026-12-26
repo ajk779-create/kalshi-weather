@@ -29,30 +29,7 @@ jobs:
       - run: pip install -r requirements.txt
 
       # Each step may fail without losing the others' data. The last step turns the run red if any did.
-      - name: Weather - log prices
-        id: weather_log
-        if: github.event.schedule != '7 16 * * *' && github.event.schedule != '7 2 * * *' && github.event.schedule != '7 3 * * *'
-        continue-on-error: true
-        run: python3 live_logger.py
-
-      - name: Weather - settle
-        id: weather_settle
-        continue-on-error: true
-        run: python3 live_logger.py --settle
-
-      - name: Weather - pages
-        id: weather_pages
-        continue-on-error: true
-        run: |
-          python3 build_dashboard.py --no-open
-          python3 paper_tracker.py
-          python3 strategies/weather/export_summary.py
-
-      - name: Macro
-        id: macro
-        continue-on-error: true
-        run: python3 strategies/macro/run_macro.py
-
+      # Weather and macro were retired on December 26, 2026. Their code, records and pages stay as they were.
       - name: Cross-venue
         id: cross_venue
         continue-on-error: true
@@ -72,7 +49,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/ strategies/ markets/ weather_brain.html index.html
+          git add strategies/ markets/ index.html
           if git diff --staged --quiet; then exit 0; fi
           git commit -m "Brain auto-update $(date -u +'%Y-%m-%d %H:%M UTC')"
           for i in 1 2 3; do

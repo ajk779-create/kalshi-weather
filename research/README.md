@@ -53,6 +53,8 @@ sharp move in diesel makes several bets lose together. Reproduce with `research/
 | Posting prices instead of taking them, Kalshi | 330,000 real trades: makers -0.02c, takers -1.2c |
 | Weather, by forecast or live readings | The market's prices are better than both |
 | Weather forecast with its bias and spread corrected daily | December 9-22: average bias 0.8F to 0.1F, error score 0.131 to 0.124, but the market scored 0.097. Its bets still lost 3.8c each. `research/weather_calibration.py` |
+| Weather, six forecast models, 25 cities, highs and lows | Average miss 1.6F, but the best blend with Kalshi's price gave the forecast no weight (-0.02, error 0.05). Its bets lost 4 to 5c entered the evening before, 2c entered that morning, over 36 days. Retired December 26 |
+| Weather, price rules with no forecast, 207 variations | About -2c. One passed November and then made 1c in December (t 1.1) |
 | Jobless claims | The market's error is smaller than the model's |
 | Trump approval, TSA, weekly fuel | No reliable edge, or too few weeks |
 | Riskless combinations on Kalshi | About $3 across 16,079 open events |

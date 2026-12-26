@@ -2,8 +2,8 @@
   "id": "macro",
   "name": "Macro & Econ",
   "subtitle": "Fed, CPI and claims log",
-  "status": "WINDING DOWN",
-  "status_color": "#38bdf8",
+  "status": "RETIRED",
+  "status_color": "#64748b",
   "metrics": [
     {
       "label": "Never filled",
