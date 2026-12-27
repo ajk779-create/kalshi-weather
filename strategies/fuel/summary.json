@@ -7,21 +7,21 @@
   "metrics": [
     {
       "label": "Open / settled",
-      "value": "1 / 4"
+      "value": "0 / 5"
     },
     {
       "label": "Record",
-      "value": "4W-0L"
+      "value": "5W-0L"
     },
     {
       "label": "Realized P&L",
-      "value": "+$0.09"
+      "value": "+$0.15"
     },
     {
       "label": "Evidence (t, needs 2+)",
-      "value": "too few (3 of 30)"
+      "value": "too few (4 of 30)"
     }
   ],
-  "last_updated": "2026-12-27T13:49:01Z",
+  "last_updated": "2026-12-27T16:38:32Z",
   "detail_url": "markets/fuel.html"
 }
