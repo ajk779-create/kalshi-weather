@@ -11,7 +11,7 @@
     },
     {
       "label": "Open / settled",
-      "value": "0 / 0"
+      "value": "1 / 0"
     },
     {
       "label": "Record",
@@ -22,6 +22,6 @@
       "value": "+$0.00"
     }
   ],
-  "last_updated": "2026-12-28T02:52:48Z",
+  "last_updated": "2026-12-28T03:59:32Z",
   "detail_url": "markets/cross_venue.html"
 }
