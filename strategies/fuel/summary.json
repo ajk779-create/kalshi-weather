@@ -7,7 +7,7 @@
   "metrics": [
     {
       "label": "Open / settled",
-      "value": "0 / 13"
+      "value": "2 / 13"
     },
     {
       "label": "Record",
@@ -22,6 +22,6 @@
       "value": "too few (8 of 30)"
     }
   ],
-  "last_updated": "2026-12-31T16:49:52Z",
+  "last_updated": "2026-12-31T23:34:57Z",
   "detail_url": "markets/fuel.html"
 }
